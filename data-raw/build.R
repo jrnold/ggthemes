@@ -187,6 +187,14 @@ ggthemes_data$economist_2017$print$swatches <- mutate(
   across(c("c", "m", "y", "k"), as.numeric)
 )
 
+# economist_2017_map: the maps styleguide's colors, lines, text styles and
+# projections, loaded the same way. One spec, not one per medium.
+ggthemes_data$economist_2017_map <- load_economist_era("economist_2017_map.yml")
+# CMYK percentages: YAML reads 100 as an integer and 7.5 as a double.
+cmyk_numeric <- function(x) mutate(x, across(c("c", "m", "y", "k"), as.numeric))
+ggthemes_data$economist_2017_map$swatches <- cmyk_numeric(ggthemes_data$economist_2017_map$swatches)
+ggthemes_data$economist_2017_map$sequential <- map(ggthemes_data$economist_2017_map$sequential, cmyk_numeric)
+
 load_few <- function() {
   out <- yaml.load_file(here::here("data-raw", "theme-data", "few.yml"))
   out$colors <- map(out$colors, ~ map_dfr(., as_tibble))

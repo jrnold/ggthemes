@@ -1,5 +1,6 @@
 ACM
 Agrawala
+Albers
 Analytics
 Aptos
 BEHAVIOUR
@@ -19,10 +20,12 @@ Colour
 ColrSpace
 DejaVu
 Dosis
+EPSG
 Excel's
 Fira
 FiveThirtyEight
 Fivethirtyeight
+GDA
 Gantt
 Generalising
 Geoms
@@ -46,10 +49,13 @@ Maneesh
 Marber
 McGill
 Noto
+OSGB
 Officina
+PROJ
 Penumbral
 Pinterest
 PolicyViz
+QE
 README
 README's
 Roboto
@@ -95,6 +101,7 @@ catalogue
 categorising
 centre
 centred
+choropleth
 codepoint
 codepoints
 colour
@@ -106,6 +113,7 @@ daroczig
 devtools
 distributable
 dplyr
+equirectangular
 erroring
 et
 extrafont
@@ -141,6 +149,7 @@ lintr's
 lty
 luminance
 magrittr
+mapproj
 mbcsToSbcs
 minimise
 mislabelled
@@ -159,11 +168,13 @@ ptoche
 ptol
 pts
 px
+ragg
 rcolor
 recognises
 reflow
 rlang
 rstudio
+sRGB
 sj
 slopeless
 solarized

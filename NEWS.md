@@ -112,6 +112,36 @@
   and its sRGB conversion through ISO Coated v2 (FOGRA39), the guide's own
   color space, from which the print palettes and theme colors are drawn.
 
+- New `theme_economist_2017_map()`, and the colors, scales and tools of *The
+  Economist maps styleguide* (v1.2, 5 May 2017) to go with it. The theme has
+  the guide's two backgrounds: the sea, for location and data-led maps, and
+  white with the chart guide's web titles, for cutout maps. The colors are
+  `economist_2017_map_colour()` (every swatch of the guide by name),
+  `economist_2017_map_pal()` (the highlight and focus colors, and the gray and
+  black palettes) and `economist_2017_map_steps_pal()` and
+  `economist_2017_map_gradient_pal()` (the guide's eight six-step color scales
+  and its two twelve-step combinations), with `scale_fill_economist_2017_map()`,
+  `scale_fill_economist_2017_map_d()` and `scale_fill_economist_2017_map_c()`
+  and their `colour` versions. `economist_2017_map_line()`,
+  `economist_2017_map_icon()` and `economist_2017_map_text()` give the guide's
+  lines, city icons and text styles as aesthetics to splice into a layer with
+  `rlang::inject()`; `economist_2017_map_label()` sets the capitals and tracking
+  some text styles need. `geom_label_economist_2017_map()` draws the guide's
+  highlight blocks, `economist_2017_map_locator()` and
+  `annotation_economist_2017_map_locator()` its locator squares, and
+  `economist_2017_map_crs()` its recommended projections.
+
+- `ggthemes_data` gains `economist_2017_map`, the colors, line, icon and text
+  specifications and projections of the maps styleguide, with each color's CMYK
+  and its sRGB conversion through ISO Coated v2 (FOGRA39).
+
+- `economist_2017_map_locator()` and `annotation_economist_2017_map_locator()`
+  also take sf objects.
+
+- New articles, "Reproducing the 2017 Economist maps styleguide" and its location
+  maps companion, work through the maps guide: the colors, lines and text, the
+  locator squares and standard locator maps, the coastline and the projections.
+
 # ggthemes 7.0.0
 
 - Fix `palette_pander()` returning a color for `n = 0`; it now returns

@@ -1,0 +1,635 @@
+---
+title: "Reproducing the 2017 Economist maps styleguide: location maps"
+---
+
+```{r, include = FALSE}
+## ragg writes plain sRGB PNGs; the macOS default device embeds a profile that darkens colors.
+knitr::opts_chunk$set(comment = "#>", dpi = 192, dev = "ragg_png", fig.align = "center")
+## Fold each chunk's code behind a "Code" toggle; output stays visible.
+local({
+  source_hook <- knitr::knit_hooks$get("source")
+  knitr::knit_hooks$set(source = function(x, options) {
+    paste0("\n\n<details><summary>Code</summary>\n\n", source_hook(x, options), "\n\n</details>\n\n")
+  })
+})
+## The maps need the 'sf' and 'geodata' packages, and geodata downloads the boundaries.
+have_data <- requireNamespace("sf", quietly = TRUE) && requireNamespace("geodata", quietly = TRUE)
+knitr::opts_chunk$set(eval = have_data)
+```
+
+This article continues [the maps styleguide article](economist-2017-map-styleguide.html) with the guide's location maps: the locator squares (p.7), the standard locator maps (p.8), the coastline (p.11) and the projections (p.12). They are drawn with 'sf', from country boundaries and administrative regions that the 'geodata' package downloads from GADM. The guide's maps are the work of a cartographer; these have its colors, lines, type and projections, with boundaries at the detail GADM has.
+
+The data are made up wherever the guide's are not boundaries or places. The guide's data overlays (pipelines, shale basins, areas of control, haze, coral reefs) are not here: they are not a boundary a package has.
+
+`r if (!have_data) "**This article needs the sf and geodata packages, which are not installed, so its code was not run.**"`
+
+```{r setup, message = FALSE}
+library(ggthemes)
+library(ggplot2)
+library(sf)
+library(grid)
+
+col <- economist_2017_map_colour
+## Colors as the plain vectors a scale or an aesthetic wants.
+hex <- function(...) unname(col(c(...)))
+
+## GADM's boundaries are downloaded once, to the package's cache directory.
+data_path <- file.path(tools::R_user_dir("ggthemes", "cache"), "geodata")
+dir.create(data_path, recursive = TRUE, showWarnings = FALSE)
+
+## Planar geometry is what a map at this scale needs, and is faster.
+sf_use_s2(FALSE)
+countries <- st_make_valid(st_as_sf(geodata::world(resolution = 3, path = data_path)))
+## The Caspian Sea is a polygon among the countries; it is water.
+countries <- countries[countries$NAME_0 != "Caspian Sea", ]
+admin1 <- function(iso) st_make_valid(st_as_sf(geodata::gadm(iso, level = 1, path = data_path)))
+places <- maps::world.cities
+```
+
+## Helpers
+
+A few helpers keep the maps short. `lonlat_extent()` is the bounding box, in a map's projection, of a longitude and latitude range; a conic projection's crop is not a rectangle in degrees. `location_map()` draws the guide's location map: the sea, the land in white borders, and the extent.
+
+```{r helpers}
+## geom_sf() adds a default coord_sf() with every layer, which would replace a map's extent, so keep
+## only the layer.
+layer_only <- function(x) if (is.list(x)) x[[1]] else x
+g_sf <- function(...) layer_only(geom_sf(...))
+## Text at the points of an sf object. geom_sf_text() finds a point on each geometry, which warns for
+## longitude and latitude, so the coordinates are taken here.
+g_sf_text <- function(mapping, data, ...) {
+  xy <- st_coordinates(data)
+  data <- st_drop_geometry(data)
+  data$.x <- xy[, 1]
+  data$.y <- xy[, 2]
+  geom_text(mapping = aes(x = .data$.x, y = .data$.y, !!!mapping), data = data, ...)
+}
+
+lonlat_extent <- function(lon, lat, crs, square = FALSE, n = 30) {
+  pts <- expand.grid(x = seq(lon[1], lon[2], length.out = n), y = seq(lat[1], lat[2], length.out = n))
+  bb <- st_bbox(st_transform(st_as_sf(pts, coords = c("x", "y"), crs = 4326), crs))
+  if (square) {
+    half <- max(bb["xmax"] - bb["xmin"], bb["ymax"] - bb["ymin"]) / 2
+    mid <- c((bb["xmax"] + bb["xmin"]) / 2, (bb["ymax"] + bb["ymin"]) / 2)
+    bb <- c(xmin = mid[[1]] - half, ymin = mid[[2]] - half, xmax = mid[[1]] + half, ymax = mid[[2]] + half)
+  }
+  bb
+}
+
+## The countries without Antarctica, whose edge along the pole projects as a wedge of land across a
+## conic map, cut to a longitude and latitude box much larger than the one a map shows (a conic map's
+## square covers more than its box in degrees).
+crop_lonlat <- function(x, lon, lat, margin = 60) {
+  x <- x[x$NAME_0 != "Antarctica", ]
+  box <- st_bbox(
+    c(
+      xmin = max(lon[1] - margin, -180), xmax = min(lon[2] + margin, 180),
+      ymin = max(lat[1] - margin, -90), ymax = min(lat[2] + margin, 90)
+    ),
+    crs = 4326
+  )
+  suppressWarnings(suppressMessages(st_crop(x, box)))
+}
+
+## The height over the width of a map's extent as it is drawn, so a figure can be exactly the map's shape
+## and the sea (or land) fills it to the edge.
+extent_asp <- function(lon, lat, crs = 4326) {
+  crs <- st_crs(crs)
+  if (isTRUE(crs$IsGeographic)) {
+    diff(lat) / (diff(lon) * cos(mean(lat) * pi / 180))
+  } else {
+    bb <- lonlat_extent(lon, lat, crs)
+    (bb[["ymax"]] - bb[["ymin"]]) / (bb[["xmax"]] - bb[["xmin"]])
+  }
+}
+
+## Points and labels are sf too, so every layer is in the map's projection.
+as_points <- function(df, crs) st_transform(st_as_sf(df, coords = c("long", "lat"), crs = 4326), crs)
+`%||%` <- function(a, b) if (is.null(a)) b else a
+
+## The guide's location map: sea, land with national borders, and the extent.
+location_map <- function(lon, lat, crs = 4326, focus = character(), focus_fill = hex("focus 1.2"), square = FALSE) {
+  crs <- st_crs(crs)
+  land <- st_transform(crop_lonlat(countries, lon, lat), crs)
+  bb <- lonlat_extent(lon, lat, crs, square)
+  ggplot() +
+    rlang::inject(g_sf(
+      data = land[!land$NAME_0 %in% focus, ], fill = hex("land"), !!!economist_2017_map_line("national_border")
+    )) +
+    rlang::inject(g_sf(
+      data = land[land$NAME_0 %in% focus, ], fill = focus_fill, !!!economist_2017_map_line("national_border")
+    )) +
+    coord_sf(crs = crs, xlim = bb[c("xmin", "xmax")], ylim = bb[c("ymin", "ymax")], expand = FALSE) +
+    theme_economist_2017_map("sea")
+}
+
+## Text in one of the guide's styles, at lon/lat positions.
+map_text <- function(df, style, crs, ...) {
+  rlang::inject(g_sf_text(
+    data = as_points(df, crs), aes(label = economist_2017_map_label(label, style)),
+    !!!economist_2017_map_text(style), ...
+  ))
+}
+
+## Cities by name from the world.cities table (`country` picks between namesakes), and a few it lacks.
+city <- function(..., country = NULL) {
+  x <- places[places$name %in% c(...) & (is.null(country) | places$country.etc %in% country), ]
+  x <- x[!duplicated(x$name), c("name", "long", "lat", "capital")]
+  x$capital <- x$capital == 1
+  x
+}
+
+## Icons and names for cities, in a map's projection. `capitals` are drawn as squares.
+city_layers <- function(cities, crs, capitals = character(), hjust = 0) {
+  ## A space before the name keeps it off the icon.
+  cities$label <- paste0("\u00a0", cities$name)
+  pts <- as_points(cities, crs)
+  is_capital <- cities$name %in% capitals
+  list(
+    rlang::inject(g_sf(data = pts[!is_capital, ], !!!economist_2017_map_icon("city"))),
+    rlang::inject(g_sf(data = pts[is_capital, ], !!!economist_2017_map_icon("capital"))),
+    rlang::inject(g_sf_text(
+      data = pts, aes(label = label), hjust = hjust, !!!economist_2017_map_text("city")
+    ))
+  )
+}
+
+## A scale bar of `km` kilometres at the bottom left of a map whose extent is `bb`.
+scale_bar <- function(bb, crs, km, from = 0.05) {
+  x0 <- bb[["xmin"]] + from * (bb[["xmax"]] - bb[["xmin"]])
+  y0 <- bb[["ymin"]] + 0.06 * (bb[["ymax"]] - bb[["ymin"]])
+  if (isTRUE(st_crs(crs)$IsGeographic)) {
+    x1 <- x0 + km / (111.32 * cos(y0 * pi / 180))
+  } else {
+    x1 <- x0 + km * 1000
+  }
+  line <- st_sfc(st_linestring(rbind(c(x0, y0), c(x1, y0))), crs = crs)
+  list(
+    rlang::inject(g_sf(data = line, !!!economist_2017_map_line("scale"))),
+    rlang::inject(annotate(
+      "text", x = x0, y = y0, label = paste(km, "km"), hjust = 0, vjust = -0.6,
+      !!!economist_2017_map_text("scale", on_sea = TRUE)
+    ))
+  )
+}
+
+## The outline of the land, which the guide draws on detailed maps where land needs extra contrast (p.11).
+coastline <- function(crs) {
+  rlang::inject(g_sf(
+    ## The union is planar, as set above; sf says so each time for longitude and latitude.
+    data = suppressMessages(st_union(st_transform(countries, crs))), fill = NA,
+    !!!economist_2017_map_line("coastline")
+  ))
+}
+
+## Plots on one sheet, in cells `width` by `height` points, each at its own `sizes` (width and height in
+## points) from the cell's top left corner.
+sheet <- function(plots, ncol, width = 150, height = width, sizes = NULL) {
+  grid.newpage()
+  nrow <- ceiling(length(plots) / ncol)
+  for (i in seq_along(plots)) {
+    size <- sizes[[i]] %||% c(width, height)
+    row <- (i - 1) %/% ncol
+    column <- (i - 1) %% ncol
+    vp <- viewport(
+      x = unit(column * width, "pt"), y = unit(1, "npc") - unit(row * height, "pt"),
+      width = unit(size[1], "pt"), height = unit(size[2], "pt"), just = c("left", "top")
+    )
+    grid.draw(grobTree(ggplotGrob(plots[[i]]), vp = vp))
+  }
+}
+```
+
+## Locator squares
+
+A locator square (p.7) is 50 by 35pt, landscape or portrait: the land in C6 K12, the country in C15 K25, a 0.3pt C30 K50 frame, and a box in the first focus color, with its lightest at 50%, where the main map is. `economist_2017_map_locator()` draws one from sf objects. The guide's seven standard crops are "adjusted as required for specifics of story"; these are the extents the guide's pictures show, three times actual size.
+
+```{r locators, fig.width = 9, fig.height = 5}
+locator <- function(focus, box, lon, lat, orientation = "landscape") {
+  economist_2017_map_locator(
+    countries, focus = countries[countries$NAME_0 %in% focus, ], box = box,
+    xlim = lon, ylim = lat, orientation = orientation
+  )
+}
+size <- economist_2017_map_locator_size
+crops <- list(
+  EUROPE = locator("Germany", c(6, 15, 47, 55), c(-25, 45), c(33, 72)),
+  `MID EAST` = locator("Syria", c(35, 42, 32, 37.5), c(15, 65), c(10, 45)),
+  CHINA = locator("China", c(108, 119, 18, 28), c(70, 145), c(2, 55)),
+  `ASIA PACIFIC` = locator("Indonesia", c(105, 114, -10, -4.5), c(92, 150), c(-12, 28)),
+  `N AMERICA` = locator("United States", c(-87.5, -80, 24.5, 31), c(-130, -60), c(8, 55))
+)
+tall <- list(
+  AFRICA = locator("Democratic Republic of the Congo", c(12, 26, -35, -18), c(-18, 52), c(-37, 37), "portrait"),
+  AMERICAS = locator("Brazil", c(-58, -44, -34, -22), c(-85, -32), c(-56, 12), "portrait")
+)
+labelled <- function(plot, label) {
+  plot + ggtitle(label) + theme(plot.title = element_text(size = 8, colour = hex("grey 4"), margin = margin(b = 6)))
+}
+## Three times the locator's size: 150 by 105pt, or 105 by 150pt.
+sheet(
+  c(Map(labelled, crops, names(crops)), Map(labelled, tall, names(tall))),
+  ncol = 4, width = 160, height = 175,
+  sizes = c(rep(list(c(150, 105)), length(crops)), rep(list(c(105, 150)), length(tall)))
+)
+```
+
+The guide also has cut-out locators, where sub-national labels matter: a country with its regions, a capital square and the country's name in tracked capitals.
+
+```{r country-locators, fig.width = 6, fig.height = 2.4}
+## A country, its regions, a highlighted region or a few cities, and its name, in the locator's colors.
+country_locator <- function(regions, name, cities = NULL, capital = NULL, highlight = NULL, xlim = NULL, ylim = NULL) {
+  box <- st_bbox(regions)
+  centre <- c((box[["xmin"]] + box[["xmax"]]) / 2, (box[["ymin"]] + box[["ymax"]]) / 2)
+  p <- ggplot() +
+    g_sf(data = regions, fill = hex("locator land"), colour = "white", linewidth = 0.15)
+  if (!is.null(highlight)) {
+    p <- p + g_sf(data = regions[regions$NAME_1 %in% highlight, ], fill = hex("locator focus"), colour = "white", linewidth = 0.15)
+  }
+  if (!is.null(cities)) {
+    cities$label <- cities$name
+    pts <- as_points(cities, 4326)
+    p <- p +
+      rlang::inject(g_sf(data = pts[cities$name != capital, ], !!!economist_2017_map_icon("city", base_size = 6))) +
+      rlang::inject(g_sf(data = pts[cities$name == capital, ], !!!economist_2017_map_icon("capital", base_size = 6))) +
+      rlang::inject(g_sf_text(
+        data = pts, aes(label = label), hjust = 0, !!!economist_2017_map_text("city", base_size = 6)
+      ))
+  }
+  p +
+    rlang::inject(annotate(
+      "text", x = centre[1], y = centre[2], label = sub(" ", "\n", economist_2017_map_label(name, "nation_focus")),
+      !!!economist_2017_map_text("nation_focus", base_size = 6)
+    )) +
+    coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
+    theme_void() +
+    theme(plot.background = element_rect(fill = "white", colour = hex("locator box"), linewidth = 0.3))
+}
+us_regions <- admin1("USA")
+us_regions <- us_regions[!us_regions$NAME_1 %in% c("Alaska", "Hawaii"), ]
+pick <- function(names, country) {
+  x <- places[places$name %in% names & places$country.etc == country, ]
+  x[!duplicated(x$name), ]
+}
+## Ukraine has the Odessa region in focus, as the guide's does; the United States has its capital.
+sheet(
+  list(
+    country_locator(admin1("UKR"), "Ukraine", highlight = "Odessa"),
+    country_locator(us_regions, "United States", pick("Washington", "USA"), "Washington", xlim = c(-125, -63), ylim = c(24, 50))
+  ),
+  ncol = 2, width = 230, height = 160, sizes = list(c(220, 150), c(220, 150))
+)
+```
+
+## Standard locator maps
+
+The standard location map (p.8) is a map of a country or area at a standard size, on the sea: the land in the land color with white national borders, the story's country or region in a focus color, nations in capitals and the focus nation tracked, areas and regions in their focus text color, cities as black spots and a capital as a black square, seas and oceans in italics or tracked capitals. A locator square sits in a corner. These four are the guide's location maps of one, two, and three places in focus.
+
+Each map is finished with `economist_2017_chart(p, "print")`, which draws the guide's red tab, and each figure is the shape of its map, so the sea runs to its edges.
+
+### One highlight region
+
+The Congo, with Katanga in focus. GADM has the provinces of the Democratic Republic of the Congo, four of which make Katanga.
+
+```{r congo, fig.width = 4.2, fig.asp = extent_asp(c(9, 33), c(-14, 6))}
+crs <- st_crs(4326)
+lon <- c(9, 33)
+lat <- c(-14, 6)
+bb <- lonlat_extent(lon, lat, crs)
+cod <- admin1("COD")
+katanga <- cod[cod$NAME_1 %in% c("Haut-Katanga", "Haut-Lomami", "Lualaba", "Tanganyika"), ]
+congo <- countries[countries$NAME_0 == "Democratic Republic of the Congo", ]
+
+neighbours <- data.frame(
+  label = c("Angola", "Zambia", "Tanzania", "Uganda", "South Sudan", "Central African Rep.", "Congo-Brazzaville"),
+  long = c(17.5, 26.5, 32, 32, 28.5, 22.5, 14.8), lat = c(-11.5, -13.3, -6.5, 1.8, 5.2, 5.4, -1)
+)
+p <- location_map(lon, lat, crs) +
+  rlang::inject(g_sf(
+    data = katanga, fill = hex("focus 1.1"), !!!economist_2017_map_line("regional_border")
+  )) +
+  rlang::inject(g_sf(data = congo, fill = NA, !!!economist_2017_map_line("national_border"))) +
+  map_text(neighbours, "nation", crs) +
+  map_text(data.frame(label = "Congo", long = 23.5, lat = -1.5), "nation_focus", crs) +
+  map_text(data.frame(label = "Katanga", long = 26.5, lat = -8.5), "area", crs) +
+  city_layers(city("Kinshasa", "Kisangani", "Lubumbashi"), crs, "Kinshasa") +
+  scale_bar(bb, crs, 500, from = 0.35) +
+  annotation_economist_2017_map_locator(
+    countries, focus = congo, box = c(lon, lat), xlim = c(-20, 55), ylim = c(-37, 38), orientation = "portrait"
+  )
+economist_2017_chart(p, "print")
+```
+
+### One focus country, and two highlight regions
+
+Moldova, with Gagauzia and the left bank of the Dniester, Transnistria, highlighted, and Ukraine in a locator.
+
+```{r moldova, fig.width = 4.2, fig.asp = extent_asp(c(26.2, 31.8), c(44.1, 48.9), economist_2017_map_crs("europe"))}
+crs <- st_crs(economist_2017_map_crs("europe"))
+lon <- c(26.2, 31.8)
+lat <- c(44.1, 48.9)
+bb <- lonlat_extent(lon, lat, crs)
+mda <- admin1("MDA")
+p <- location_map(lon, lat, crs, focus = "Moldova") +
+  rlang::inject(g_sf(data = mda, fill = NA, !!!economist_2017_map_line("regional_border"))) +
+  rlang::inject(g_sf(
+    data = mda[mda$NAME_1 == "Găgăuzia", ], fill = hex("focus 2.2"), !!!economist_2017_map_line("regional_border")
+  )) +
+  rlang::inject(g_sf(
+    data = mda[mda$NAME_1 == "Transnistria", ], fill = hex("focus 1.4"), !!!economist_2017_map_line("regional_border")
+  )) +
+  map_text(data.frame(label = c("Ukraine", "Romania"), long = c(29.5, 27.2), lat = c(47.6, 45.3)), "nation", crs) +
+  map_text(data.frame(label = "Moldova", long = 28.4, lat = 47), "nation_focus", crs) +
+  map_text(data.frame(label = "Gagauzia", long = 28.6, lat = 46.1), "area_2", crs) +
+  map_text(data.frame(label = "Black Sea", long = 31.2, lat = 44.5), "sea", crs) +
+  city_layers(
+    rbind(
+      city("Chisinau"), data.frame(name = "Tiraspol", long = 29.64, lat = 46.84, capital = FALSE),
+      city("Odesa")
+    ),
+    crs, "Chisinau"
+  ) +
+  annotation_economist_2017_map_locator(
+    countries, focus = countries[countries$NAME_0 == "Ukraine", ], box = c(lon, lat), xlim = c(21, 41),
+    ylim = c(43, 53), corner = "topright"
+  )
+economist_2017_chart(p, "print")
+```
+
+### Focus country with regions
+
+Russia, with the republics of the North Caucasus highlighted, in Asia North Lambert Conformal Conic, the guide's projection for Russia.
+
+```{r caucasus, fig.width = 4.2, fig.asp = extent_asp(c(36, 50.5), c(40.5, 47.6), economist_2017_map_crs("russia"))}
+crs <- st_crs(economist_2017_map_crs("russia"))
+lon <- c(36, 50.5)
+lat <- c(40.5, 47.6)
+rus <- admin1("RUS")
+republics <- c(
+  "Dagestan", "Chechnya", "Ingush", "North Ossetia", "Kabardin-Balkar", "Karachay-Cherkess", "Adygey"
+)
+p <- location_map(lon, lat, crs, focus = "Russia") +
+  rlang::inject(g_sf(
+    data = rus[rus$NAME_1 %in% republics, ], fill = hex("focus 2.2"), !!!economist_2017_map_line("regional_border")
+  )) +
+  map_text(
+    data.frame(
+      label = c("Georgia", "Azerbaijan", "Armenia", "Turkey"),
+      long = c(43.5, 47.9, 44.9, 40.5), lat = c(41.9, 40.9, 40.5, 41.2)
+    ),
+    "nation", crs
+  ) +
+  map_text(data.frame(label = "Russia", long = 41, lat = 46.8), "nation_focus", crs) +
+  map_text(
+    data.frame(
+      label = c("Dagestan", "Chechnya", "Ingushetia", "North Ossetia", "Kabardino-\nBalkaria", "Karachay-\nCherkessia"),
+      long = c(47.2, 45.6, 44.7, 44.2, 43.4, 41.5), lat = c(43.5, 43.5, 43.0, 42.65, 43.7, 43.9)
+    ),
+    "area_2", crs, lineheight = 0.85
+  ) +
+  map_text(
+    data.frame(label = c("Black Sea", "Caspian Sea"), long = c(37.8, 50), lat = c(43.6, 44.5)), "sea", crs
+  ) +
+  city_layers(city("Makhachkala", "Vladikavkaz", "Nalchik", "Nazran", "Cherkessk"), crs) +
+  scale_bar(lonlat_extent(lon, lat, crs), crs, 200) +
+  annotation_economist_2017_map_locator(
+    countries, focus = countries[countries$NAME_0 == "Russia", ], box = c(lon, lat), xlim = c(20, 150),
+    ylim = c(35, 80), corner = "topleft"
+  )
+economist_2017_chart(p, "print")
+```
+
+### Two focus countries
+
+Bosnia and Serbia, with the neighbours the guide names, and Europe in a locator.
+
+```{r balkans, fig.width = 4.2, fig.asp = extent_asp(c(14.5, 24), c(41.5, 46.6), economist_2017_map_crs("europe"))}
+crs <- st_crs(economist_2017_map_crs("europe"))
+lon <- c(14.5, 24)
+lat <- c(41.5, 46.6)
+bih <- admin1("BIH")
+p <- location_map(lon, lat, crs) +
+  rlang::inject(g_sf(
+    data = countries[countries$NAME_0 == "Bosnia and Herzegovina", ], fill = hex("focus 1.2"),
+    !!!economist_2017_map_line("national_border")
+  )) +
+  rlang::inject(g_sf(
+    data = bih[grepl("Federacija", bih$NAME_1), ], fill = hex("focus 1.1"),
+    !!!economist_2017_map_line("regional_border")
+  )) +
+  rlang::inject(g_sf(
+    data = countries[countries$NAME_0 == "Serbia", ], fill = hex("focus 2.2"),
+    !!!economist_2017_map_line("national_border")
+  )) +
+  rlang::inject(g_sf(
+    data = countries[countries$NAME_0 %in% c("Montenegro", "Kosovo"), ], fill = hex("focus 2.1"),
+    !!!economist_2017_map_line("national_border")
+  )) +
+  map_text(
+    data.frame(
+      label = c("Croatia", "Albania", "Hungary", "Romania", "Macedonia", "Bulgaria"),
+      long = c(16.5, 20.2, 19.5, 22.8, 21.7, 23.3), lat = c(45.4, 41.8, 46.4, 44.6, 41.6, 43.4)
+    ),
+    "nation", crs
+  ) +
+  map_text(data.frame(label = "Bosnia", long = 17.7, lat = 44.2), "nation_focus", crs) +
+  map_text(data.frame(label = "Serbia", long = 20.9, lat = 44.2), "nation_focus", crs) +
+  map_text(
+    data.frame(label = c("Montenegro", "Kosovo"), long = c(19.2, 20.9), lat = c(42.8, 42.55)), "area_focus_2", crs
+  ) +
+  map_text(
+    data.frame(label = c("Republika\nSrpska", "Croat-Bosniak\nFederation"), long = c(17.2, 17.9), lat = c(44.9, 43.6)),
+    "area", crs, lineheight = 0.85
+  ) +
+  map_text(data.frame(label = "Adriatic Sea", long = 16.2, lat = 42.9), "sea", crs) +
+  city_layers(
+    city("Sarajevo", "Belgrade", "Podgorica", "Pristina"), crs, c("Sarajevo", "Belgrade", "Podgorica", "Pristina")
+  ) +
+  scale_bar(lonlat_extent(lon, lat, crs), crs, 75, from = 0.7) +
+  annotation_economist_2017_map_locator(
+    countries, focus = countries[countries$NAME_0 %in% c("Bosnia and Herzegovina", "Serbia"), ],
+    box = c(lon, lat), xlim = c(-12, 40), ylim = c(34, 62)
+  )
+economist_2017_chart(p, "print")
+```
+
+The guide's other examples on p.8 overlay data on a location map: pipelines in Canada, shale basins in Argentina, areas of control in Syria, the Great Lakes and Peru's coca region. They need data and relief that aren't boundaries, so they are not drawn here.
+
+## Coastline
+
+For detailed maps where land areas need extra contrast, the guide adds a subtle coastline (p.11): 0.5pt, C24 M18 Y27 K15. `economist_2017_map_line("coastline")`. These are the guide's four.
+
+### Indonesia
+
+```{r indonesia, fig.width = 3.6, fig.asp = extent_asp(c(92, 122), c(-10, 12))}
+crs <- st_crs(4326)
+lon <- c(92, 122)
+lat <- c(-10, 12)
+bb <- lonlat_extent(lon, lat, crs)
+p <- location_map(lon, lat, crs, focus = "Indonesia") +
+  coastline(crs) +
+  map_text(
+    data.frame(
+      label = c("Cambodia", "Vietnam", "Thailand", "Malaysia", "Brunei"),
+      long = c(104.8, 106.5, 100.8, 102, 114.7), lat = c(12.7, 14.5, 14.5, 4.5, 4.9)
+    ),
+    "nation", crs
+  ) +
+  map_text(data.frame(label = "Indonesia", long = 108.5, lat = -0.3), "nation_focus", crs) +
+  map_text(data.frame(label = "Indian Ocean", long = 96, lat = -6.8), "ocean", crs) +
+  city_layers(city("Singapore", "Jakarta"), crs, c("Singapore", "Jakarta")) +
+  scale_bar(bb, crs, 750, from = 0.4)
+economist_2017_chart(p, "print")
+```
+
+### The Philippines
+
+Regional GDP per person, as a data map: the provinces classed into six steps of the yellow ramp, a key box, and the coastline. The numbers are made up.
+
+```{r philippines, fig.width = 3.4, fig.asp = extent_asp(c(116.5, 128.5), c(4.5, 21.5))}
+crs <- st_crs(4326)
+lon <- c(116.5, 128.5)
+lat <- c(4.5, 21.5)
+bb <- lonlat_extent(lon, lat, crs)
+phl <- admin1("PHL")
+set.seed(14)
+phl$gdp <- cut(
+  exp(rnorm(nrow(phl), 0.4, 0.7)) + 3 * (phl$NAME_1 %in% c("Metropolitan Manila", "Laguna", "Cavite", "Rizal")),
+  c(0, 1, 1.5, 2, 2.5, 5, Inf), labels = c("<1.0", "1.0-1.5", "1.5-2.0", "2.0-2.5", "2.5-5.0", ">5.0")
+)
+p <- location_map(lon, lat, crs) +
+  g_sf(data = phl, aes(fill = gdp), colour = "white", linewidth = 0.1) +
+  coastline(crs) +
+  scale_fill_economist_2017_map_d("yellow", name = "Regional GDP per person, 2014, $'000") +
+  map_text(data.frame(label = "Philippines", long = 124.8, lat = 19.2), "nation_focus", crs) +
+  map_text(data.frame(label = c("Luzon", "Mindanao"), long = c(121, 125.2), lat = c(16.8, 8)), "area_focus_2", crs) +
+  map_text(data.frame(label = c("South China Sea", "Sulu Sea"), long = c(117.8, 119), lat = c(13, 9)), "sea", crs) +
+  map_text(data.frame(label = "Pacific Ocean", long = 127, lat = 13), "ocean", crs) +
+  city_layers(city("Manila", "Cebu", "Davao", "Zamboanga"), crs, "Manila") +
+  scale_bar(bb, crs, 250) +
+  annotation_economist_2017_map_locator(
+    countries, focus = countries[countries$NAME_0 == "Philippines", ], box = c(lon, lat), xlim = c(90, 155),
+    ylim = c(-12, 30), corner = "bottomleft"
+  ) +
+  guides(fill = guide_legend(position = "inside", nrow = 2, reverse = TRUE)) +
+  theme(legend.position.inside = c(0, 1), legend.justification = c(0, 1), legend.direction = "horizontal")
+economist_2017_chart(p, "print")
+```
+
+### The South China Sea
+
+```{r south-china-sea, fig.width = 3.4, fig.asp = extent_asp(c(100, 124), c(5, 25))}
+crs <- st_crs(4326)
+lon <- c(100, 124)
+lat <- c(5, 25)
+bb <- lonlat_extent(lon, lat, crs)
+p <- location_map(lon, lat, crs) +
+  coastline(crs) +
+  rlang::inject(g_sf(
+    data = countries[countries$NAME_0 == "Philippines", ], fill = hex("focus 2.2"),
+    !!!economist_2017_map_line("national_border")
+  )) +
+  rlang::inject(g_sf(
+    data = countries[countries$NAME_0 == "Vietnam", ], fill = hex("focus 1.2"),
+    !!!economist_2017_map_line("national_border")
+  )) +
+  map_text(
+    data.frame(
+      label = c("China", "Taiwan", "Laos", "Thailand", "Cambodia", "Philippines", "Vietnam"),
+      long = c(110, 121, 101.5, 101, 103.5, 122, 107.5), lat = c(24, 23.7, 19, 16, 12.5, 16, 15)
+    ),
+    "nation", crs
+  ) +
+  map_text(
+    data.frame(label = c("Paracel\nIslands", "Spratly\nIslands"), long = c(112, 114), lat = c(16.5, 9.5)),
+    "sea", crs, lineheight = 0.85
+  ) +
+  map_text(data.frame(label = "South China Sea", long = 114.5, lat = 13), "sea", crs) +
+  scale_bar(bb, crs, 500)
+economist_2017_chart(p, "print")
+```
+
+### The Coral Triangle
+
+The equator is a dashed line in the naval boundary style, labeled in its color, and the Coral Triangle a highlight block on a label line.
+
+```{r coral-triangle, fig.width = 5.4, fig.asp = extent_asp(c(92, 175), c(-40, 28))}
+crs <- st_crs(4326)
+lon <- c(92, 175)
+lat <- c(-40, 28)
+p <- location_map(lon, lat, crs) +
+  coastline(crs) +
+  rlang::inject(g_sf(
+    data = st_sfc(st_linestring(rbind(c(92, 0), c(175, 0))), crs = crs), !!!economist_2017_map_line("naval_boundary")
+  )) +
+  map_text(
+    data.frame(label = c("China", "Australia"), long = c(108, 134), lat = c(25, -26)), "nation_focus", crs
+  ) +
+  map_text(data.frame(label = "Indonesia", long = 113, lat = -4.5), "nation_focus", crs) +
+  map_text(data.frame(label = "Pacific Ocean", long = 154, lat = 18), "ocean", crs) +
+  map_text(data.frame(label = "Equator", long = 93, lat = 1.5), "river", crs, hjust = 0) +
+  geom_label_economist_2017_map(
+    data = data.frame(x = 124, y = 4, label = "Coral Triangle"), aes(x, y, label = label),
+    fill = hex("orange"), stem = 14
+  )
+economist_2017_chart(p, "print")
+```
+
+## Projections
+
+For a country the guide recommends a conic projection specific to it, and for the world, Robinson (p.12). `economist_2017_map_crs()` returns the code, or the PROJ string, for each region, and `coord_sf(crs = )` draws it. The focus country is in the guide's dark land color, `"land text"`, and the land around it in the land color.
+
+```{r projections, fig.width = 8.4, fig.height = 13.4}
+spec <- ggthemes_data$economist_2017_map$projections
+south_america <- c(
+  "Argentina", "Bolivia", "Brazil", "Chile", "Colombia", "Ecuador", "Guyana", "Paraguay", "Peru", "Suriname",
+  "Uruguay", "Venezuela", "French Guiana"
+)
+europe <- c(
+  "Albania", "Austria", "Belarus", "Belgium", "Bosnia and Herzegovina", "Bulgaria", "Croatia", "Czech Republic",
+  "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy",
+  "Latvia", "Lithuania", "Luxembourg", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Serbia",
+  "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland", "Ukraine", "United Kingdom", "Moldova",
+  "North Macedonia", "Montenegro", "Kosovo"
+)
+## Each region: its focus countries, and the longitude and latitude it is cropped to.
+projections <- list(
+  world = list(NA, c(-180, 180), c(-60, 85)),
+  north_america = list(c("United States", "Canada", "Mexico"), c(-175, -45), c(8, 80)),
+  united_states = list("United States", c(-135, -58), c(20, 55)),
+  canada = list("Canada", c(-145, -50), c(40, 78)),
+  south_america = list(south_america, c(-85, -33), c(-57, 13)),
+  britain = list("United Kingdom", c(-12, 4), c(48, 61)),
+  europe = list(europe, c(-14, 42), c(33, 72)),
+  russia = list("Russia", c(25, 178), c(41, 78)),
+  china = list("China", c(68, 140), c(2, 56)),
+  australia = list("Australia", c(110, 158), c(-45, -8))
+)
+projection_panel <- function(region) {
+  s <- spec[spec$region == region, ]
+  p <- projections[[region]]
+  crs <- st_crs(s$crs)
+  ## Antarctica, and any polygon that crosses the antimeridian, are cut to the crop first: projected,
+  ## their long edges run across a conic map as wedges of land.
+  land <- st_transform(crop_lonlat(countries, p[[2]], p[[3]]), crs)
+  land$focus <- if (region == "world") TRUE else land$NAME_0 %in% p[[1]]
+  bb <- lonlat_extent(p[[2]], p[[3]], crs, square = region != "world")
+  ggplot(land) +
+    g_sf(aes(fill = focus), colour = "white", linewidth = 0.1) +
+    scale_fill_manual(values = c(`TRUE` = hex("land text"), `FALSE` = hex("land")), guide = "none") +
+    coord_sf(crs = crs, xlim = bb[c("xmin", "xmax")], ylim = bb[c("ymin", "ymax")], expand = FALSE) +
+    labs(title = toupper(gsub("_", " ", region)), subtitle = paste("USE:", s$name)) +
+    theme_void() +
+    theme(
+      panel.background = element_rect(fill = hex("sea"), colour = NA),
+      plot.title = element_text(face = "bold", size = 7, margin = margin(b = 1)),
+      plot.subtitle = element_text(size = 6.5, colour = hex("grey 4"), margin = margin(b = 3)),
+      plot.margin = margin(0, 3, 6, 3)
+    )
+}
+sheet(
+  lapply(names(projections), projection_panel),
+  ncol = 3, width = 205, height = 245,
+  sizes = c(list(c(200, 120)), rep(list(c(200, 240)), 9))
+)
+```

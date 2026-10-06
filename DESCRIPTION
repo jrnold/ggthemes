@@ -34,11 +34,13 @@ Imports:
 Suggests:
     dplyr,
     farver,
+    geodata,
     lattice,
     maps,
     mapproj,
     pander,
     quantreg,
+    sf,
     spelling,
     systemfonts,
     testthat (>= 3.2.0),

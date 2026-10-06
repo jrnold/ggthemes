@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' data-engine-version='2.0' width='720.00pt' height='576.00pt' viewBox='0 0 720.00 576.00'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<rect x='0.00' y='0.00' width='720.00' height='576.00' style='stroke-width: 0.50; stroke: none; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MjEuOTZ8NTcyLjUx'>
+    <rect x='0.00' y='21.96' width='720.00' height='550.55' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MjEuOTZ8NTcyLjUx)'>
+<line x1='141.82' y1='380.65' x2='141.82' y2='356.74' style='stroke-width: 0.50; stroke: #ECA300; stroke-linecap: butt;' />
+<circle cx='141.82' cy='380.65' r='1.00' style='stroke-width: 0.75; stroke: none; fill: #ECA300;' />
+<rect x='100.03' y='344.79' width='83.57' height='11.96' style='stroke-width: 0.75; stroke: none; fill: #ECA300;' />
+<text x='141.82' y='353.52' text-anchor='middle' style='font-size: 8.00px; fill: #FFFFFF; font-family: sans;' textLength='71.62px' lengthAdjust='spacingAndGlyphs'>ECB announces QE</text>
+<line x1='360.00' y1='380.65' x2='360.00' y2='356.74' style='stroke-width: 0.50; stroke: #ECA300; stroke-linecap: butt;' />
+<circle cx='360.00' cy='380.65' r='1.00' style='stroke-width: 0.75; stroke: none; fill: #ECA300;' />
+<rect x='325.11' y='333.83' width='69.79' height='22.91' style='stroke-width: 0.75; stroke: none; fill: #ECA300;' />
+<text x='360.00' y='341.44' text-anchor='middle' style='font-size: 8.00px; fill: #FFFFFF; font-family: sans;' textLength='57.83px' lengthAdjust='spacingAndGlyphs'>ECB announces</text>
+<text x='360.00' y='354.64' text-anchor='middle' style='font-size: 8.00px; fill: #FFFFFF; font-family: sans;' textLength='48.48px' lengthAdjust='spacingAndGlyphs'>QE beginning</text>
+<line x1='578.18' y1='380.65' x2='578.18' y2='356.74' style='stroke-width: 0.50; stroke: #ECA300; stroke-linecap: butt;' />
+<circle cx='578.18' cy='380.65' r='1.00' style='stroke-width: 0.75; stroke: none; fill: #ECA300;' />
+<rect x='538.86' y='322.87' width='78.65' height='33.87' style='stroke-width: 0.75; stroke: none; fill: #ECA300;' />
+<text x='578.18' y='329.36' text-anchor='middle' style='font-size: 8.00px; fill: #FFFFFF; font-family: sans;' textLength='62.71px' lengthAdjust='spacingAndGlyphs'>European Central</text>
+<text x='578.18' y='342.56' text-anchor='middle' style='font-size: 8.00px; fill: #FFFFFF; font-family: sans;' textLength='59.62px' lengthAdjust='spacingAndGlyphs'>Bank announces</text>
+<text x='578.18' y='355.76' text-anchor='middle' style='font-size: 8.00px; fill: #FFFFFF; font-family: sans;' textLength='54.70px' lengthAdjust='spacingAndGlyphs'>QE programme</text>
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<text x='0.00' y='16.50' style='font-size: 9.50px; font-weight: bold; fill: #0C0C0C; font-family: sans;' textLength='147.90px' lengthAdjust='spacingAndGlyphs'>geom_label_economist_2017_map</text>
+</g>
+</svg>

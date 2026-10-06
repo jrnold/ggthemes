@@ -28,6 +28,19 @@
 #' their K percentage directly. `ggthemes_data$economist_2017$web$swatches`
 #' lists the hex swatches of the guide's web palette page, for reference.
 #'
+#' `ggthemes_data$economist_2017_map` contains the colors, lines, text styles
+#' and projections of *The Economist maps styleguide* (v1.2, 5 May 2017),
+#' which has one specification for print and screen. `swatches` lists every
+#' single color of the guide by its name and group, with its CMYK and that
+#' CMYK converted to sRGB through ISO Coated v2 (FOGRA39), as for the chart
+#' guide; `sequential` has the CMYK and sRGB of each step of the guide's six-step
+#' colour scales. `lines`, `icons`, `text`, `blocks`, `locator` and
+#' `projections` are the guide's specifications of lines, city icons, text
+#' styles, highlight blocks, locator squares and map projections, used by
+#' [economist_2017_map_line()], [economist_2017_map_icon()],
+#' [economist_2017_map_text()], [geom_label_economist_2017_map()],
+#' [economist_2017_map_locator()] and [economist_2017_map_crs()].
+#'
 #' @format A `list` object.
 #' @example inst/examples/ex-ggthemes_data.R
 "ggthemes_data"

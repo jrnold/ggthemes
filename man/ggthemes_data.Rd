@@ -39,6 +39,19 @@ colorimetric with black-point compensation. The print colors are drawn
 from these swatches, except the black text and source text, which convert
 their K percentage directly. \code{ggthemes_data$economist_2017$web$swatches}
 lists the hex swatches of the guide's web palette page, for reference.
+
+\code{ggthemes_data$economist_2017_map} contains the colors, lines, text styles
+and projections of \emph{The Economist maps styleguide} (v1.2, 5 May 2017),
+which has one specification for print and screen. \code{swatches} lists every
+single color of the guide by its name and group, with its CMYK and that
+CMYK converted to sRGB through ISO Coated v2 (FOGRA39), as for the chart
+guide; \code{sequential} has the CMYK and sRGB of each step of the guide's six-step
+colour scales. \code{lines}, \code{icons}, \code{text}, \code{blocks}, \code{locator} and
+\code{projections} are the guide's specifications of lines, city icons, text
+styles, highlight blocks, locator squares and map projections, used by
+\code{\link[=economist_2017_map_line]{economist_2017_map_line()}}, \code{\link[=economist_2017_map_icon]{economist_2017_map_icon()}},
+\code{\link[=economist_2017_map_text]{economist_2017_map_text()}}, \code{\link[=geom_label_economist_2017_map]{geom_label_economist_2017_map()}},
+\code{\link[=economist_2017_map_locator]{economist_2017_map_locator()}} and \code{\link[=economist_2017_map_crs]{economist_2017_map_crs()}}.
 }
 \examples{
 library("scales")

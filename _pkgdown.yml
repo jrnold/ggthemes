@@ -21,6 +21,22 @@ reference:
   - geom_timeline_economist_2017
   - geom_scale_break_economist_2017
   - economist_2017_year
+- title: The Economist maps, 2017
+  desc: Theme, colors, scales, lines, icons, text styles, highlight blocks, locators and projections for *The
+    Economist maps styleguide* (v1.2, 5 May 2017).
+  contents:
+  - theme_economist_2017_map
+  - economist_2017_map_colour
+  - economist_2017_map_pal
+  - economist_2017_map_steps_pal
+  - scale_fill_economist_2017_map
+  - economist_2017_map_line
+  - economist_2017_map_icon
+  - economist_2017_map_text
+  - economist_2017_map_label
+  - geom_label_economist_2017_map
+  - economist_2017_map_locator
+  - economist_2017_map_crs
 - title: Color Scales
   desc: Provided ggplot2 scales for the `color` (`colour`) aesthetic. Scales control
     the details of how data values are translated to visual properties.

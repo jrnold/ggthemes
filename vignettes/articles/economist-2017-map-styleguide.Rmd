@@ -1,0 +1,451 @@
+---
+title: "Reproducing the 2017 Economist maps styleguide"
+---
+
+```{r, include = FALSE}
+## ragg writes plain sRGB PNGs; the macOS default device embeds a profile that darkens colors.
+knitr::opts_chunk$set(comment = "#>", dpi = 192, dev = "ragg_png", fig.align = "center")
+## Fold each chunk's code behind a "Code" toggle; output stays visible.
+local({
+  source_hook <- knitr::knit_hooks$get("source")
+  knitr::knit_hooks$set(source = function(x, options) {
+    paste0("\n\n<details><summary>Code</summary>\n\n", source_hook(x, options), "\n\n</details>\n\n")
+  })
+})
+```
+
+This article reproduces the maps of *The Economist maps styleguide* (Version 1.2, 5 May 2017, by Matt McLean) with *ggthemes*. It is the companion of [the chart styleguide article](economist-2017-styleguide.html): the maps guide shares the chart guide's type, its red tab and rule, and several of its colors.
+
+The maps are drawn from the `maps` package's outlines, so they have the guide's colors, lines and type but not its cartography, and the data are illustrative.
+
+```{r setup, message = FALSE}
+library(ggthemes)
+library(ggplot2)
+library(grid)
+
+map_data_spec <- ggthemes_data$economist_2017_map
+col <- economist_2017_map_colour
+
+## The aesthetics of the helper functions below are columns of their data.
+.data <- rlang::.data
+
+## Each chunk names a size in inches; the hook sets the figure size.
+states <- map_data("state")
+usa <- map_data("usa")
+world <- map_data("world")
+
+## One value per state, for the maps that need data. Classed by quantile.
+murder <- data.frame(region = tolower(rownames(USArrests)), murder = USArrests$Murder)
+state_data <- merge(states, murder, by = "region")
+state_data <- state_data[order(state_data$order), ]
+```
+
+## Color palette
+
+The guide specifies its colors in CMYK. `ggthemes_data$economist_2017_map$swatches` lists every swatch by the name and group the guide gives it, with its CMYK and its sRGB conversion through ISO Coated v2 (FOGRA39), as the chart guide's are. `economist_2017_map_colour()` returns them by name.
+
+```{r swatches, fig.width = 8, fig.height = 7.5}
+swatches <- map_data_spec$swatches
+groups <- c(
+  standard = "STANDARD",
+  focus_green = "FOCUS SET 1",
+  focus_orange = "FOCUS SET 2",
+  focus_red = "FOCUS SET 3",
+  highlight = "HIGHLIGHT",
+  data_map = "DATA-LED MAP",
+  white_map = "WHITE BACKGROUND",
+  grey = "GREY",
+  black = "BLACK",
+  street = "STREET-LEVEL",
+  locator = "LOCATOR",
+  line = "LINES"
+)
+swatches <- swatches[swatches$group %in% names(groups), ]
+swatches$row <- match(swatches$group, names(groups))
+swatches$col <- ave(seq_along(swatches$name), swatches$group, FUN = seq_along)
+swatches$name <- vapply(swatches$name, function(x) paste(strwrap(x, 16), collapse = "\n"), character(1))
+swatches$cmyk <- sprintf("C%s M%s Y%s K%s", swatches$c, swatches$m, swatches$y, swatches$k)
+
+ggplot(swatches, aes(col, -row)) +
+  geom_tile(aes(fill = value), width = 0.94, height = 0.5) +
+  geom_text(aes(y = -row + 0.38, label = toupper(name)), size = 3.6 / .pt, vjust = 0, lineheight = 0.85) +
+  geom_text(aes(y = -row - 0.32, label = cmyk), size = 3.6 / .pt, vjust = 1) +
+  geom_text(
+    data = data.frame(row = seq_along(groups), label = groups),
+    aes(x = -0.6, y = -row, label = label), size = 5 / .pt, fontface = "bold", hjust = 1, inherit.aes = FALSE
+  ) +
+  scale_fill_identity() +
+  scale_x_continuous(limits = c(-2.4, 8.5), expand = c(0, 0)) +
+  labs(title = "Maps color palette", x = NULL, y = NULL) +
+  theme_economist_2017_map("white")
+```
+
+The categorical palettes are `economist_2017_map_pal()`, for the six highlight colors "for pulling out important details and non-geographic areas" and the three sets of four focus colors "for highlighting or differentiating countries and geographical areas".
+
+## Text styles
+
+The guide's text styles are `economist_2017_map_text()`, a list of aesthetics for `geom_text()`: Econ Sans Condensed at the sizes of the guide (p.2), colored by what they label. `economist_2017_map_label()` sets the capitals and tracking some of them need. Land labels sit on the land color and sea labels on the sea.
+
+```{r text-styles, fig.width = 6, fig.height = 6.5}
+styles <- data.frame(
+  type = c(
+    "city", "capital", "nation", "nation_focus", "area", "area_focus", "area_2", "area_focus_2",
+    "province", "province_focus", "river", "sea", "ocean", "road", "scale", "key_title", "key_subtitle"
+  ),
+  label = c(
+    "City town", "Capital city", "Nation", "Nation focus", "Area / feature", "Area / feature focus",
+    "Area / feature 2", "Area / feature focus 2", "Province", "Province focus", "River", "Sea bay lake",
+    "Ocean", "Road", "Scale", "Key title", "Key sub title"
+  )
+)
+styles$ground <- ifelse(styles$type %in% c("sea", "ocean"), "sea", "land")
+styles$y <- -seq_len(nrow(styles))
+styles$spec <- vapply(styles$type, function(type) {
+  t <- map_data_spec$text[map_data_spec$text$name == type, ]
+  paste0(
+    "Econ sans cnd ", t$weight, if (t$italic) " italic " else " ", t$size, "pt",
+    if (t$case == "upper") " UPPER CASE" else "", if (t$tracking > 0) paste0(" (tracked to ", t$tracking, ")") else ""
+  )
+}, character(1))
+
+p <- ggplot(styles) +
+  geom_rect(
+    aes(xmin = 0, xmax = 1, ymin = y - 0.5, ymax = y + 0.5, fill = ground),
+    colour = "white", linewidth = 0.5
+  ) +
+  geom_text(
+    aes(x = 1.05, y = y, label = spec), hjust = 0, size = 7 / .pt, family = economist_2017_font()
+  ) +
+  scale_fill_manual(values = c(land = unname(col("land")), sea = unname(col("sea"))), guide = "none") +
+  scale_x_continuous(limits = c(0, 2.4), expand = c(0, 0)) +
+  labs(title = "Text styles", x = NULL, y = NULL) +
+  theme_economist_2017_map("white")
+for (i in seq_len(nrow(styles))) {
+  p <- p + rlang::inject(geom_text(
+    data = styles[i, ],
+    aes(x = 0.05, y = y, label = economist_2017_map_label(label, type)),
+    hjust = 0,
+    !!!economist_2017_map_text(styles$type[i], base_size = 10)
+  ))
+}
+p
+```
+
+## Lines and objects
+
+`economist_2017_map_line()` returns the color, weight and dash pattern of each of the guide's lines (p.3). Splice it into a layer with `rlang::inject()`. Weights are the guide's points, and scale with the theme's `base_size`.
+
+```{r lines, fig.width = 6, fig.height = 5.4}
+line_types <- c(
+  "national_border", "regional_border", "area_border", "disputed_border", "river", "road", "coastline", "naval_boundary"
+)
+lines <- data.frame(type = line_types, y = -seq_along(line_types))
+## Rivers, roads and the coastline are on land; naval boundaries are at sea.
+lines$ground <- ifelse(lines$type == "naval_boundary", "sea", "land")
+
+p <- ggplot(lines) +
+  geom_rect(
+    aes(xmin = 0, xmax = 2, ymin = y - 0.45, ymax = y + 0.45, fill = ground), colour = NA
+  ) +
+  geom_text(
+    aes(x = 2.1, y = y, label = gsub("_", " ", type)), hjust = 0, size = 7 / .pt, family = economist_2017_font()
+  ) +
+  scale_fill_manual(values = c(land = unname(col("land")), sea = unname(col("sea"))), guide = "none") +
+  scale_x_continuous(limits = c(0, 3.5), expand = c(0, 0)) +
+  labs(title = "Lines", x = NULL, y = NULL) +
+  theme_economist_2017_map("white")
+for (i in seq_len(nrow(lines))) {
+  p <- p + rlang::inject(geom_segment(
+    data = lines[i, ], aes(x = 0.1, xend = 1.9, y = y, yend = y),
+    !!!economist_2017_map_line(lines$type[i])
+  ))
+}
+p
+```
+
+The icons for cities and capitals are `economist_2017_map_icon()`, and the highlight blocks `geom_label_economist_2017_map()`: boxes 12, 23 and 34pt high for one, two and three lines of text, on a 0.5pt label line.
+
+```{r objects, fig.width = 6, fig.height = 2.6}
+places <- data.frame(
+  x = c(1, 2, 3), y = 1, name = c("Town", "City", "Capital"), capital = c(FALSE, FALSE, TRUE)
+)
+blocks <- data.frame(
+  x = c(5, 7.2, 9.4),
+  y = 1,
+  label = c("ECB announces QE", "ECB announces\nQE beginning", "European Central\nBank announces\nQE programme")
+)
+
+ggplot() +
+  rlang::inject(geom_point(data = places[!places$capital, ], aes(x, y), !!!economist_2017_map_icon("city"))) +
+  rlang::inject(geom_point(data = places[places$capital, ], aes(x, y), !!!economist_2017_map_icon("capital"))) +
+  rlang::inject(geom_text(
+    data = places, aes(x, y, label = name), hjust = 0.5, vjust = 2.2, !!!economist_2017_map_text("city")
+  )) +
+  geom_label_economist_2017_map(data = blocks, aes(x, y, label = label), fill = col("orange"), stem = 14) +
+  scale_x_continuous(limits = c(0.5, 11), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 2), expand = c(0, 0)) +
+  labs(title = "Icons and highlight blocks", x = NULL, y = NULL) +
+  theme_economist_2017_map("white") +
+  theme(panel.background = element_rect(fill = col("land"), colour = NA))
+```
+
+## Color scales
+
+The guide's eight color scales (p.5) are six steps of one hue each: red, blue, purple, yellow, green, stone, and the two that pass between hues, yellow-blue and green-purple. `scale_fill_economist_2017_map_d()` colors an ordered factor, such as the classes of `cut_number()`, from a ramp, and `scale_fill_economist_2017_map_c()` interpolates between its steps for continuous data.
+
+```{r scales-api, eval = FALSE}
+ggplot(state_data, aes(long, lat, group = group, fill = cut_number(murder, 6))) +
+  geom_polygon(colour = "white", linewidth = 0.2) +
+  scale_fill_economist_2017_map_d("red")
+```
+
+Here is each hue on the same data.
+
+```{r scales, fig.width = 8, fig.height = 5}
+hues <- c("red", "blue", "purple", "yellow", "green", "stone", "yellow_blue", "green_purple")
+state_data$class <- as.integer(cut_number(state_data$murder, 6))
+by_hue <- do.call(rbind, lapply(hues, function(hue) {
+  ramp <- economist_2017_map_steps_pal(hue)(6)
+  cbind(state_data, hue = hue, fill = ramp[state_data$class])
+}))
+by_hue$hue <- factor(by_hue$hue, hues)
+
+ggplot(by_hue, aes(long, lat, group = group, fill = fill)) +
+  geom_polygon(colour = "white", linewidth = 0.1) +
+  scale_fill_identity() +
+  coord_quickmap() +
+  facet_wrap(~hue, nrow = 2) +
+  labs(title = "Color scales") +
+  theme_economist_2017_map("white") +
+  theme(strip.text = element_text(face = "bold"))
+```
+
+### Combinations
+
+For data that diverge, the guide joins two ramps through their lightest steps (p.6): stone and green, and blue and red, each twelve steps. They are `hue = "stone_green"` and `hue = "blue_red"`. The county data here are made up: a smooth surface and noise, classed into twelve.
+
+```{r combinations, fig.width = 8, fig.height = 3.8}
+counties <- map_data("county")
+centre <- aggregate(cbind(long, lat) ~ group, counties, mean)
+set.seed(2017)
+centre$value <- sin(centre$long / 9) + cos(centre$lat / 5) + rnorm(nrow(centre), sd = 0.8)
+centre$class <- as.integer(cut_number(centre$value, 12))
+counties <- merge(counties, centre[c("group", "class")], by = "group")
+counties <- counties[order(counties$order), ]
+
+schemes <- c("stone_green", "blue_red")
+both <- do.call(rbind, lapply(schemes, function(scheme) {
+  cbind(counties, scheme = scheme, fill = economist_2017_map_steps_pal(scheme)(12)[counties$class])
+}))
+both$scheme <- factor(both$scheme, schemes)
+
+ggplot(both, aes(long, lat, group = group, fill = fill)) +
+  geom_polygon(colour = "white", linewidth = 0.03) +
+  geom_polygon(
+    data = states, aes(long, lat, group = group), inherit.aes = FALSE, fill = NA, colour = "black", linewidth = 0.15
+  ) +
+  scale_fill_identity() +
+  coord_quickmap() +
+  facet_wrap(~scheme) +
+  theme_economist_2017_map("white") +
+  theme(strip.text = element_text(face = "bold"))
+```
+
+## Locator maps
+
+A location map (p.2) puts the sea behind the land, the country it is about in a focus color, and borders in white: national 0.75pt, regional 0.5pt dashed. Cities are black spots, the capital a square, and nations are named in capitals, the focus nation tracked. A locator square (p.7), 50 by 35pt, places it in the world. `annotation_economist_2017_map_locator()` draws one in a corner of the map.
+
+```{r locator, fig.width = 5, fig.height = 4.2}
+focus <- "Democratic Republic of the Congo"
+neighbours <- c(
+  "Angola", "Burundi", "Central African Republic", "Republic of Congo", "Rwanda", "South Sudan",
+  "Tanzania", "Uganda", "Zambia"
+)
+congo <- map_data("world", region = focus)
+nearby <- map_data("world", region = neighbours)
+
+cities <- subset(
+  maps::world.cities,
+  country.etc == "Congo Democratic Republic" & (capital == 1 | pop > 600000)
+)
+cities$capital <- cities$capital == 1
+
+nation_names <- data.frame(
+  label = c("CONGO", "ANGOLA", "ZAMBIA", "TANZANIA", "UGANDA", "SOUTH SUDAN", "CENTRAL AFRICAN REP."),
+  long = c(23, 17.5, 26, 34.5, 32.5, 29, 22),
+  lat = c(-1.5, -9.5, -12, -6, 1.5, 6.5, 6.7),
+  focus = c(TRUE, rep(FALSE, 6))
+)
+
+ggplot() +
+  geom_polygon(data = nearby, aes(long, lat, group = group), fill = col("land")) +
+  rlang::inject(geom_polygon(
+    data = congo, aes(long, lat, group = group), fill = col("focus 1.2"),
+    !!!economist_2017_map_line("national_border")
+  )) +
+  rlang::inject(geom_path(
+    data = nearby, aes(long, lat, group = group), !!!economist_2017_map_line("national_border")
+  )) +
+  rlang::inject(geom_point(
+    data = cities[!cities$capital, ], aes(long, lat), !!!economist_2017_map_icon("city")
+  )) +
+  rlang::inject(geom_point(
+    data = cities[cities$capital, ], aes(long, lat), !!!economist_2017_map_icon("capital")
+  )) +
+  rlang::inject(geom_text(
+    data = cities, aes(long, lat, label = name), hjust = 0, nudge_x = 0.5, !!!economist_2017_map_text("capital")
+  )) +
+  rlang::inject(geom_text(
+    data = nation_names[!nation_names$focus, ], aes(long, lat, label = label), !!!economist_2017_map_text("nation")
+  )) +
+  rlang::inject(geom_text(
+    data = nation_names[nation_names$focus, ],
+    aes(long, lat, label = economist_2017_map_label("Congo", "nation_focus")),
+    !!!economist_2017_map_text("nation_focus")
+  )) +
+  annotation_economist_2017_map_locator(
+    world, focus = congo, box = c(11, 32, -14, 6), xlim = c(-20, 55), ylim = c(-36, 38), orientation = "portrait"
+  ) +
+  coord_quickmap(xlim = c(10, 36), ylim = c(-14, 8), expand = FALSE) +
+  theme_economist_2017_map("sea")
+```
+
+## Cutout maps
+
+World maps and data-led maps of one country go on a white background with the red line (p.9). `theme_economist_2017_map("white")` is the chart guide's web chart without axes, and `economist_2017_chart()` adds the tab and rule. The guide draws the world in the Robinson projection, which needs the 'sf' package (`coord_sf(crs = economist_2017_map_crs("world"))`); here the world is equirectangular. The data are made up.
+
+Land with no data is the guide's white-background land color. The regional totals are blue highlight blocks with no stem.
+
+```{r cutout-malaria, fig.width = 6.4, fig.height = 4.2}
+world_land <- unname(col("white land"))
+centre <- aggregate(cbind(long, lat) ~ region, world, mean)
+set.seed(5)
+## Cases rise toward the tropics; beyond the subtropics there is no transmission.
+centre$level <- cut(
+  abs(centre$lat) + rnorm(nrow(centre), sd = 8) - 0,
+  c(-Inf, 8, 14, 20, 26, 32, 38),
+  labels = c("100+", "50-99", "10-49", "1-9", "0.1-0.9", "<0.1")
+)
+none <- "No ongoing transmission"
+centre$level <- as.character(centre$level)
+centre$level[abs(centre$lat) > 38 | is.na(centre$level)] <- none
+levels_in_order <- c("<0.1", "0.1-0.9", "1-9", "10-49", "50-99", "100+", none)
+centre$level <- factor(centre$level, levels_in_order)
+malaria <- merge(world, centre[c("region", "level")], by = "region")
+malaria <- malaria[order(malaria$order), ]
+
+totals <- data.frame(
+  label = c("Americas", "Africa", "Western\nMed.", "South-east\nAsia", "Western\nPacific"),
+  long = c(-75, 18, 42, 82, 140), lat = c(-12, 3, 14, 12, -2),
+  value = c("0.7", "188", "3.9", "20", "1.5")
+)
+
+p <- ggplot(malaria, aes(long, lat, group = group, fill = level)) +
+  geom_polygon(colour = "white", linewidth = 0.1) +
+  rlang::inject(geom_text(
+    data = totals, aes(long, lat + 21, label = label), inherit.aes = FALSE, lineheight = 0.9,
+    !!!economist_2017_map_text("city", base_size = 10)
+  )) +
+  geom_label_economist_2017_map(
+    data = totals, aes(long, lat, label = value), inherit.aes = FALSE, fill = col("blue"), stem = 0, dot = 0
+  ) +
+  scale_fill_manual(
+    values = c(economist_2017_map_steps_pal("red")(6), world_land),
+    name = NULL, drop = FALSE, guide = guide_legend(nrow = 1)
+  ) +
+  coord_quickmap(ylim = c(-58, 85)) +
+  labs(
+    title = "Malaria's front line",
+    subtitle = "Confirmed cases of malaria per 1,000 population at risk, illustrative data",
+    caption = "Source: made up"
+  ) +
+  theme_economist_2017_map("white") +
+  theme(legend.position = "bottom", legend.justification = "left")
+economist_2017_chart(p, "web")
+```
+
+A dot map has no classes: red points on the same land.
+
+```{r cutout-dots, fig.width = 6.4, fig.height = 3.8}
+cities <- subset(maps::world.cities, pop > 400000)
+set.seed(12)
+cities <- cities[sample(nrow(cities), 220), ]
+
+p <- ggplot() +
+  geom_polygon(data = world, aes(long, lat, group = group), fill = world_land, colour = NA) +
+  geom_point(
+    data = cities, aes(long, lat), colour = unname(col("red")), alpha = 0.7, size = 0.7
+  ) +
+  coord_quickmap(ylim = c(-58, 85)) +
+  labs(
+    title = "A plague on all your houses",
+    subtitle = "Emerging infectious diseases, 1940-2013, illustrative data",
+    caption = "Source: made up"
+  ) +
+  theme_economist_2017_map("white")
+economist_2017_chart(p, "web")
+```
+
+A data-led map of one country, with its cities as dots in the guide's highlight colors, labeled in the color of their dot.
+
+```{r cutout-us, fig.width = 5, fig.height = 3.6}
+us <- subset(maps::world.cities, country.etc == "USA" & pop > 700000)
+set.seed(3)
+us$result <- sample(c("better", "worse", "the same"), nrow(us), replace = TRUE)
+result_colors <- c(better = unname(col("green")), worse = unname(col("red")), `the same` = "black")
+labeled <- us[us$pop > 1500000, ]
+labeled$name <- sub(" [A-Z]{2}$", "", labeled$name)
+
+p <- ggplot() +
+  geom_polygon(data = states, aes(long, lat, group = group), fill = world_land, colour = "white", linewidth = 0.2) +
+  geom_point(data = us, aes(long, lat, colour = result), size = 1.2) +
+  geom_text(
+    data = labeled, aes(long, lat, label = name, colour = result), size = 6.5 / .pt, vjust = -0.8,
+    family = economist_2017_font(), show.legend = FALSE
+  ) +
+  scale_colour_manual(values = result_colors, name = "Cities where pupils' maths performance is") +
+  coord_quickmap() +
+  labs(title = "Charter schools", subtitle = "Illustrative data", caption = "Source: made up") +
+  theme_economist_2017_map("white") +
+  theme(legend.position = "bottom", legend.justification = "left")
+economist_2017_chart(p, "web")
+```
+
+The guide also draws the United States as a block map, a grid with a tile for each state.
+
+```{r cutout-blocks, fig.width = 4.2, fig.height = 3.2}
+grid_states <- data.frame(
+  state = c(
+    "AK", "ME", "WI", "VT", "NH", "WA", "ID", "MT", "ND", "MN", "IL", "MI", "NY", "MA", "OR", "NV", "WY", "SD",
+    "IA", "IN", "OH", "PA", "NJ", "CT", "RI", "CA", "UT", "CO", "NE", "MO", "KY", "WV", "VA", "MD", "DE", "AZ",
+    "NM", "KS", "AR", "TN", "NC", "SC", "DC", "OK", "LA", "MS", "AL", "GA", "HI", "TX", "FL"
+  ),
+  col = c(
+    1, 12, 7, 11, 12, 1, 2, 3, 4, 5, 6, 7, 10, 11, 1, 2, 3, 4,
+    5, 6, 7, 8, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2,
+    3, 4, 5, 6, 7, 8, 9, 4, 5, 6, 7, 8, 1, 4, 10
+  ),
+  row = c(
+    1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
+    4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6,
+    6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8
+  )
+)
+set.seed(9)
+grid_states$restricts <- sample(c(TRUE, FALSE), nrow(grid_states), replace = TRUE, prob = c(0.45, 0.55))
+
+p <- ggplot(grid_states, aes(col, -row, fill = restricts)) +
+  geom_tile(width = 0.94, height = 0.94) +
+  rlang::inject(geom_text(aes(label = state), !!!economist_2017_map_text("city", base_size = 12))) +
+  scale_fill_manual(values = c(`TRUE` = unname(col("red")), `FALSE` = unname(col("white land"))), guide = "none") +
+  coord_equal() +
+  labs(title = "Laws or policies that restrict abortion providers", subtitle = "Illustrative data") +
+  theme_economist_2017_map("white")
+economist_2017_chart(p, "web")
+```
+
+The guide's other cutout, a map of Britain with numbered city markers, needs the country's regions, which the `maps` package does not have.
+
+## What is not here
+
+Street-level maps (p.10) and the detailed maps of p.11 need cartography: roads, parks, buildings. Their colors are in `economist_2017_map_colour(group = "street")`, and the coastline and lake lines in `economist_2017_map_line()`. The guide's standard locator crops are "adjusted as required for specifics of story", so they are not here either; choose `xlim` and `ylim`.

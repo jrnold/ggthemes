@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' data-engine-version='2.0' width='720.00pt' height='576.00pt' viewBox='0 0 720.00 576.00'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8OTcuNzl8NDc4LjIx'>
+    <rect x='0.00' y='97.79' width='720.00' height='380.41' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8OTcuNzl8NDc4LjIx)'>
+<rect x='0.00' y='97.79' width='720.00' height='380.41' style='stroke-width: 0.30; stroke: #748D99; fill: #FFFFFF;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MTE1LjEwfDQ3OC4yMQ=='>
+    <rect x='0.00' y='115.10' width='720.00' height='363.11' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MTE1LjEwfDQ3OC4yMQ==)'>
+<polygon points='0.00,478.21 240.00,478.21 240.00,236.13 0.00,236.13 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; fill: #DDE4E8;' />
+<polygon points='480.00,357.17 720.00,357.17 720.00,115.10 480.00,115.10 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; fill: #DDE4E8;' />
+<polygon points='480.00,357.17 720.00,357.17 720.00,115.10 480.00,115.10 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; fill: #B6C6CF;' />
+<rect x='120.00' y='187.72' width='480.00' height='242.07' style='stroke-width: 0.30; stroke: #2D796A; stroke-linecap: butt; stroke-linejoin: miter; fill: #ABD4CA; fill-opacity: 0.50;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<text x='0.00' y='112.36' style='font-size: 13.20px; font-family: sans;' textLength='176.88px' lengthAdjust='spacingAndGlyphs'>economist_2017_map_locator</text>
+</g>
+</svg>

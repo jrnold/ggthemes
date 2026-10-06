@@ -1,0 +1,218 @@
+# The Economist maps styleguide, v1.2, 5 May 2017 (mattmclean@economist.com).
+#
+# Everything theme_economist_2017_map() and the economist_2017_map_*() helpers
+# use. The guide has one colour specification, in CMYK, for print and screen
+# alike, so unlike economist_2017.yml this file has no per-medium split.
+#
+# `swatches` and `sequential` are the guide's CMYK (c, m, y, k, in percent)
+# converted to sRGB through ISO Coated v2 (FOGRA39), as the chart guide's are
+# (data-raw/economist_2017_map_fogra39.R prints them from the CMYK). `page`
+# is the guide's page. The CMYK is the colour as the guide draws it, read from
+# its pages; the printed labels round some of them (the grey palette's C6.4
+# K12 is labelled C6 K12).
+#
+# `sequential`: the "colour scales" (p.5), six steps per hue, lightest first.
+# `stone_green` and `blue_red` are not here: they are the stone and green
+# (and blue and red) ramps joined, as the guide's combinations are (p.6).
+#
+# Colours that are pure black, white or the K75 rule are written as hex
+# directly in `lines` and `text`, as the chart guide's `text` and `source` are:
+# FOGRA39 would convert the K100 to #1A1A18 and the K75 to #636362.
+
+swatches:
+- {name: "sea", group: "standard", "c": 8, "m": 0, "y": 0, "k": 0, page: 4, value: '#EEF8FE'}
+- {name: "land", group: "standard", "c": 12, "m": 7, "y": 15, "k": 5, page: 4, value: '#DDDED5'}
+- {name: "land text", group: "standard", "c": 40, "m": 30, "y": 45, "k": 25, page: 4, value: '#8A8B78'}
+- {name: "sea text", group: "standard", "c": 67, "m": 0, "y": 18, "k": 0, page: 4, value: '#3DBCD2'}
+- {name: "river text", group: "standard", "c": 82, "m": 0, "y": 18, "k": 8, page: 4, value: '#00A3C2'}
+- {name: "focus 1.1", group: "focus_green", "c": 38, "m": 3, "y": 25, "k": 0, page: 4, value: '#ABD4CA'}
+- {name: "focus 1.2", group: "focus_green", "c": 50, "m": 4, "y": 33, "k": 0, page: 4, value: '#8AC6B8'}
+- {name: "focus 1.3", group: "focus_green", "c": 63.5, "m": 14.5, "y": 44, "k": 12.5, page: 4, value: '#5B9C8E'}
+- {name: "focus 1.4", group: "focus_green", "c": 77, "m": 25, "y": 55, "k": 25, page: 4, value: '#2D796A'}
+- {name: "focus 1 text", group: "focus_green", "c": 80, "m": 25, "y": 50, "k": 50, page: 4, value: '#125B55'}
+- {name: "focus 2.1", group: "focus_orange", "c": 7, "m": 18, "y": 42, "k": 0, page: 4, value: '#F0D3A2'}
+- {name: "focus 2.2", group: "focus_orange", "c": 9.6, "m": 24, "y": 56, "k": 0, page: 4, value: '#EAC581'}
+- {name: "focus 2.3", group: "focus_orange", "c": 12, "m": 30, "y": 70, "k": 0, page: 4, value: '#E5B65F'}
+- {name: "focus 2.4", group: "focus_orange", "c": 6, "m": 40, "y": 100, "k": 0, page: 4, value: '#ECA300'}
+- {name: "focus 2 text 1", group: "focus_orange", "c": 0, "m": 50, "y": 90, "k": 15, page: 4, value: '#D78320'}
+- {name: "focus 2 text 2", group: "focus_orange", "c": 0, "m": 70, "y": 90, "k": 35, page: 4, value: '#AC4D18'}
+- {name: "focus 3.1", group: "focus_red", "c": 0, "m": 22, "y": 20, "k": 3, page: 4, value: '#F5D1C4'}
+- {name: "focus 3.2", group: "focus_red", "c": 0, "m": 35, "y": 35, "k": 5, page: 4, value: '#EEB39C'}
+- {name: "focus 3.3", group: "focus_red", "c": 0, "m": 50, "y": 42.5, "k": 22.5, page: 4, value: '#CA8172'}
+- {name: "focus 3.4", group: "focus_red", "c": 0, "m": 65, "y": 50, "k": 40, page: 4, value: '#A5544C'}
+- {name: "focus 3 text 1", group: "focus_red", "c": 12, "m": 80, "y": 60, "k": 0, page: 4, value: '#D74F54'}
+- {name: "focus 3 text 2", group: "focus_red", "c": 0, "m": 70, "y": 50, "k": 60, page: 4, value: '#7E3935'}
+- {name: "blue", group: "highlight", "c": 90, "m": 50, "y": 15, "k": 5, page: 4, value: '#006AA0'}
+- {name: "orange", group: "highlight", "c": 6, "m": 40, "y": 100, "k": 0, page: 4, value: '#ECA300'}
+- {name: "red", group: "highlight", "c": 12, "m": 80, "y": 60, "k": 0, page: 4, value: '#D74F54'}
+- {name: "lime", group: "highlight", "c": 32.8, "m": 13.3, "y": 95.3, "k": 1.6, page: 4, value: '#BCBC20'}
+- {name: "purple", group: "highlight", "c": 40, "m": 70, "y": 30, "k": 6, page: 4, value: '#A15E7F'}
+- {name: "green", group: "highlight", "c": 70, "m": 0, "y": 45, "k": 0, page: 4, value: '#3AB5A1'}
+- {name: "data land", group: "data_map", "c": 12, "m": 7, "y": 15, "k": 5, page: 4, value: '#DDDED5'}
+- {name: "data focus", group: "data_map", "c": 8.4, "m": 4.9, "y": 10.5, "k": 3.5, page: 4, value: '#E7E8E1'}
+- {name: "white land", group: "white_map", "c": 8.4, "m": 4.9, "y": 10.5, "k": 3.5, page: 4, value: '#E7E8E1'}
+- {name: "white focus 1", group: "white_map", "c": 12, "m": 7, "y": 15, "k": 5, page: 4, value: '#DDDED5'}
+- {name: "white focus 2", group: "white_map", "c": 16, "m": 10, "y": 20, "k": 7, page: 4, value: '#D2D2C6'}
+- {name: "grey 1", group: "grey", "c": 4, "m": 0, "y": 0, "k": 8, page: 4, value: '#E8EDF0'}
+- {name: "grey 2", group: "grey", "c": 6.4, "m": 0, "y": 0, "k": 12, page: 4, value: '#DDE4E8'}
+- {name: "grey 3", group: "grey", "c": 15, "m": 0, "y": 0, "k": 25, page: 4, value: '#B6C6CF'}
+- {name: "grey 4", group: "grey", "c": 30, "m": 0, "y": 0, "k": 50, page: 4, value: '#748D99'}
+- {name: "grey 5", group: "grey", "c": 20, "m": 0, "y": 0, "k": 80, page: 4, value: '#485155'}
+- {name: "black 25", group: "black", "c": 0, "m": 0, "y": 0, "k": 25, page: 4, value: '#CFD0D0'}
+- {name: "black 50", group: "black", "c": 0, "m": 0, "y": 0, "k": 50, page: 4, value: '#9C9D9D'}
+- {name: "black 75", group: "black", "c": 0, "m": 0, "y": 0, "k": 75, page: 4, value: '#636362'}
+- {name: "black 100", group: "black", "c": 0, "m": 0, "y": 0, "k": 100, page: 4, value: '#1A1A18'}
+- {name: "street background", group: "street", "c": 8.4, "m": 4.9, "y": 10.5, "k": 3.5, page: 10, value: '#E7E8E1'}
+- {name: "street background highlight", group: "street", "c": 12, "m": 7, "y": 15, "k": 5, page: 10, value: '#DDDED5'}
+- {name: "street detail 1", group: "street", "c": 16, "m": 10, "y": 20, "k": 7, page: 10, value: '#D2D2C6'}
+- {name: "street detail 2", group: "street", "c": 20, "m": 15, "y": 22.5, "k": 12.5, page: 10, value: '#C1C0B6'}
+- {name: "street border", group: "street", "c": 0, "m": 70, "y": 50, "k": 60, page: 10, value: '#7E3935'}
+- {name: "locator land", group: "locator", "c": 6.4, "m": 0, "y": 0, "k": 12, page: 7, value: '#DDE4E8'}
+- {name: "locator focus", group: "locator", "c": 15, "m": 0, "y": 0, "k": 25, page: 7, value: '#B6C6CF'}
+- {name: "locator box", group: "locator", "c": 30, "m": 0, "y": 0, "k": 50, page: 7, value: '#748D99'}
+- {name: "coastline", group: "line", "c": 24, "m": 18, "y": 27, "k": 15, page: 11, value: '#B6B4A9'}
+- {name: "lake fill", group: "line", "c": 12, "m": 0, "y": 0, "k": 0, page: 3, value: '#E6F5FE'}
+- {name: "disputed border", group: "line", "c": 20, "m": 0, "y": 0, "k": 80, page: 3, value: '#485155'}
+- {name: "naval boundary", group: "line", "c": 82, "m": 0, "y": 18, "k": 8, page: 3, value: '#00A3C2'}
+sequential:
+  red:
+  - {"c": 3.6, "m": 24, "y": 18, "k": 0, value: '#F3CFC9'}
+  - {"c": 5.7, "m": 38, "y": 28.5, "k": 0, value: '#ECB1A9'}
+  - {"c": 7.8, "m": 52, "y": 39, "k": 0, value: '#E5928A'}
+  - {"c": 9.9, "m": 66, "y": 49.5, "k": 0, value: '#DE716E'}
+  - {"c": 12, "m": 80, "y": 60, "k": 0, value: '#D74F54'}
+  - {"c": 0, "m": 90, "y": 70, "k": 40, value: '#9F2529'}
+  blue:
+  - {"c": 27, "m": 15, "y": 4.5, "k": 1.5, value: '#C1CDE2'}
+  - {"c": 42.8, "m": 23.8, "y": 7.1, "k": 2.4, value: '#9CB1D1'}
+  - {"c": 58.5, "m": 32.5, "y": 9.8, "k": 3.3, value: '#7397C0'}
+  - {"c": 74.2, "m": 41.3, "y": 12.4, "k": 4.1, value: '#467FAF'}
+  - {"c": 90, "m": 50, "y": 15, "k": 5, value: '#006AA0'}
+  - {"c": 100, "m": 15, "y": 0, "k": 70, value: '#003E5D'}
+  purple:
+  - {"c": 12, "m": 21, "y": 9, "k": 1.8, value: '#E0CED7'}
+  - {"c": 19, "m": 33.3, "y": 14.3, "k": 2.9, value: '#CFB1BF'}
+  - {"c": 26, "m": 45.5, "y": 19.5, "k": 3.9, value: '#BF95A9'}
+  - {"c": 33, "m": 57.7, "y": 24.7, "k": 4.9, value: '#B07993'}
+  - {"c": 40, "m": 70, "y": 30, "k": 6, value: '#A15E7F'}
+  - {"c": 60, "m": 100, "y": 50, "k": 10, value: '#792451'}
+  yellow:
+  - {"c": 1.8, "m": 12, "y": 30, "k": 0, value: '#FBE4BE'}
+  - {"c": 2.9, "m": 19, "y": 47.5, "k": 0, value: '#F8D496'}
+  - {"c": 3.9, "m": 26, "y": 65, "k": 0, value: '#F5C46B'}
+  - {"c": 4.9, "m": 33, "y": 82.5, "k": 0, value: '#F1B33C'}
+  - {"c": 6, "m": 40, "y": 100, "k": 0, value: '#ECA300'}
+  - {"c": 6, "m": 59, "y": 100, "k": 0, value: '#E67D01'}
+  green:
+  - {"c": 25.5, "m": 0, "y": 9, "k": 6, value: '#C0DDE1'}
+  - {"c": 40.4, "m": 0, "y": 14.3, "k": 9.5, value: '#98C9D0'}
+  - {"c": 55.3, "m": 0, "y": 19.5, "k": 13, value: '#69B5BE'}
+  - {"c": 70.1, "m": 0, "y": 24.7, "k": 16.5, value: '#25A2AE'}
+  - {"c": 85, "m": 0, "y": 30, "k": 20, value: '#00919E'}
+  - {"c": 87.4, "m": 37.7, "y": 45.1, "k": 29.1, value: '#00636B'}
+  stone:
+  - {"c": 11.4, "m": 9, "y": 12.9, "k": 7.8, value: '#D9D8D2'}
+  - {"c": 18.6, "m": 14.3, "y": 20.9, "k": 12.1, value: '#C4C2BA'}
+  - {"c": 25.7, "m": 19.5, "y": 29, "k": 16.4, value: '#B1AFA3'}
+  - {"c": 32.9, "m": 24.7, "y": 37, "k": 20.7, value: '#9D9C8D'}
+  - {"c": 40, "m": 30, "y": 45, "k": 25, value: '#8A8B78'}
+  - {"c": 56.8, "m": 47.1, "y": 56.3, "k": 43.5, value: '#59584E'}
+  yellow_blue:
+  - {"c": 4.8, "m": 12, "y": 28, "k": 0, value: '#F5E2C2'}
+  - {"c": 19.9, "m": 6, "y": 24, "k": 2.5, value: '#D2DCC8'}
+  - {"c": 35, "m": 0, "y": 20, "k": 5, value: '#ACD4CE'}
+  - {"c": 62.5, "m": 25, "y": 17.5, "k": 5, value: '#639CB9'}
+  - {"c": 90, "m": 50, "y": 15, "k": 5, value: '#006AA0'}
+  - {"c": 100, "m": 10, "y": 0, "k": 60, value: '#004F73'}
+  green_purple:
+  - {"c": 37.1, "m": 0, "y": 18.2, "k": 0, value: '#ACDAD8'}
+  - {"c": 38.5, "m": 12.5, "y": 19.1, "k": 3, value: '#A6C3C8'}
+  - {"c": 40, "m": 25, "y": 20, "k": 6, value: '#A0ABB8'}
+  - {"c": 40, "m": 47.5, "y": 25, "k": 6, value: '#A1879B'}
+  - {"c": 40, "m": 70, "y": 30, "k": 6, value: '#A15E7F'}
+  - {"c": 60, "m": 100, "y": 50, "k": 10, value: '#792451'}
+
+# `lines`: the guide's "lines and objects" (p.3, p.7, p.10-11), in points.
+# `colour` is a name from `swatches` or a hex. `dash` and `gap` are the dash
+# pattern in points, `0` for a dot, and NA for a solid line. `opacity` is the
+# guide's, where it gives one. `fill` is a lake's.
+lines:
+- {name: "national_border", width: 0.75, dash: .na.real, gap: .na.real, colour: '#FFFFFF', opacity: 1, page: 3}
+- {name: "regional_border", width: 0.5, dash: 3, gap: 1, colour: '#FFFFFF', opacity: 1, page: 3}
+- {name: "area_border", width: 1, dash: 0, gap: 2, colour: '#FFFFFF', opacity: 1, page: 3}
+- {name: "disputed_border", width: 0.75, dash: 0, gap: 2, colour: 'disputed border', opacity: 1, page: 3}
+- {name: "river", width: 0.5, dash: .na.real, gap: .na.real, colour: 'sea text', opacity: 1, page: 3}
+- {name: "lake", width: 0.3, dash: .na.real, gap: .na.real, colour: 'sea text', fill: 'lake fill', opacity: 1, page: 3}
+- {name: "road", width: 2, dash: .na.real, gap: .na.real, colour: '#FFFFFF', opacity: 0.5, page: 3}
+- {name: "coastline", width: 0.5, dash: .na.real, gap: .na.real, colour: 'coastline', opacity: 1, page: 3}
+- {name: "naval_boundary", width: 0.5, dash: 0, gap: 2, colour: 'naval boundary', opacity: 1, page: 3}
+- {name: "scale", width: 0.5, dash: .na.real, gap: .na.real, colour: '#404040', opacity: 1, page: 3}
+- {name: "key_box", width: 0.5, dash: .na.real, gap: .na.real, colour: 'locator box', opacity: 1, page: 3}
+- {name: "label", width: 0.5, dash: .na.real, gap: .na.real, colour: '#000000', opacity: 1, page: 3}
+- {name: "arrow", width: 0.5, dash: .na.real, gap: .na.real, colour: '#000000', opacity: 1, page: 3}
+- {name: "street_border", width: 0.5, dash: 3, gap: 1, colour: 'street border', opacity: 1, page: 10}
+- {name: "locator_box", width: 0.3, dash: .na.real, gap: .na.real, colour: 'locator box', opacity: 1, page: 7}
+- {name: "locator_focus_box", width: 0.3, dash: .na.real, gap: .na.real, colour: 'focus 1.4', fill: 'focus 1.1', opacity: 1, page: 7}
+
+# `icons`: city/town spot and capital city (p.3). `size` is the diameter of the
+# circle or side of the square in points, `stroke` the white outline, which the
+# guide aligns to the outside.
+icons:
+- {name: "city", shape: "circle", size: 3, fill: '#000000', colour: '#FFFFFF', stroke: 0.5}
+- {name: "capital", shape: "square", size: 3.5, fill: '#000000', colour: '#FFFFFF', stroke: 0.5}
+
+# `text`: the guide's text styles (p.2). `weight` is Econ Sans Condensed's:
+# light, regular, medium or bold. `case` is "upper" for text set in capitals.
+# `tracking` is the guide's tracking, in thousandths of an em. `on_sea` is the
+# colour of the same style set over sea, where the guide gives one.
+text:
+- {name: "city", weight: "light", italic: false, size: 7, case: "as_is", tracking: 0, colour: '#000000'}
+- {name: "capital", weight: "regular", italic: false, size: 7, case: "as_is", tracking: 0, colour: '#000000'}
+- {name: "nation", weight: "regular", italic: false, size: 6.5, case: "upper", tracking: 0, colour: 'land text'}
+- {name: "nation_focus", weight: "bold", italic: false, size: 9, case: "upper", tracking: 400, colour: '#000000'}
+- {name: "area", weight: "medium", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: 'focus 1 text'}
+- {name: "area_focus", weight: "medium", italic: false, size: 7, case: "as_is", tracking: 0, colour: 'focus 1 text'}
+- {name: "area_2", weight: "medium", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: 'focus 2 text 2'}
+- {name: "area_focus_2", weight: "medium", italic: false, size: 7, case: "as_is", tracking: 0, colour: 'focus 2 text 2'}
+- {name: "province", weight: "light", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: 'focus 1 text'}
+- {name: "province_focus", weight: "regular", italic: false, size: 7, case: "as_is", tracking: 0, colour: 'focus 1 text'}
+- {name: "province_2", weight: "light", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: 'focus 2 text 2'}
+- {name: "province_focus_2", weight: "regular", italic: false, size: 7, case: "as_is", tracking: 0, colour: 'focus 2 text 2'}
+- {name: "river", weight: "regular", italic: true, size: 6.5, case: "as_is", tracking: 0, colour: 'river text'}
+- {name: "sea", weight: "light", italic: true, size: 6.5, case: "as_is", tracking: 0, colour: 'sea text'}
+- {name: "ocean", weight: "light", italic: false, size: 6.5, case: "upper", tracking: 0, colour: 'sea text'}
+- {name: "road", weight: "medium", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: 'land text'}
+- {name: "scale", weight: "light", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: '#404040', on_sea: '#808080'}
+- {name: "source", weight: "light", italic: false, size: 6.5, case: "as_is", tracking: 0, colour: '#404040', on_sea: '#808080'}
+- {name: "key_title", weight: "medium", italic: false, size: 7.5, case: "as_is", tracking: 0, colour: '#000000'}
+- {name: "key_subtitle", weight: "regular", italic: false, size: 7, case: "as_is", tracking: 0, colour: '#000000'}
+- {name: "highlight_box", weight: "medium", italic: false, size: 8, case: "as_is", tracking: 0, colour: '#FFFFFF'}
+
+# `blocks`: the highlight blocks (p.3) -- the height and horizontal padding, in
+# points, by the number of lines of text. Labels over three lines go in a key.
+blocks:
+- {lines: 1, height: 12, padding: 6}
+- {lines: 2, height: 23, padding: 6}
+- {lines: 3, height: 34, padding: 8}
+
+# `locator`: the locator squares (p.7), the standard size in points; they run
+# portrait or landscape.
+locator:
+  long: 50
+  short: 35
+
+# `projections`: the guide's recommended projection by region (p.12). `crs` is
+# the EPSG or ESRI code, and `proj` the same projection as a PROJ string, for
+# use without a code database. The ESRI definitions are the ones the guide's
+# names ("North America Albers Equal Area Conic") are Esri's.
+projections:
+- {region: "world", name: "Robinson World Cylindrical", crs: "ESRI:54030", proj: "+proj=robin +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"}
+- {region: "north_america", name: "North America Albers Equal Area Conic", crs: "ESRI:102008", proj: "+proj=aea +lat_0=40 +lon_0=-96 +lat_1=20 +lat_2=60 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs"}
+- {region: "united_states", name: "USA Contiguous Albers Equal Area Conic", crs: "ESRI:102003", proj: "+proj=aea +lat_0=37.5 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs"}
+- {region: "canada", name: "Canada Albers Equal Area Conic", crs: "ESRI:102001", proj: "+proj=aea +lat_0=40 +lon_0=-96 +lat_1=50 +lat_2=70 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs"}
+- {region: "south_america", name: "South America Albers Equal Area Conic", crs: "ESRI:102033", proj: "+proj=aea +lat_0=-32 +lon_0=-60 +lat_1=-5 +lat_2=-42 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"}
+- {region: "britain", name: "OSGB 1936 / British National Grid", crs: "EPSG:27700", proj: "+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +units=m +no_defs"}
+- {region: "europe", name: "Europe Lambert Conformal Conic", crs: "ESRI:102014", proj: "+proj=lcc +lat_0=30 +lon_0=10 +lat_1=43 +lat_2=62 +x_0=0 +y_0=0 +ellps=intl +units=m +no_defs"}
+- {region: "russia", name: "Asia North Lambert Conformal Conic", crs: "ESRI:102027", proj: "+proj=lcc +lat_0=30 +lon_0=95 +lat_1=15 +lat_2=65 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"}
+- {region: "china", name: "Asia Lambert Conformal Conic", crs: "ESRI:102012", proj: "+proj=lcc +lat_0=0 +lon_0=105 +lat_1=30 +lat_2=62 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"}
+- {region: "australia", name: "GDA94 / Australian Albers", crs: "EPSG:3577", proj: "+proj=aea +lat_0=0 +lon_0=132 +lat_1=-18 +lat_2=-36 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs"}
