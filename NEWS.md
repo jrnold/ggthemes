@@ -139,7 +139,8 @@
   `economist_2024_gradient_pal()`, `scale_colour_economist_2024()` and friends,
   and `economist_2024_chart()` draw charts in the style *The Economist* has used
   since its redesign of March 2024: a warm gray print or white web ground, red
-  first, a 20/17/15 type scale and a short red tab. The colors
+  first, a 20/17/15 type scale and a short red tab. The new article "The
+  Economist chart style guide: 2024 onward" describes the design. The colors
   are provisional and will be updated when a better corpus of examples is
   available. `guide_colourbar_economist_2024()`, the default guide of the
   continuous 2024 scales, draws a long, thin colorbar with its labels above it.
@@ -176,6 +177,10 @@
   the print charts from 2015, `"economist red"` (`#e3120b`) and `"number box"`
   (`#518fa6`) in `bg`, and `palette`, the classic palette's inferred CMYK specs
   with their screen colours and a confidence for each.
+
+- New article, "The classic Economist chart style, 2012-2016": a style guide
+  for the paper's pre-2017 print charts, measured on a corpus of them, with the
+  2017 guide's example charts redrawn in the classic style.
 
 - `theme_economist()` gains `lightpanel`, which draws the panels paler than a
   deeper blue-gray ground, as many Economist charts of 2015 to 2018 did.
@@ -466,6 +471,14 @@
 - New `economist_2017_year()` and `economist_2017_year_format()` label a dated axis as
   *The Economist* does, with years shortened to two digits except the first
   label and each century (`1948 52 56 ... 96 2000 04`).
+
+- New articles on the package website. "Reproducing the 2017 Economist visual
+  styleguide" works through the guide's examples page by page. "The classic and
+  2017 Economist styles, side by side" draws every example chart of the guide in
+  both styles. "What's changed: web charts, on p.3 of the 2017 styleguide"
+  redraws the guide's old-and-new comparison chart. The article Replicating
+  "Mistakes, we've drawn a few" redraws the charts of that 2019 post in the
+  classic and 2017 styles.
 
 - `ggthemes_data` gains `economist_2017`, the colors of the 2017 styleguide
   for print and web, with its chart sizes, typefaces and footnote symbols,
