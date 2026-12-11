@@ -26,16 +26,25 @@ when it is drawn, so the bar scales with the \code{base_size} of
 \code{\link[=theme_economist_2024]{theme_economist_2024()}}.
 }
 \details{
-The guide sets these sizes itself: ggplot2 makes a colorbar five legend keys
+The guide sets its own shape: ggplot2 makes a colorbar five legend keys
 long, and the keys of \code{\link[=theme_economist_2024]{theme_economist_2024()}} are sized for discrete
-legends. The continuous
-scales of \code{\link[=scale_colour_gradient_economist_2024]{scale_colour_gradient_economist_2024()}} use this guide by
-default; pass it as \code{guide} to use it with any other continuous scale.
-
-The guide only fills in what the plot's theme leaves to it: a key size,
-label position, ticks or label margin set with \code{+ theme()} is kept, and so
-is any set by a theme other than \code{\link[=theme_economist_2024]{theme_economist_2024()}}.
+legends. The bar's length and width, the labels' position and margin, and the
+ticks are the guide's, whatever the plot's theme sets, so
+\code{+ theme(legend.key.width = ...)} does not change them. To change them, set
+them in the guide's own \code{theme} argument, or use \code{guide = "colourbar"} for
+ggplot2's colorbar. The continuous scales of
+\code{\link[=scale_colour_gradient_economist_2024]{scale_colour_gradient_economist_2024()}} use this guide by default; pass it
+as \code{guide} to use it with any other continuous scale.
 }
+\section{Warning}{
+
+This guide is intended only for plots drawn with \code{\link[=theme_economist_2024]{theme_economist_2024()}}.
+It takes its label size, colors and rule widths from the plot's theme, and
+its sizes are fixed multiples of the label size measured on the 2024 charts.
+With any other theme there is no guarantee how it looks or that it suits
+the theme.
+}
+
 \examples{
 library(ggplot2)
 ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +

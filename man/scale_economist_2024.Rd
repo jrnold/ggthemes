@@ -87,7 +87,7 @@ reverse it.}
 
 \item{guide}{The guide for a continuous scale. The default,
 \code{\link[=guide_colourbar_economist_2024]{guide_colourbar_economist_2024()}}, sizes the colorbar as the published
-charts do.}
+charts do, and is intended only for use with \code{\link[=theme_economist_2024]{theme_economist_2024()}}.}
 
 \item{midpoint}{The data value at the neutral center of the diverging
 ramp.}

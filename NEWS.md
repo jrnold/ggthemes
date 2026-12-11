@@ -130,8 +130,9 @@
   first, a 20/17/15 type scale and a short red tab. The colors
   are provisional and will be updated when a better corpus of examples is
   available. `guide_colourbar_economist_2024()`, the default guide of the
-  continuous 2024 scales, draws a long, thin colorbar with its labels above it,
-  and keeps any key size, label position or ticks that the plot's theme sets.
+  continuous 2024 scales, draws a long, thin colorbar with its labels above it.
+  It sets its own shape over the plot's theme and is intended only for use
+  with `theme_economist_2024()`.
 
 - New `geom_ribbon_economist_2024()` draws a band of uncertainty as *The
   Economist* has since 2024: a translucent ribbon in the series' color with two
