@@ -137,8 +137,6 @@ p + theme_economist(base_family="Verdana") +
 \seealso{
 Other themes economist:
 \code{\link[=economist_chart]{economist_chart()}},
-\code{\link[=economist_plus_minus]{economist_plus_minus()}},
-\code{\link[=economist_table]{economist_table()}},
-\code{\link[=gt_theme_economist]{gt_theme_economist()}}
+\code{\link[=economist_plus_minus]{economist_plus_minus()}}
 }
 \concept{themes economist}

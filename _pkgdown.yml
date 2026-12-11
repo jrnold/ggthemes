@@ -13,8 +13,6 @@ reference:
   - economist_chart
   - economist_plus_minus
   - scale_x_date_economist
-  - gt_theme_economist
-  - economist_table
 - title: The Economist, 2017
   desc: Theme, palettes, scales, axis guide, chart layout and sizes for *The Economist
     visual styleguide* (v1.2, 4 May 2017).

@@ -48,8 +48,6 @@ ggplot(df, aes(year, balance)) +
 \seealso{
 Other themes economist:
 \code{\link[=economist_chart]{economist_chart()}},
-\code{\link[=economist_table]{economist_table()}},
-\code{\link[=gt_theme_economist]{gt_theme_economist()}},
 \code{\link[=theme_economist]{theme_economist()}}
 }
 \concept{themes economist}

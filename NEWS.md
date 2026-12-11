@@ -156,11 +156,6 @@
   measures the axis when the plot is drawn and shortens the labels to fit:
   "September", "Sep" or "S"; "2016" or "16".
 
-- New `gt_theme_economist()` and `gt_theme_economist_2017()` style a gt table
-  as a classic (2012-16) or a 2017 Economist table, and `economist_table()`
-  sets one in the frame of a chart, with the red tab, title, subtitle,
-  footnote and source (HTML output only). gt is a new suggested package.
-
 - New `economist_plus_minus()` and `economist_plus_minus_format()` label a value
   axis as the classic charts did: negative values without minus signs, and a
   "+" and "–" on either side of zero.

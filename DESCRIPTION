@@ -32,8 +32,6 @@ Imports:
 Suggests:
     dplyr,
     farver,
-    gt,
-    htmltools,
     lattice,
     maps,
     mapproj,
@@ -63,6 +61,6 @@ Config/Needs/coverage: covr
 Config/Needs/data: colorspace, dplyr, here, jsonlite, purrr, stringr, tibble, usethis, xml2, yaml
 Config/Needs/lint: lintr, cyclocomp
 Config/Needs/readme: knitr, rmarkdown
-Config/Needs/website: gt, pkgdown
+Config/Needs/website: pkgdown
 Config/roxygen2/version: 8.1.0
 Roxygen: list(markdown = TRUE)

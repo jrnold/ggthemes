@@ -85,8 +85,6 @@ through a right angle and sits above the title.
 
 Other themes economist:
 \code{\link[=economist_plus_minus]{economist_plus_minus()}},
-\code{\link[=economist_table]{economist_table()}},
-\code{\link[=gt_theme_economist]{gt_theme_economist()}},
 \code{\link[=theme_economist]{theme_economist()}}
 }
 \concept{themes economist}
