@@ -53,14 +53,14 @@
 <polyline points='581.09,554.47 581.09,549.84 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='622.42,554.47 622.42,549.84 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='663.75,554.47 663.75,549.84 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
-<text x='43.33' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2000</text>
-<text x='126.10' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>02</text>
-<text x='208.77' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>04</text>
-<text x='291.54' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>06</text>
-<text x='374.20' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>08</text>
-<text x='456.98' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='539.64' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>12</text>
-<text x='663.75' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>15</text>
+<text x='43.33' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2000</text>
+<text x='126.10' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>02</text>
+<text x='208.77' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>04</text>
+<text x='291.54' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>06</text>
+<text x='374.20' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>08</text>
+<text x='456.98' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='539.64' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='663.75' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>15</text>
 <text x='12.30' y='15.24' style='font-size: 9.42px; font-weight: bold; font-family: sans;' textLength='135.21px' lengthAdjust='spacingAndGlyphs'>scale_x_date_economist-annual</text>
 </g>
 </svg>

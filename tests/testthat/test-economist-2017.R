@@ -443,6 +443,21 @@ test_that("guide_axis_economist_2017 takes a custom gap", {
   expect_true(all(grepl("3points", as.character(text$y))))
 })
 
+test_that("guide_axis_economist_2017 draws an x scale turned to the side by coord_flip()", {
+  p <- ggplot2::ggplot(data.frame(x = c(1, 4, 8), y = c("a", "b", "c")), ggplot2::aes(.data$x, .data$y)) +
+    ggplot2::geom_col() +
+    ggplot2::scale_x_continuous(position = "top", guide = guide_axis_economist_2017(), breaks = c(0, 4, 8)) +
+    ggplot2::coord_flip() +
+    theme_economist_2017(base_size = 7)
+  gt <- ggplot2::ggplotGrob(p)
+  axis <- gt$grobs[[which(gt$layout$name == "axis-r")]]
+  text <- axis$grobs[[which(axis$layout$name == "labels")]]$children[[1]]
+  expect_equal(text$label, c("0", "4", "8"))
+  # coord_flip() hands the guide its breaks' vertical positions in `y`, so each
+  # label sits at its own break, not all at the bottom of the panel.
+  expect_length(unique(as.character(text$y)), 3)
+})
+
 test_that("guide_axis_economist_2017 falls back to a standard axis on x", {
   p <- ggplot2::ggplot(data.frame(x = 1:3, y = 1:3), ggplot2::aes(.data$x, .data$y)) +
     ggplot2::geom_point() +
@@ -511,6 +526,21 @@ test_that("economist_2017_chart marks each panel heading", {
   # 10pt by 1pt (p.10)
   expect_equal(unit_pt(marker$width), 10)
   expect_equal(unit_pt(marker$height), 1)
+})
+
+test_that("economist_2017_chart and economist_2024_chart mark no empty facet cell", {
+  df <- data.frame(x = 1:5, y = 1:5, f = letters[1:5])
+  p <- ggplot2::ggplot(df, ggplot2::aes(.data$x, .data$y)) +
+    ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(.data$f), ncol = 3)
+  # Five panels in a three-by-two grid: the sixth cell is empty.
+  gt_2017 <- grid::makeContent(economist_2017_chart(p + theme_economist_2017(base_size = 7)))$children[[1]]
+  gt_2024 <- grid::makeContent(economist_2024_chart(p + theme_economist_2024(base_size = 7)))$children[[1]]
+  for (gt in list(gt_2017, gt_2024)) {
+    markers <- grep("^economist-marker-", gt$layout$name, value = TRUE)
+    expect_length(markers, 5)
+    expect_false("economist-marker-strip-t-3-2" %in% markers)
+  }
 })
 
 test_that("economist_2017_chart moves a web key beside the title", {

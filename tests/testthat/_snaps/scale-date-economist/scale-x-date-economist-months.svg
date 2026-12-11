@@ -52,18 +52,18 @@
 <polyline points='508.98,547.18 508.98,544.87 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='566.25,547.18 566.25,544.87 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='625.42,547.18 625.42,544.87 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
-<text x='72.81' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='23.13px' lengthAdjust='spacingAndGlyphs'>January</text>
-<text x='130.08' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='26.01px' lengthAdjust='spacingAndGlyphs'>February</text>
-<text x='187.34' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='18.06px' lengthAdjust='spacingAndGlyphs'>March</text>
-<text x='245.56' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='13.00px' lengthAdjust='spacingAndGlyphs'>April</text>
-<text x='303.78' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='12.28px' lengthAdjust='spacingAndGlyphs'>May</text>
-<text x='362.00' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.10px' lengthAdjust='spacingAndGlyphs'>June</text>
-<text x='420.22' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='11.56px' lengthAdjust='spacingAndGlyphs'>July</text>
-<text x='479.39' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='20.24px' lengthAdjust='spacingAndGlyphs'>August</text>
-<text x='537.61' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='31.80px' lengthAdjust='spacingAndGlyphs'>September</text>
-<text x='595.83' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='23.13px' lengthAdjust='spacingAndGlyphs'>October</text>
-<text x='643.55' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='29.99px' lengthAdjust='spacingAndGlyphs'>November</text>
-<text x='352.46' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2016</text>
+<text x='72.81' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='23.13px' lengthAdjust='spacingAndGlyphs'>January</text>
+<text x='130.08' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='26.01px' lengthAdjust='spacingAndGlyphs'>February</text>
+<text x='187.34' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='18.06px' lengthAdjust='spacingAndGlyphs'>March</text>
+<text x='245.56' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='13.00px' lengthAdjust='spacingAndGlyphs'>April</text>
+<text x='303.78' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='12.28px' lengthAdjust='spacingAndGlyphs'>May</text>
+<text x='362.00' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.10px' lengthAdjust='spacingAndGlyphs'>June</text>
+<text x='420.22' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='11.56px' lengthAdjust='spacingAndGlyphs'>July</text>
+<text x='479.39' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='20.24px' lengthAdjust='spacingAndGlyphs'>August</text>
+<text x='537.61' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='31.80px' lengthAdjust='spacingAndGlyphs'>September</text>
+<text x='595.83' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='23.13px' lengthAdjust='spacingAndGlyphs'>October</text>
+<text x='643.55' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='29.99px' lengthAdjust='spacingAndGlyphs'>November</text>
+<text x='352.46' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2016</text>
 <text x='12.30' y='15.24' style='font-size: 9.42px; font-weight: bold; font-family: sans;' textLength='137.82px' lengthAdjust='spacingAndGlyphs'>scale_x_date_economist-months</text>
 </g>
 </svg>

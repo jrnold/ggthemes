@@ -260,10 +260,15 @@ scale_fill_gradient2_economist_2024 <- function(
 #' when it is drawn, so the bar scales with the `base_size` of
 #' [theme_economist_2024()].
 #'
-#' A theme cannot set these sizes: ggplot2 makes a colorbar five legend keys
-#' long, and the theme's keys are sized for discrete legends. The continuous
+#' The guide sets these sizes itself: ggplot2 makes a colorbar five legend keys
+#' long, and the keys of [theme_economist_2024()] are sized for discrete
+#' legends. The continuous
 #' scales of [scale_colour_gradient_economist_2024()] use this guide by
 #' default; pass it as `guide` to use it with any other continuous scale.
+#'
+#' The guide only fills in what the plot's theme leaves to it: a key size,
+#' label position, ticks or label margin set with `+ theme()` is kept, and so
+#' is any set by a theme other than [theme_economist_2024()].
 #'
 #' @param ... Passed to [ggplot2::guide_colourbar()]. Anything set in its
 #'   `theme` argument overrides the sizes above.
@@ -286,6 +291,13 @@ guide_colourbar_economist_2024 <- function(...) {
 #' @export
 guide_colorbar_economist_2024 <- guide_colourbar_economist_2024
 
+# Marks a theme value as a default for discrete keys that
+# guide_colourbar_economist_2024() may replace, so the guide can tell it from a
+# value the user set.
+guide_default <- function(x) {
+  structure(x, economist_guide_default = TRUE)
+}
+
 # Sizes in multiples of the label size, from 20260801_WOM946 (15px labels):
 # the bar, the ticks across it and above it, and the gap to the labels.
 economist_2024_colourbar <- list(long = 13.8, short = 0.67, tick_above = 0.27, gap = 0.4)
@@ -301,8 +313,15 @@ GuideColourbarEconomist2024 <- ggproto(
     long <- unit(bar$long * size / 5, "pt")
     short <- unit(bar$short * size, "pt")
     horizontal <- params$direction == "horizontal"
+    # The guide fills an element only where the plot's theme leaves it to the
+    # guide: unset, at ggplot2's default, or marked by theme_economist_2024()
+    # as a default for discrete keys. Anything else the user chose.
+    unset <- function(value, default) {
+      is.null(value) || isTRUE(attr(value, "economist_guide_default")) || identical(value, default)
+    }
+    defaults <- ggplot2::theme_grey()
     set <- function(name, value) {
-      if (is.null(own[[name]])) {
+      if (is.null(own[[name]]) && unset(theme[[name]], defaults[[name]])) {
         theme[[name]] <<- value
       }
     }
@@ -320,8 +339,8 @@ GuideColourbarEconomist2024 <- ggproto(
     )
     ticks <- if (horizontal) c(bar$short, -bar$tick_above) else c(-bar$tick_above, bar$short)
     set("legend.ticks.length", unit(ticks * size, "pt"))
-    if (is.null(own[["legend.text"]])) {
-      text <- theme[["legend.text"]] %||% element_text()
+    text <- theme[["legend.text"]] %||% element_text()
+    if (is.null(own[["legend.text"]]) && unset(text$margin, defaults[["legend.text"]]$margin)) {
       gap <- (bar$tick_above + bar$gap) * size
       text$margin <- if (horizontal) margin(b = gap) else margin(l = gap)
       theme[["legend.text"]] <- text
@@ -398,10 +417,10 @@ theme_economist_2024 <- function(
       axis.text.x.top = element_text(vjust = 0, margin = m(b = 0.25)),
       axis.text.y = element_text(hjust = 0, margin = m(r = 0.3)),
       axis.text.y.right = element_text(hjust = 1, margin = m(l = 0.3)),
-      legend.text = element_text(size = rel(1), lineheight = 1.15, margin = m(l = 0.3)),
+      legend.text = element_text(size = rel(1), lineheight = 1.15, margin = guide_default(m(l = 0.3))),
       legend.title = element_text(size = rel(1), lineheight = 1.15, hjust = 0, margin = m(b = 0.3)),
-      legend.key.height = u(0.8),
-      legend.key.width = u(0.8),
+      legend.key.height = guide_default(u(0.8)),
+      legend.key.width = guide_default(u(0.8)),
       legend.key.spacing = u(1),
       legend.key.spacing.y = u(0.2),
       legend.justification = "left",

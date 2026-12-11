@@ -256,7 +256,9 @@ makeContent.economist_date_axis <- function(x) {
     )
   }
   if (!inherits(x$text, "element_blank")) {
-    top <- grid::unit(1, "npc") - grid::unit(x$long + x$margin, "pt")
+    # Ticks that point into the panel take no room below the axis, as in the
+    # height the guide reserves.
+    top <- grid::unit(1, "npc") - grid::unit(max(x$long, 0) + x$margin, "pt")
     gp <- grid::gpar(col = x$text$colour, fontsize = x$text$size)
     rows <- list(row1 = 0, row2 = 1)
     for (row in names(rows)) {

@@ -716,7 +716,9 @@ economist_2017_layout <- function(
 
   marker_size <- switch(era, `2017` = c(10, 1), `2024` = tab * c(1, 0.25))
   marker_gp <- switch(era, `2017` = red, `2024` = grid::gpar(fill = spec[["text"]], col = NA))
-  for (i in which(grepl("^strip-t", gt$layout$name))) {
+  # facet_wrap() names a strip for each empty cell of its grid too, as a zeroGrob.
+  strips <- grepl("^strip-t", gt$layout$name) & !vapply(gt$grobs, inherits, logical(1), "zeroGrob")
+  for (i in which(strips)) {
     marker <- grid::rectGrob(
       x = 0,
       y = 1,

@@ -53,10 +53,10 @@
 <polyline points='508.39,547.18 508.39,544.87 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='574.85,547.18 574.85,544.87 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='641.31,547.18 641.31,544.87 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
-<text x='100.13' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='23.13px' lengthAdjust='spacingAndGlyphs'>January</text>
-<text x='294.76' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='26.01px' lengthAdjust='spacingAndGlyphs'>February</text>
-<text x='546.37' y='553.51' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='18.06px' lengthAdjust='spacingAndGlyphs'>March</text>
-<text x='351.73' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2016</text>
+<text x='100.13' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='23.13px' lengthAdjust='spacingAndGlyphs'>January</text>
+<text x='294.76' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='26.01px' lengthAdjust='spacingAndGlyphs'>February</text>
+<text x='546.37' y='558.13' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='18.06px' lengthAdjust='spacingAndGlyphs'>March</text>
+<text x='351.73' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2016</text>
 <text x='12.30' y='15.24' style='font-size: 9.42px; font-weight: bold; font-family: sans;' textLength='126.82px' lengthAdjust='spacingAndGlyphs'>scale_x_date_economist-days</text>
 </g>
 </svg>

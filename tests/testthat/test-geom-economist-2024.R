@@ -30,6 +30,22 @@ test_that("geom_ribbon_economist_2024 needs ymin and ymax", {
   expect_error(geom_ribbon_economist_2024(ggplot2::aes(x, ymin = lo)), "must map")
 })
 
+test_that("geom_ribbon_economist_2024 keeps the ribbon and its edges out of the key", {
+  layers <- geom_ribbon_economist_2024(ggplot2::aes(x, ymin = lo, ymax = hi, fill = series))
+  expect_true(all(vapply(layers, function(l) isFALSE(l$show.legend), logical(1))))
+  gt <- ggplot2::ggplotGrob(ribbon_plot())
+  legend <- gt$grobs[[grep("^guide-box", gt$layout$name)[1]]]$grobs[[1]]
+  keys <- legend$grobs[startsWith(legend$layout$name, "key-")]
+  # Each key holds its background and the series line, and nothing of the ribbon.
+  expect_length(keys, 2)
+  for (key in keys) {
+    expect_identical(unname(vapply(key$children, function(g) class(g)[1], "")), c("rect", "segments"))
+  }
+  # The caller can still ask for them.
+  shown <- geom_ribbon_economist_2024(ggplot2::aes(x, ymin = lo, ymax = hi), show.legend = TRUE)
+  expect_true(all(vapply(shown, function(l) isTRUE(l$show.legend), logical(1))))
+})
+
 test_that("the ribbon has no outline and the edges follow its limits in the series' color", {
   built <- ggplot2::ggplot_build(ribbon_plot())
   ribbon <- built$data[[1]]

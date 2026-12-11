@@ -26,10 +26,15 @@ when it is drawn, so the bar scales with the \code{base_size} of
 \code{\link[=theme_economist_2024]{theme_economist_2024()}}.
 }
 \details{
-A theme cannot set these sizes: ggplot2 makes a colorbar five legend keys
-long, and the theme's keys are sized for discrete legends. The continuous
+The guide sets these sizes itself: ggplot2 makes a colorbar five legend keys
+long, and the keys of \code{\link[=theme_economist_2024]{theme_economist_2024()}} are sized for discrete
+legends. The continuous
 scales of \code{\link[=scale_colour_gradient_economist_2024]{scale_colour_gradient_economist_2024()}} use this guide by
 default; pass it as \code{guide} to use it with any other continuous scale.
+
+The guide only fills in what the plot's theme leaves to it: a key size,
+label position, ticks or label margin set with \code{+ theme()} is kept, and so
+is any set by a theme other than \code{\link[=theme_economist_2024]{theme_economist_2024()}}.
 }
 \examples{
 library("ggplot2")

@@ -157,6 +157,26 @@ test_that("scale_x_date_economist draws one axis grob and falls back off the bot
   expect_no_error(ggplot2::ggplotGrob(top))
 })
 
+test_that("scale_x_date_economist sets its labels the text margin below an axis with inward ticks", {
+  df <- data.frame(date = as.Date("2016-01-01") + 0:300, v = 1)
+  thm <- theme_economist(base_size = 10)
+  p <- ggplot2::ggplot(df, ggplot2::aes(date, v)) +
+    ggplot2::geom_line() +
+    scale_x_date_economist() +
+    thm
+  # theme_economist()'s ticks point into the panel, so take no room below it.
+  expect_lt(grid::convertHeight(ggplot2::calc_element("axis.ticks.length.x.bottom", thm), "pt", valueOnly = TRUE), 0)
+  margin <- grid::convertHeight(ggplot2::calc_element("axis.text.x.bottom", thm)$margin[1], "pt", valueOnly = TRUE)
+  withr::local_pdf(NULL)
+  gt <- ggplot2::ggplotGrob(p)
+  axis <- gt$grobs[[which(gt$layout$name == "axis-b")]]$grobs[[1]]
+  grid::pushViewport(grid::viewport(width = grid::unit(300, "pt"), height = grid::unit(100, "pt")))
+  withr::defer(grid::popViewport())
+  text <- Filter(function(g) inherits(g, "text"), grid::makeContent(axis)$children)
+  # The first row of labels hangs from the text margin below the axis line.
+  expect_equal(100 - grid::convertY(text[[1]]$y[1], "pt", valueOnly = TRUE), margin, tolerance = 1e-6)
+})
+
 test_that("scale_x_date_economist draws the classic date axes", {
   plot_dates <- function(from, to, by = "day", ...) {
     d <- seq(as.Date(from), as.Date(to), by = by)

@@ -64,8 +64,8 @@
 <polyline points='589.88,554.47 589.88,552.16 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='616.81,554.47 616.81,552.16 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
 <polyline points='644.63,554.47 644.63,552.16 ' style='stroke-width: 0.37; stroke-linecap: butt;' />
-<text x='207.04' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2015</text>
-<text x='516.27' y='560.79' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2016</text>
+<text x='207.04' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2015</text>
+<text x='516.27' y='565.42' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='14.46px' lengthAdjust='spacingAndGlyphs'>2016</text>
 <text x='12.30' y='15.24' style='font-size: 9.42px; font-weight: bold; font-family: sans;' textLength='129.96px' lengthAdjust='spacingAndGlyphs'>scale_x_date_economist-years</text>
 </g>
 </svg>

@@ -135,6 +135,15 @@ test_that("guide_colourbar_economist_2024 lets its own theme win", {
   expect_gt(size[["label_row"]], size[["bar_row"]])
 })
 
+test_that("guide_colourbar_economist_2024 keeps what the plot's theme sets", {
+  p <- colourbar_plot() +
+    ggplot2::theme(legend.key.width = grid::unit(100, "pt"), legend.text.position = "bottom")
+  size <- colourbar_size(p)
+  # As in ggplot2, a key width in the plot's theme is one key: the bar is five long.
+  expect_equal(size[["width"]], 500, tolerance = 1e-6)
+  expect_gt(size[["label_row"]], size[["bar_row"]])
+})
+
 # Theme --------------------------------------------------------------------------
 
 test_that("theme_economist_2024 sets the observed grounds and inks", {

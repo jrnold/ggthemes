@@ -52,7 +52,10 @@ geom_ribbon_economist_2024 <- function(
   dots <- list(...)
   # A fixed colour is for the edges: the ribbon itself has no outline.
   edge_colour <- dots[["colour"]] %||% dots[["color"]] %||% dots[["fill"]]
-  ribbon_dots <- dots[setdiff(names(dots), c("colour", "color"))]
+  # The ribbon and its edges stay out of the keys, which belong to the series
+  # lines, unless the caller asks for them.
+  show_legend <- dots[["show.legend"]] %||% FALSE
+  ribbon_dots <- dots[setdiff(names(dots), c("colour", "color", "show.legend"))]
   # Each edge is the ribbon's own x, with y the ribbon's ymin or ymax, and the
   # series' fill as its colour.
   edge_mapping <- function(limit) {
@@ -71,7 +74,8 @@ geom_ribbon_economist_2024 <- function(
       mapping = edge_mapping(limit),
       data = data,
       alpha = edge_alpha,
-      linewidth = edge_linewidth / 0.75 / ggplot2::.pt
+      linewidth = edge_linewidth / 0.75 / ggplot2::.pt,
+      show.legend = show_legend
     )
     if (!is.null(edge_colour)) {
       args$colour <- edge_colour
@@ -79,7 +83,10 @@ geom_ribbon_economist_2024 <- function(
     do.call(ggplot2::geom_line, args)
   }
   list(
-    do.call(ggplot2::geom_ribbon, c(list(mapping = mapping, data = data, colour = NA, alpha = alpha), ribbon_dots)),
+    do.call(
+      ggplot2::geom_ribbon,
+      c(list(mapping = mapping, data = data, colour = NA, alpha = alpha, show.legend = show_legend), ribbon_dots)
+    ),
     edge("ymin"),
     edge("ymax")
   )
