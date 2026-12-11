@@ -97,3 +97,24 @@ test_that("economist_plus_minus_format returns a labeller", {
   expect_type(f, "closure")
   expect_equal(f(c(-1, 0)), economist_plus_minus(c(-1, 0), "horizontal"))
 })
+
+test_that("economist_chart moves the scale-break mark out past ticks drawn outward", {
+  p <- chart_plot() + ggplot2::scale_y_continuous(position = "right")
+  mark_x <- function(plot) {
+    gt <- built(economist_chart(plot, scale_break = "right"))
+    grid::convertX(grob_named(gt, "economist-scale-break-1")$x, "pt", valueOnly = TRUE)
+  }
+  ticked <- p +
+    ggplot2::theme(
+      axis.ticks.y.right = ggplot2::element_line(),
+      axis.ticks.length.y.right = grid::unit(5, "pt")
+    )
+  expect_gt(min(mark_x(ticked)), min(mark_x(p)))
+})
+
+test_that("printing economist_chart draws it on a new page and returns it invisibly", {
+  out <- economist_chart(chart_plot(), number = 1)
+  withr::local_pdf(NULL)
+  expect_invisible(print(out))
+  expect_identical(withVisible(print(out, newpage = FALSE))$value, out)
+})

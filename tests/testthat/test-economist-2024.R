@@ -253,3 +253,18 @@ test_that("economist_2024 palettes draw correctly", {
     )
   )
 })
+
+test_that("the continuous 2024 colour and fill scales map to the 2024 ramps", {
+  colour <- scale_colour_gradient_economist_2024("gray", "web")
+  expect_s3_class(colour, "ScaleContinuous")
+  expect_equal(colour$aesthetics, "colour")
+  expect_equal(colour$palette(c(0, 1)), economist_2024_seq_gradient_pal("gray", "web")(c(0, 1)))
+  expect_s3_class(colour$guide, "GuideColourbar")
+
+  fill <- scale_fill_gradient2_economist_2024("print", midpoint = 5)
+  expect_equal(fill$aesthetics, "fill")
+  expect_equal(fill$palette(c(0, 0.5, 1)), economist_2024_div_gradient_pal("print")(c(0, 0.5, 1)))
+  # The midpoint maps to the middle of the ramp.
+  fill$train(c(0, 20))
+  expect_equal(fill$map(5), economist_2024_div_gradient_pal("print")(0.5))
+})

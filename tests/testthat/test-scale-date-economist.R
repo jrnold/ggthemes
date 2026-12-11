@@ -195,3 +195,17 @@ test_that("scale_x_date_economist draws the classic date axes", {
     plot_dates("2000-01-01", "2015-01-01", by = "year", unit = "year", center = FALSE)
   )
 })
+
+test_that("a yearly axis over 150 years ticks every ten years", {
+  expect_equal(economist_date_year_every(365.25 * 200), 10)
+})
+
+test_that("a year row too narrow for any year still names the year with most room", {
+  # Mostly 2016, with a sliver of 2015: neither year fits at this width.
+  out <- labels_at("2015-12-01", "2016-11-30", 12)$row2
+  expect_equal(out, c(NA, "2016"))
+})
+
+test_that("economist_date_steps labels nothing when there are no values", {
+  expect_identical(economist_date_steps(integer(), numeric(), 1, text_width_pt, 1, most = 9), character())
+})

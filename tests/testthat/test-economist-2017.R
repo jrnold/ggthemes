@@ -646,6 +646,23 @@ test_that("economist_2017_chart leaves a plot without y-axis titles alone", {
   expect_false(any(startsWith(gt$layout$name, "economist-ylab")))
 })
 
+test_that("economist_2017_chart does not move an empty y-axis title", {
+  gt <- chart_gtable(chart_plot() + ggplot2::labs(y = ""))
+  expect_false(any(startsWith(gt$layout$name, "economist-ylab")))
+  expect_null(economist_2017_grob_label(grid::nullGrob()))
+})
+
+test_that("economist_2017_chart checks number", {
+  expect_error(economist_2017_chart(chart_plot(), number = 1:2), "single value")
+})
+
+test_that("printing economist_2017_chart draws it and returns it invisibly", {
+  out <- economist_2017_chart(chart_plot())
+  withr::local_pdf(NULL)
+  expect_invisible(print(out))
+  expect_identical(withVisible(print(out, newpage = FALSE))$value, out)
+})
+
 # The x-axis labels of a finished chart as they are drawn: draw it, then
 # grid.force() runs every makeContent() in its viewport, as drawing does.
 drawn_axis_labels <- function(p, width = 160 / 72, height = 120 / 72) {
@@ -673,6 +690,19 @@ test_that("economist_2017_chart keeps end-of-axis labels within the panel", {
   text <- drawn_axis_labels(p)
   expect_equal(text$label, c("1991", "2000", "2016"))
   expect_equal(text$hjust, c(0, 0.5, 1))
+})
+
+test_that("economist_2017_chart leaves rotated axis labels as they are", {
+  # A turned label crosses the panel's edge by its height, not its width.
+  d <- data.frame(x = 1991:2016, y = seq_len(26))
+  p <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y)) +
+    ggplot2::geom_area() +
+    ggplot2::scale_x_continuous(expand = c(0, 0), breaks = c(1991, 2000, 2016)) +
+    theme_economist_2017(base_size = 7) +
+    ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, hjust = 1))
+  text <- drawn_axis_labels(p)
+  expect_equal(text$rot, 90)
+  expect_equal(text$hjust, 1)
 })
 
 test_that("economist_2017_chart leaves axis labels that fit centred", {
