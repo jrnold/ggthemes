@@ -52,7 +52,7 @@
 <text x='370.43' y='567.55' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='3.25px' lengthAdjust='spacingAndGlyphs'>x</text>
 <text transform='translate(17.45,284.55) rotate(-90)' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='3.25px' lengthAdjust='spacingAndGlyphs'>y</text>
 <text x='12.30' y='15.24' style='font-size: 9.42px; font-weight: bold; font-family: sans;' textLength='23.57px' lengthAdjust='spacingAndGlyphs'>A title</text>
-<rect x='0.00' y='-0.000000000000027' width='4.98' height='14.94' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
+<rect x='0.00' y='0.00' width='4.98' height='14.94' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
 <rect x='706.65' y='4.38' width='8.97' height='8.97' style='stroke-width: 0.75; stroke: none; fill: #518FA6;' />
 <text x='711.13' y='11.28' text-anchor='middle' style='font-size: 7.00px; font-weight: bold; fill: #FFFFFF; font-family: sans;' textLength='3.89px' lengthAdjust='spacingAndGlyphs'>3</text>
 </g>

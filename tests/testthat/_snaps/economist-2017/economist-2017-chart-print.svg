@@ -103,7 +103,7 @@
 <text x='5.98' y='16.50' style='font-size: 9.50px; font-weight: bold; font-family: sans;' textLength='17.94px' lengthAdjust='spacingAndGlyphs'>Title</text>
 <text x='5.98' y='568.67' style='font-size: 6.50px; fill: #404040; font-family: sans;' textLength='22.41px' lengthAdjust='spacingAndGlyphs'>Caption</text>
 <text x='714.02' y='79.46' text-anchor='end' style='font-size: 7.00px; font-family: sans;' textLength='19.07px' lengthAdjust='spacingAndGlyphs'>Y axis</text>
-<rect x='5.98' y='0.000000000000012' width='14.94' height='4.98' style='stroke-width: 0.75; stroke: none; fill: #E3000F;' />
+<rect x='5.98' y='0.00' width='14.94' height='4.98' style='stroke-width: 0.75; stroke: none; fill: #E3000F;' />
 <rect x='5.98' y='60.00' width='9.96' height='1.00' style='stroke-width: 0.75; stroke: none; fill: #E3000F;' />
 <rect x='371.96' y='60.00' width='9.96' height='1.00' style='stroke-width: 0.75; stroke: none; fill: #E3000F;' />
 </g>

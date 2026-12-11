@@ -103,8 +103,8 @@
 <text x='0.00' y='16.50' style='font-size: 9.50px; font-weight: bold; fill: #0C0C0C; font-family: sans;' textLength='17.94px' lengthAdjust='spacingAndGlyphs'>Title</text>
 <text x='0.00' y='571.16' style='font-size: 6.50px; fill: #404040; font-family: sans;' textLength='22.41px' lengthAdjust='spacingAndGlyphs'>Caption</text>
 <text x='720.00' y='61.54' text-anchor='end' style='font-size: 7.00px; fill: #0C0C0C; font-family: sans;' textLength='19.07px' lengthAdjust='spacingAndGlyphs'>Y axis</text>
-<rect x='0.00' y='-0.000000000000069' width='720.00' height='0.50' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
-<rect x='0.00' y='0.000000000000012' width='14.94' height='4.98' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
+<rect x='0.00' y='0.00' width='720.00' height='0.50' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
+<rect x='0.00' y='0.00' width='14.94' height='4.98' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
 <rect x='0.00' y='42.08' width='9.96' height='1.00' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
 <rect x='371.96' y='42.08' width='9.96' height='1.00' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
 </g>

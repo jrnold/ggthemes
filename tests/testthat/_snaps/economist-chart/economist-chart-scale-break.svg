@@ -52,7 +52,7 @@
 <text x='350.87' y='567.55' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='3.25px' lengthAdjust='spacingAndGlyphs'>x</text>
 <text transform='translate(702.55,284.55) rotate(90)' text-anchor='middle' style='font-size: 6.50px; font-family: sans;' textLength='3.25px' lengthAdjust='spacingAndGlyphs'>y</text>
 <text x='12.30' y='15.24' style='font-size: 9.42px; font-weight: bold; font-family: sans;' textLength='23.57px' lengthAdjust='spacingAndGlyphs'>A title</text>
-<rect x='0.00' y='-0.000000000000027' width='4.98' height='14.94' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
+<rect x='0.00' y='0.00' width='4.98' height='14.94' style='stroke-width: 0.75; stroke: none; fill: #E3120B;' />
 <polyline points='694.22,550.32 697.01,547.40 695.41,551.89 698.20,548.97 ' style='stroke-width: 0.50; stroke-linejoin: miter;' />
 </g>
 </svg>
