@@ -216,7 +216,7 @@ makeContent.ggthemes_label_economist_2017 <- function(x) {
   width <- grid::convertWidth(grid::grobWidth(text), "pt", valueOnly = TRUE) + 2 * padding
   height <- s$line + s$extra_line * (n - 1)
   shape <- label_2017_outline(width, height, x$pointer, x$hjust, x$vjust)
-  at <- function(npc, pt) grid::unit(npc, "npc") + grid::unit(pt, "pt")
+  at <- function(npc, pt) unit(npc, "npc") + unit(pt, "pt")
   box <- grid::polygonGrob(at(x$x, shape$x), at(x$y, shape$y), gp = x$box_gp)
   label <- grid::textGrob(
     x$label,
@@ -225,5 +225,5 @@ makeContent.ggthemes_label_economist_2017 <- function(x) {
     just = c("left", "centre"),
     gp = x$text_gp
   )
-  grid::setChildren(x, grid::gList(box, label))
+  grid::setChildren(x, gList(box, label))
 }

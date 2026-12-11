@@ -234,7 +234,7 @@ guide's 6.5pt.
 }
 
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 oil <- data.frame(
   year = 1965:2015,

@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 oil <- data.frame(
   year = 1965:2015,

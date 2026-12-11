@@ -75,7 +75,7 @@
 NULL
 
 # Sizes the timeline layers share, in points.
-timeline_pt <- function(x) grid::unit(x, "pt")
+timeline_pt <- function(x) unit(x, "pt")
 # ggplot2 draws `linewidth` as `linewidth * .pt` in grid's lwd, which is 1/96in.
 timeline_linewidth <- function(pt) pt / 0.75 / ggplot2::.pt
 timeline_text_size <- 6.5 / ggplot2::.pt
@@ -127,7 +127,7 @@ GeomEventEconomist2017 <- ggproto(
     fontface = 1,
     text_colour = "black"
   ),
-  draw_key = ggplot2::draw_key_path,
+  draw_key = draw_key_path,
   draw_panel = function(data, panel_params, coord, arrow = TRUE, gap = 1.5, na.rm = FALSE) {
     ends <- coord$transform(transform(data, y = yend), panel_params)
     data <- coord$transform(data, panel_params)
@@ -135,13 +135,13 @@ GeomEventEconomist2017 <- ggproto(
       row <- data[i, ]
       tip <- ends$y[i]
       up <- tip >= row$y
-      rule <- grid::segmentsGrob(
+      rule <- segmentsGrob(
         x0 = row$x,
         y0 = row$y,
         x1 = row$x,
         y1 = tip,
         arrow = if (arrow) grid::arrow(angle = 25, length = timeline_pt(2.5), type = "closed"),
-        gp = grid::gpar(
+        gp = gpar(
           col = row$colour,
           fill = row$colour,
           lwd = row$linewidth * ggplot2::.pt,
@@ -153,16 +153,16 @@ GeomEventEconomist2017 <- ggproto(
       fontsize <- row$size * ggplot2::.pt
       if (row$hjust == 0.5) {
         # Centred beyond the end of the rule.
-        x <- grid::unit(row$x, "npc")
-        y <- grid::unit(tip, "npc") + timeline_pt(if (up) gap else -gap)
+        x <- unit(row$x, "npc")
+        y <- unit(tip, "npc") + timeline_pt(if (up) gap else -gap)
         just <- c("centre", if (up) "bottom" else "top")
       } else {
         # Beside the rule, hanging from its end (first line level with it) or
         # standing on it (last line level with it).
         side <- if (row$hjust < 0.5) 1 else -1
         hang <- row$vjust >= 0.5
-        x <- grid::unit(row$x, "npc") + timeline_pt(side * gap)
-        y <- grid::unit(tip, "npc") + timeline_pt(if (hang) 0.55 * fontsize else -0.55 * fontsize)
+        x <- unit(row$x, "npc") + timeline_pt(side * gap)
+        y <- unit(tip, "npc") + timeline_pt(if (hang) 0.55 * fontsize else -0.55 * fontsize)
         just <- c(if (side > 0) "left" else "right", if (hang) "top" else "bottom")
       }
       label <- grid::textGrob(
@@ -170,7 +170,7 @@ GeomEventEconomist2017 <- ggproto(
         x = x,
         y = y,
         just = just,
-        gp = grid::gpar(
+        gp = gpar(
           col = row$text_colour,
           fontsize = fontsize,
           fontfamily = row$family,
@@ -178,9 +178,9 @@ GeomEventEconomist2017 <- ggproto(
           lineheight = 8 / 6.5
         )
       )
-      grid::gList(rule, label)
+      gList(rule, label)
     })
-    grid::gTree(children = do.call(grid::gList, grobs))
+    gTree(children = do.call(gList, grobs))
   }
 )
 
@@ -229,7 +229,7 @@ GeomSpanEconomist2017 <- ggproto(
     fontface = 1,
     text_colour = "black"
   ),
-  draw_key = ggplot2::draw_key_rect,
+  draw_key = draw_key_rect,
   draw_panel = function(data, panel_params, coord, gap = 1.5, na.rm = FALSE) {
     data <- coord$transform(data, panel_params)
     clamp <- function(v) pmin(pmax(v, 0), 1)
@@ -243,25 +243,25 @@ GeomSpanEconomist2017 <- ggproto(
         width = row$xmax - row$xmin,
         height = top - bottom,
         just = c("left", "bottom"),
-        gp = grid::gpar(col = NA, fill = row$fill)
+        gp = gpar(col = NA, fill = row$fill)
       )
-      rule <- grid::segmentsGrob(
+      rule <- segmentsGrob(
         row$xmin,
         top,
         row$xmax,
         top,
-        gp = grid::gpar(col = row$colour, lwd = row$linewidth * ggplot2::.pt, lineend = "butt")
+        gp = gpar(col = row$colour, lwd = row$linewidth * ggplot2::.pt, lineend = "butt")
       )
-      out <- grid::gList(shade, rule)
+      out <- gList(shade, rule)
       if (!is.null(row$label) && !is.na(row$label)) {
-        out <- grid::gList(
+        out <- gList(
           out,
           grid::textGrob(
             row$label,
             x = (row$xmin + row$xmax) / 2,
-            y = grid::unit(top, "npc") + timeline_pt(gap),
+            y = unit(top, "npc") + timeline_pt(gap),
             just = c("centre", "bottom"),
-            gp = grid::gpar(
+            gp = gpar(
               col = row$text_colour,
               fontsize = row$size * ggplot2::.pt,
               fontfamily = row$family,
@@ -273,7 +273,7 @@ GeomSpanEconomist2017 <- ggproto(
       }
       out
     })
-    grid::gTree(children = do.call(grid::gList, grobs))
+    gTree(children = do.call(gList, grobs))
   }
 )
 
@@ -320,7 +320,7 @@ GeomPeriodEconomist2017 <- ggproto(
     family = "",
     fontface = 1
   ),
-  draw_key = ggplot2::draw_key_rect,
+  draw_key = draw_key_rect,
   draw_panel = function(
     data,
     panel_params,
@@ -344,19 +344,19 @@ GeomPeriodEconomist2017 <- ggproto(
         width = row$xmax - row$xmin,
         height = timeline_pt(height),
         just = c("left", "top"),
-        gp = grid::gpar(col = NA, fill = row$fill)
+        gp = gpar(col = NA, fill = row$fill)
       )
       if (is.null(row$label) || is.na(row$label)) {
         return(bar)
       }
-      grid::gList(
+      gList(
         bar,
         grid::textGrob(
           row$label,
-          x = grid::unit(row$xmin, "npc") + timeline_pt(0.5),
-          y = grid::unit(row$y, "npc") - timeline_pt(height + gap),
+          x = unit(row$xmin, "npc") + timeline_pt(0.5),
+          y = unit(row$y, "npc") - timeline_pt(height + gap),
           just = c("left", "top"),
-          gp = grid::gpar(
+          gp = gpar(
             col = row$colour,
             fontsize = row$size * ggplot2::.pt,
             fontfamily = row$family,
@@ -366,7 +366,7 @@ GeomPeriodEconomist2017 <- ggproto(
         )
       )
     })
-    grid::gTree(children = do.call(grid::gList, grobs))
+    gTree(children = do.call(gList, grobs))
   }
 )
 
@@ -418,7 +418,7 @@ GeomYearBandEconomist2017 <- ggproto(
   "GeomYearBandEconomist2017",
   Geom,
   required_aes = character(),
-  draw_key = ggplot2::draw_key_blank,
+  draw_key = draw_key_blank,
   draw_panel = function(
     data,
     panel_params,
@@ -444,17 +444,17 @@ GeomYearBandEconomist2017 <- ggproto(
       width = right - left,
       height = timeline_pt(height),
       just = c("left", "top"),
-      gp = grid::gpar(col = NA, fill = ifelse(years %% 5 == 0, fills[2], fills[1]))
+      gp = gpar(col = NA, fill = ifelse(years %% 5 == 0, fills[2], fills[1]))
     )
     # A thin rule between each pair of years, in the chart's background color.
     # A band of one year has none.
     dividers <- if (length(years) > 1) {
-      grid::segmentsGrob(
+      segmentsGrob(
         x0 = right[-length(right)],
-        y0 = grid::unit(top, "npc"),
+        y0 = unit(top, "npc"),
         x1 = right[-length(right)],
-        y1 = grid::unit(top, "npc") - timeline_pt(height),
-        gp = grid::gpar(col = "white", lwd = 0.5 / 0.75, alpha = 0.6)
+        y1 = unit(top, "npc") - timeline_pt(height),
+        gp = gpar(col = "white", lwd = 0.5 / 0.75, alpha = 0.6)
       )
     } else {
       grid::nullGrob()
@@ -462,12 +462,12 @@ GeomYearBandEconomist2017 <- ggproto(
     labelled <- years %% label_every == 0 | years == from
     text <- grid::textGrob(
       economist_2017_year(years[labelled]),
-      x = grid::unit(left[labelled], "npc") + timeline_pt(1),
-      y = grid::unit(top, "npc") - timeline_pt(height / 2),
+      x = unit(left[labelled], "npc") + timeline_pt(1),
+      y = unit(top, "npc") - timeline_pt(height / 2),
       just = c("left", "centre"),
-      gp = grid::gpar(col = colour, fontsize = size * ggplot2::.pt, fontfamily = family)
+      gp = gpar(col = colour, fontsize = size * ggplot2::.pt, fontfamily = family)
     )
-    grid::gTree(children = grid::gList(cells, dividers, text))
+    gTree(children = gList(cells, dividers, text))
   }
 )
 

@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 ## A one-column chart, 160pt wide, in inches
 economist_2017_size("one_column", height = 165)

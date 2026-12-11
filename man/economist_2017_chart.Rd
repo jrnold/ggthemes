@@ -63,7 +63,7 @@ Sizes scale with the plot's base font size, as the theme's do, and the
 tab is placed at the plot's own outer margin.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, psavert)) +
   geom_line(colour = economist_2017_pal("web")(1)) +

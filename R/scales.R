@@ -386,8 +386,10 @@ economist_2017_year <- function(x, ...) {
   spelled <- labelled & (!whole | full)
   out[spelled] <- vapply(
     x[spelled],
-    function(year) format(year, trim = TRUE, ...),
-    character(1)
+    format,
+    character(1),
+    trim = TRUE,
+    ...
   )
   truncated <- whole & !full
   out[truncated] <- sprintf("%02d", as.integer(x[truncated] %% 100))

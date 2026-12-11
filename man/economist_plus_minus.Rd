@@ -37,7 +37,7 @@ zero line in red, as the charts do, with
 economist_plus_minus(c(-10, -5, 0, 5, 10))
 economist_plus_minus(c(-5, 0, 5, 10), direction = "horizontal")
 
-library("ggplot2")
+library(ggplot2)
 df <- data.frame(year = 2003:2012, balance = c(3.5, 0.6, 0.1, 3, 2.4, 0, 2, 0.7, 0.2, -2.7))
 ggplot(df, aes(year, balance)) +
   geom_col(fill = economist_pal()(1)) +

@@ -57,7 +57,7 @@ chart drawn at the default \code{base_size} of 10 gets a tab 7.7pt by 23pt. The
 tab and the rules on the charts are in Economist red, \verb{#E3120B}.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, psavert)) +
   geom_line(colour = economist_pal()(1)) +

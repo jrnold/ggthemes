@@ -46,7 +46,7 @@ the same six hues, and come in five distinct sequences, chosen with
 \code{type}.
 }
 \examples{
-library("scales")
+library(scales)
 
 ## The side-by-side bar order, the guide's default
 show_col(economist_2017_pal()(6))

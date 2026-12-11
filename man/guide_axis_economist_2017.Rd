@@ -51,7 +51,7 @@ to \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}}, dropping any label t
 neighbor, as when a horizontal bar chart's value axis runs along the top.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 ggplot(economics, aes(date, unemploy / 1000)) +
   geom_line() +

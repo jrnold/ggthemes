@@ -37,7 +37,7 @@ label position, ticks or label margin set with \code{+ theme()} is kept, and so
 is any set by a theme other than \code{\link[=theme_economist_2024]{theme_economist_2024()}}.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +
   geom_raster() +
   scale_fill_viridis_c(guide = guide_colourbar_economist_2024()) +

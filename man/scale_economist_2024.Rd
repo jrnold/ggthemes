@@ -101,7 +101,7 @@ red or gray sequential ramp of \code{\link[=economist_2024_seq_gradient_pal]{eco
 \verb{_gradient2} scales the diverging ramp, centered on \code{midpoint}.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(mpg, aes(displ, hwy, colour = drv)) +
   geom_point()

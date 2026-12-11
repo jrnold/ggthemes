@@ -42,7 +42,7 @@ color and width are those of \code{\link[=theme_economist_2024]{theme_economist_
 and \code{base_size}.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 wages <- data.frame(year = 2000:2020, index = seq(10, 48, length.out = 21))
 

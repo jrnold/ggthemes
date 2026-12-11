@@ -46,7 +46,7 @@ The red tab, the rule over each panel heading and the number box sit
 outside anything a theme can set: draw them with \code{\link[=economist_2024_chart]{economist_2024_chart()}}.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, psavert)) +
   geom_line(colour = economist_2024_pal("print")(1), linewidth = 1) +

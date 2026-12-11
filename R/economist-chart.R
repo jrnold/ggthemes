@@ -49,11 +49,9 @@ economist_chart <- function(plot, number = NULL, tab = c(5, 15), scale_break = c
   if (!is.null(number) && length(number) != 1) {
     cli::cli_abort("{.arg number} must be a single value or {.code NULL}.")
   }
-  if (!is.null(tab) && (!is.numeric(tab) || length(tab) != 2 || anyNA(tab) || any(tab < 0))) {
-    cli::cli_abort("{.arg tab} must be two non-negative numbers, a width and a height in points, or {.code NULL}.")
-  }
+  economist_check_tab(tab)
   # Built at draw time, in makeContent(), as economist_2017_chart() is.
-  grid::gTree(
+  gTree(
     plot = plot,
     number = number,
     tab = tab,
@@ -62,15 +60,30 @@ economist_chart <- function(plot, number = NULL, tab = c(5, 15), scale_break = c
   )
 }
 
+economist_check_tab <- function(tab, call = rlang::caller_env()) {
+  if (is.null(tab)) {
+    return(invisible(NULL))
+  }
+  if (!is.numeric(tab) || length(tab) != 2 || anyNA(tab) || any(tab < 0)) {
+    cli::cli_abort(
+      "{.arg tab} must be two non-negative numbers, a width and a height in points, or {.code NULL}.",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 # The base size the classic sizes are measured at: a one-column chart.
 economist_classic_base <- 6.5
 
 #' @exportS3Method grid::makeContent
+# nolint next: object_length_linter.
 makeContent.ggthemes_economist_classic_chart <- function(x) {
-  grid::setChildren(x, grid::gList(economist_classic_layout(x$plot, x$number, x$tab, x$scale_break)))
+  grid::setChildren(x, gList(economist_classic_layout(x$plot, x$number, x$tab, x$scale_break)))
 }
 
 #' @export
+# nolint next: object_length_linter.
 print.ggthemes_economist_classic_chart <- function(x, newpage = TRUE, ...) {
   if (newpage) {
     grid::grid.newpage()
@@ -82,7 +95,7 @@ print.ggthemes_economist_classic_chart <- function(x, newpage = TRUE, ...) {
 economist_classic_layout <- function(plot, number = NULL, tab = c(5, 15), scale_break = "none") {
   theme <- ggplot2::complete_theme(plot$theme)
   k <- ggplot2::calc_element("text", theme)$size / economist_classic_base
-  pt <- function(v) grid::unit(v * k, "pt")
+  pt <- function(v) unit(v * k, "pt")
   bg <- deframe(ggthemes::ggthemes_data[["economist"]][["bg"]])
   gt <- ggplot2::ggplotGrob(plot)
   everywhere <- function(gt, grob, name) {
@@ -97,7 +110,7 @@ economist_classic_layout <- function(plot, number = NULL, tab = c(5, 15), scale_
         width = pt(tab[[1]]),
         height = pt(tab[[2]]),
         just = c("left", "top"),
-        gp = grid::gpar(fill = unname(bg["economist red"]), col = NA)
+        gp = gpar(fill = unname(bg["economist red"]), col = NA)
       ),
       "economist-tab"
     )
@@ -106,21 +119,21 @@ economist_classic_layout <- function(plot, number = NULL, tab = c(5, 15), scale_
     side <- 9
     inset <- 4.4
     family <- ggplot2::calc_element("text", theme)$family
-    box <- grid::gTree(
-      children = grid::gList(
+    box <- gTree(
+      children = gList(
         grid::rectGrob(
-          x = grid::unit(1, "npc") - pt(inset),
-          y = grid::unit(1, "npc") - pt(inset),
+          x = unit(1, "npc") - pt(inset),
+          y = unit(1, "npc") - pt(inset),
           width = pt(side),
           height = pt(side),
           just = c("right", "top"),
-          gp = grid::gpar(fill = unname(bg["number box"]), col = NA)
+          gp = gpar(fill = unname(bg["number box"]), col = NA)
         ),
         grid::textGrob(
           as.character(number),
-          x = grid::unit(1, "npc") - pt(inset + side / 2),
-          y = grid::unit(1, "npc") - pt(inset + side / 2),
-          gp = grid::gpar(col = "white", fontface = "bold", fontsize = 7 * k, fontfamily = family)
+          x = unit(1, "npc") - pt(inset + side / 2),
+          y = unit(1, "npc") - pt(inset + side / 2),
+          gp = gpar(col = "white", fontface = "bold", fontsize = 7 * k, fontfamily = family)
         )
       )
     )
@@ -154,18 +167,18 @@ economist_classic_scale_break <- function(gt, theme, side, pt) {
       grid::convertUnit(ggplot2::calc_element(paste0("axis.ticks.length.y.", side), theme), "pt", valueOnly = TRUE)
     )
   }
-  margin <- grid::convertUnit(text$margin %||% ggplot2::margin(), "pt", valueOnly = TRUE)
+  margin <- grid::convertUnit(text$margin %||% margin(), "pt", valueOnly = TRUE)
   inner <- tick_length + if (side == "right") margin[[4]] else margin[[2]]
   outer <- if (side == "right") margin[[2]] else margin[[4]]
-  centre <- grid::unit(0.5, "npc") + grid::unit((inner - outer) / 2 * if (side == "right") 1 else -1, "pt")
+  centre <- unit(0.5, "npc") + unit((inner - outer) / 2 * if (side == "right") 1 else -1, "pt")
   # Corners of the N in a 4pt by 4.5pt box, from its centre.
   dx <- c(-0.5, 0.2, -0.2, 0.5) * 4
   dy <- c(-0.15, 0.5, -0.5, 0.15) * 4.5
   for (i in seq_len(nrow(cells))) {
-    mark <- grid::polylineGrob(
+    mark <- polylineGrob(
       x = centre + pt(dx),
-      y = grid::unit(0, "npc") + pt(dy),
-      gp = grid::gpar(
+      y = unit(0, "npc") + pt(dy),
+      gp = gpar(
         col = "black",
         lwd = grid::convertUnit(pt(0.5), "pt", valueOnly = TRUE) / 0.75,
         linejoin = "mitre"
@@ -213,7 +226,7 @@ economist_classic_scale_break <- function(gt, theme, side, pt) {
 #' economist_plus_minus(c(-10, -5, 0, 5, 10))
 #' economist_plus_minus(c(-5, 0, 5, 10), direction = "horizontal")
 #'
-#' library("ggplot2")
+#' library(ggplot2)
 #' df <- data.frame(year = 2003:2012, balance = c(3.5, 0.6, 0.1, 3, 2.4, 0, 2, 0.7, 0.2, -2.7))
 #' ggplot(df, aes(year, balance)) +
 #'   geom_col(fill = economist_pal()(1)) +

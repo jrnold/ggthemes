@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 # A y-axis truncated well above zero, declared with the styleguide's mark.
 approval <- data.frame(

@@ -81,7 +81,7 @@ scale_x_date_economist <- function(
   }
   guide <- guide %||% guide_axis_economist_date(unit = unit, center = center, tick_ratio = tick_ratio)
   scale <- ggplot2::scale_x_date(name = name, ..., minor_breaks = NULL, guide = guide)
-  ggplot2::ggproto(
+  ggproto(
     NULL,
     scale,
     # Gridlines, where a theme draws them, fall on the long ticks. The layout is
@@ -227,7 +227,7 @@ GuideAxisEconomistDate <- ggplot2::ggproto(
 makeContent.economist_date_axis <- function(x) {
   key <- x$key
   layout <- x$layout
-  width <- grid::convertWidth(grid::unit(1, "npc"), "pt", valueOnly = TRUE)
+  width <- grid::convertWidth(unit(1, "npc"), "pt", valueOnly = TRUE)
   # Points per day, from the coord's own mapping of the ends of the limits.
   ends <- key[key$.kind == "limit", ]
   slope <- if (diff(ends$.day) > 0) diff(ends$x) / diff(ends$.day) * width else 0
@@ -243,23 +243,23 @@ makeContent.economist_date_axis <- function(x) {
 
   children <- list()
   if (!inherits(x$line, "element_blank")) {
-    children$line <- ggplot2::element_grob(x$line, x = grid::unit(c(0, 1), "npc"), y = grid::unit(c(1, 1), "npc"))
+    children$line <- ggplot2::element_grob(x$line, x = unit(c(0, 1), "npc"), y = unit(c(1, 1), "npc"))
   }
   tk <- key[key$.kind == "tick", ]
   if (!inherits(x$ticks, "element_blank") && nrow(tk) > 0) {
     len <- ifelse(tk$.long, x$long, x$short)
     children$ticks <- ggplot2::element_grob(
       x$ticks,
-      x = grid::unit(rep(tk$x, each = 2), "npc"),
-      y = grid::unit(1, "npc") - grid::unit(rep(c(0, 1), nrow(tk)) * rep(len, each = 2), "pt"),
+      x = unit(rep(tk$x, each = 2), "npc"),
+      y = unit(1, "npc") - unit(rep(c(0, 1), nrow(tk)) * rep(len, each = 2), "pt"),
       id.lengths = rep(2, nrow(tk))
     )
   }
   if (!inherits(x$text, "element_blank")) {
     # Ticks that point into the panel take no room below the axis, as in the
     # height the guide reserves.
-    top <- grid::unit(1, "npc") - grid::unit(max(x$long, 0) + x$margin, "pt")
-    gp <- grid::gpar(col = x$text$colour, fontsize = x$text$size)
+    top <- unit(1, "npc") - unit(max(x$long, 0) + x$margin, "pt")
+    gp <- gpar(col = x$text$colour, fontsize = x$text$size)
     rows <- list(row1 = 0, row2 = 1)
     for (row in names(rows)) {
       pos <- key$x[key$.kind == row]
@@ -268,8 +268,8 @@ makeContent.economist_date_axis <- function(x) {
       if (any(keep)) {
         children[[row]] <- grid::textGrob(
           lab[keep],
-          x = grid::unit(pos[keep], "npc"),
-          y = top - grid::unit(rows[[row]] * x$lineheight, "pt"),
+          x = unit(pos[keep], "npc"),
+          y = top - unit(rows[[row]] * x$lineheight, "pt"),
           hjust = 0.5,
           vjust = 1,
           gp = gp
@@ -277,7 +277,7 @@ makeContent.economist_date_axis <- function(x) {
       }
     }
   }
-  grid::setChildren(x, do.call(grid::gList, children))
+  grid::setChildren(x, do.call(gList, children))
 }
 
 # Whether a scale, or the view scale a guide is trained on, is a date-time scale.
@@ -293,6 +293,41 @@ economist_whole_days <- function(lo, hi, by = 1) {
   seq(ceiling(lo), floor(hi), by = by)
 }
 
+# The unit of a date axis spanning `span` days: days up to about three months,
+# months up to about 18, and years beyond.
+economist_date_unit <- function(span) {
+  if (span <= 92) {
+    "day"
+  } else if (span <= 548) {
+    "month"
+  } else {
+    "year"
+  }
+}
+
+# Days between ticks on a day axis: every day up to a month, every other day
+# up to two, and weekly beyond.
+economist_date_day_step <- function(span) {
+  if (span <= 31) {
+    1
+  } else if (span <= 62) {
+    2
+  } else {
+    7
+  }
+}
+
+# Years between ticks on a long yearly axis.
+economist_date_year_every <- function(span) {
+  if (span <= 365.25 * 60) {
+    1
+  } else if (span <= 365.25 * 150) {
+    5
+  } else {
+    10
+  }
+}
+
 # Ticks and labels for a date axis from its limits, in days since 1970. The
 # label text is chosen later, by economist_date_labels(), once the width the
 # axis is drawn at is known.
@@ -301,13 +336,7 @@ economist_date_layout <- function(limits, unit = "auto", center = NULL) {
   hi <- max(limits)
   span <- hi - lo
   if (unit == "auto") {
-    unit <- if (span <= 92) {
-      "day"
-    } else if (span <= 548) {
-      "month"
-    } else {
-      "year"
-    }
+    unit <- economist_date_unit(span)
   }
   if (unit == "year" && is.null(center)) {
     center <- span <= 365.25 * 10.5
@@ -369,14 +398,7 @@ economist_date_layout <- function(limits, unit = "auto", center = NULL) {
     row2 <- data.frame(value = (lo + hi) / 2, from = lo, to = hi, full = format(from, "%B %Y"))
     unit <- "date"
   } else if (unit == "day") {
-    step <- if (span <= 31) {
-      1
-    } else if (span <= 62) {
-      2
-    } else {
-      7
-    }
-    days <- economist_whole_days(lo, hi, by = step)
+    days <- economist_whole_days(lo, hi, by = economist_date_day_step(span))
     ticks <- data.frame(value = sort(unique(c(days, as.numeric(long_months)))))
     ticks$long <- ticks$value %in% as.numeric(long_months)
     row1 <- months(0)
@@ -395,13 +417,7 @@ economist_date_layout <- function(limits, unit = "auto", center = NULL) {
     row1 <- years(0.4)
     row2 <- empty_row
   } else {
-    every <- if (span <= 365.25 * 60) {
-      1
-    } else if (span <= 365.25 * 150) {
-      5
-    } else {
-      10
-    }
+    every <- economist_date_year_every(span)
     yr <- as.integer(format(long_years, "%Y"))
     # The first and last years are always labeled, so they are always ticked.
     tick_years <- long_years[yr %% every == 0 | seq_along(yr) %in% c(1, length(yr))]

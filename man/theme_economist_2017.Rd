@@ -70,7 +70,7 @@ legend headings, is drawn plain.
 }
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 yields <- data.frame(
   year = rep(1:13, 2),

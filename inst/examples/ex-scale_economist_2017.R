@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(mpg, aes(displ, hwy, colour = drv)) +
   geom_point() +

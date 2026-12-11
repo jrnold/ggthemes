@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 # Daily data over most of a year: month initials, the year beneath.
 days <- seq(as.Date("2016-01-01"), as.Date("2016-11-20"), by = "day")

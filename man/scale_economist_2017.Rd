@@ -92,7 +92,7 @@ Color and fill scales for \emph{The Economist visual styleguide}
 \verb{_c} scales are continuous and use \code{\link[=economist_2017_gradient_pal]{economist_2017_gradient_pal()}}.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(mpg, aes(displ, hwy, colour = drv)) +
   geom_point() +

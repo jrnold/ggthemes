@@ -51,7 +51,7 @@ Sizes scale with the theme's \code{base_size}. Use it with
 \code{\link[=theme_economist_2024]{theme_economist_2024()}} in the same medium.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, psavert)) +
   geom_line(colour = economist_2024_pal("print")(1), linewidth = 1) +

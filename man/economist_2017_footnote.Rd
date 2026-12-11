@@ -27,7 +27,7 @@ economist_2017_footnote(1:8)
 economist_2017_footnote(9)
 
 ## Mark the annotated text and start the footnote with the same symbol
-library("ggplot2")
+library(ggplot2)
 p <- ggplot(economics, aes(date, psavert)) +
   geom_line(colour = economist_2017_pal()(1)) +
   labs(

@@ -337,7 +337,7 @@ with_preserved_seed <- function(expr) {
 }
 
 check_gt_tbl <- function(data, arg = rlang::caller_arg(data), call = rlang::caller_env()) {
-  rlang::check_installed(c("gt", "htmltools"), reason = "to style Economist tables.", call = call)
+  check_installed(c("gt", "htmltools"), reason = "to style Economist tables.", call = call)
   if (!inherits(data, "gt_tbl")) {
     cli::cli_abort(
       "{.arg {arg}} must be a gt table made with {.fn gt::gt}, not {.obj_type_friendly {data}}.",

@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, psavert)) +
   geom_line(colour = economist_2017_pal("web")(1)) +

@@ -475,7 +475,7 @@ theme_economist <- function(
         )
       )
   }
-  if (lightpanel == TRUE) {
+  if (lightpanel) {
     # A deep ground with paler panels. The strips hold the panel headings, which
     # sit on the ground, not on the panels, so they take the ground's color. So
     # do the legend keys, which would otherwise inherit the panel's fill and sit

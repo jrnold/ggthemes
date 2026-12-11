@@ -518,7 +518,7 @@ new_economist_chart <- function(
   # Built at draw time, in makeContent(), like a ggplot itself: the plot's
   # text is measured on the device it is drawn on, not on whichever device
   # happens to be open when this function is called.
-  grid::gTree(
+  gTree(
     plot = plot,
     media = media,
     footnote = footnote,
@@ -533,7 +533,7 @@ new_economist_chart <- function(
 makeContent.ggthemes_economist_chart <- function(x) {
   gt <- economist_2017_layout(x$plot, x$media, x$footnote, x$number, x$tab, x$era)
   gt <- economist_2017_edge_labels(gt)
-  grid::setChildren(x, grid::gList(gt))
+  grid::setChildren(x, gList(gt))
 }
 
 # A label at the end of an x axis is centred on its break, so when the data
@@ -547,16 +547,16 @@ makeContent.ggthemes_economist_chart <- function(x) {
 economist_2017_edge_labels <- function(gt) {
   wrap <- function(grob) {
     if (inherits(grob, "text")) {
-      return(grid::gTree(text = grob, name = "economist-axis-labels", cl = "ggthemes_edge_text"))
+      return(gTree(text = grob, name = "economist-axis-labels", cl = "ggthemes_edge_text"))
     }
     if (inherits(grob, "gtable")) {
       grob$grobs <- lapply(grob$grobs, wrap)
     } else if (inherits(grob, "gTree")) {
-      grob$children <- do.call(grid::gList, lapply(grob$children, wrap))
+      grob$children <- do.call(gList, lapply(grob$children, wrap))
     }
     grob
   }
-  axes <- which(grepl("^axis-[bt]", gt$layout$name))
+  axes <- grep("^axis-[bt]", gt$layout$name)
   gt$grobs[axes] <- lapply(gt$grobs[axes], wrap)
   gt
 }
@@ -567,13 +567,13 @@ makeContent.ggthemes_edge_text <- function(x) {
   n <- length(text$label)
   rotated <- !is.null(text$rot) && any(text$rot %% 360 != 0)
   if (n == 0 || rotated) {
-    return(grid::setChildren(x, grid::gList(text)))
+    return(grid::setChildren(x, gList(text)))
   }
   inches <- function(u) grid::convertX(u, "in", valueOnly = TRUE)
   # The axis is drawn in the panel's column, so 0 and 1 npc are the panel's
   # edges.
   at <- inches(text$x)
-  panel <- inches(grid::unit(c(0, 1), "npc"))
+  panel <- inches(unit(c(0, 1), "npc"))
   width <- vapply(
     seq_len(n),
     function(i) {
@@ -588,13 +588,13 @@ makeContent.ggthemes_edge_text <- function(x) {
   right <- at + width * (1 - hjust) > panel[2]
   hjust[right] <- pmin(1, pmax(hjust[right], 1 - (panel[2] - at[right]) / width[right]))
   text$hjust <- hjust
-  grid::setChildren(x, grid::gList(text))
+  grid::setChildren(x, gList(text))
 }
 
 # `era = "2024"` draws the 2024 furniture instead (see economist_2024_chart()):
 # no web rule or raised web key, an outlined number box and a black rule over
-# each panel heading. Sizes are still in the 2017 guide's points, scaled by
-# base_size / economist_2017_base.
+# each panel heading. Sizes are still in the 2017 guide's points, scaled by the
+# ratio of the base size to economist_2017_base.
 economist_2017_layout <- function(
   plot,
   media,
@@ -609,8 +609,8 @@ economist_2017_layout <- function(
   theme <- ggplot2::complete_theme(plot$theme)
   k <- ggplot2::calc_element("text", theme)$size / economist_2017_base
   plot_margin <- ggplot2::calc_element("plot.margin", theme)
-  pt <- function(x) grid::unit(x * k, "pt")
-  red <- grid::gpar(fill = accent, col = NA)
+  pt <- function(x) unit(x * k, "pt")
+  red <- gpar(fill = accent, col = NA)
 
   gt <- ggplot2::ggplotGrob(plot)
   if (era == "2017" && media == "web") {
@@ -634,7 +634,7 @@ economist_2017_layout <- function(
     rule <- grid::rectGrob(
       x = 0,
       y = 1,
-      width = grid::unit(1, "npc"),
+      width = unit(1, "npc"),
       height = pt(0.5),
       just = c("left", "top"),
       gp = red
@@ -644,7 +644,7 @@ economist_2017_layout <- function(
   tab_grob <- grid::rectGrob(
     x = plot_margin[4],
     # On the chart's top edge, whatever the top margin (pp.6-7).
-    y = grid::unit(1, "npc"),
+    y = unit(1, "npc"),
     width = pt(tab[1]),
     height = pt(tab[2]),
     just = c("left", "top"),
@@ -662,7 +662,7 @@ economist_2017_layout <- function(
       grob <- ggplot2::element_grob(
         ggplot2::calc_element("plot.caption", theme),
         label = footnote,
-        x = grid::unit(1, "npc"),
+        x = unit(1, "npc"),
         hjust = 1,
         vjust = 0,
         margin_y = TRUE
@@ -685,24 +685,24 @@ economist_2017_layout <- function(
     gt <- everywhere(gt, economist_2024_number_box(number, theme, plot_margin, pt), "economist-number")
   } else if (!is.null(number)) {
     box_fill <- spec[[if (media == "print") "number_box" else "box"]]
-    box_x <- grid::unit(1, "npc") - plot_margin[2]
-    box_y <- grid::unit(1, "npc") - plot_margin[1] - pt(10)
-    box <- grid::gTree(
-      children = grid::gList(
+    box_x <- unit(1, "npc") - plot_margin[2]
+    box_y <- unit(1, "npc") - plot_margin[1] - pt(10)
+    box <- gTree(
+      children = gList(
         grid::rectGrob(
           x = box_x,
           y = box_y,
           width = pt(10),
           height = pt(10),
           just = c("right", "top"),
-          gp = grid::gpar(fill = box_fill, col = NA)
+          gp = gpar(fill = box_fill, col = NA)
         ),
         grid::textGrob(
           as.character(number),
           x = box_x - pt(5),
           y = box_y - pt(5),
           # A white numeral on the box, as on p.25.
-          gp = grid::gpar(
+          gp = gpar(
             col = "white",
             fontsize = 7.5 * k,
             fontface = "bold",
@@ -715,17 +715,23 @@ economist_2017_layout <- function(
   }
 
   marker_size <- switch(era, `2017` = c(10, 1), `2024` = tab * c(1, 0.25))
-  marker_gp <- switch(era, `2017` = red, `2024` = grid::gpar(fill = spec[["text"]], col = NA))
+  marker_gp <- switch(era, `2017` = red, `2024` = gpar(fill = spec[["text"]], col = NA))
+  economist_add_strip_markers(gt, pt(marker_size[1]), pt(marker_size[2]), marker_gp)
+}
+
+# A mark at the top left of each panel heading: a red bar in 2017 (p.10), a
+# black rule in 2024.
+economist_add_strip_markers <- function(gt, width, height, gp) {
   # facet_wrap() names a strip for each empty cell of its grid too, as a zeroGrob.
-  strips <- grepl("^strip-t", gt$layout$name) & !vapply(gt$grobs, inherits, logical(1), "zeroGrob")
+  strips <- startsWith(gt$layout$name, "strip-t") & !vapply(gt$grobs, inherits, logical(1), "zeroGrob")
   for (i in which(strips)) {
     marker <- grid::rectGrob(
       x = 0,
       y = 1,
-      width = pt(marker_size[1]),
-      height = pt(marker_size[2]),
+      width = width,
+      height = height,
       just = c("left", "top"),
-      gp = marker_gp
+      gp = gp
     )
     cell <- gt$layout[i, ]
     gt <- gtable::gtable_add_grob(
@@ -765,7 +771,7 @@ economist_2017_titles_up <- function(gt, theme, k) {
   if (!length(found)) {
     return(gt)
   }
-  panels <- gt$layout[grepl("^panel", gt$layout$name), ]
+  panels <- gt$layout[startsWith(gt$layout$name, "panel"), ]
   top <- min(panels$t)
   left <- min(panels$l)
   right <- max(panels$r)
@@ -775,8 +781,8 @@ economist_2017_titles_up <- function(gt, theme, k) {
     ggplot2::element_grob(
       element,
       label = f$label,
-      x = grid::unit(if (f$side == "left") 0 else 1, "npc"),
-      y = grid::unit(9 * k, "pt"),
+      x = unit(if (f$side == "left") 0 else 1, "npc"),
+      y = unit(9 * k, "pt"),
       hjust = if (f$side == "left") 0 else 1,
       vjust = 0,
       angle = 0,
@@ -786,11 +792,11 @@ economist_2017_titles_up <- function(gt, theme, k) {
   })
   # 9pt clears the top value label: 7pt type set 1pt above the gridline.
   heights <- do.call(grid::unit.c, lapply(titles, grid::grobHeight))
-  gt <- gtable::gtable_add_rows(gt, max(heights) + grid::unit(9 * k, "pt"), pos = top - 1)
+  gt <- gtable::gtable_add_rows(gt, max(heights) + unit(9 * k, "pt"), pos = top - 1)
 
   # Close the side columns and drop the old titles.
   old <- vapply(found, `[[`, integer(1), "index")
-  gt$widths[gt$layout$l[old]] <- grid::unit(0, "pt")
+  gt$widths[gt$layout$l[old]] <- unit(0, "pt")
   gt$grobs <- gt$grobs[-old]
   gt$layout <- gt$layout[-old, ]
 
@@ -839,9 +845,9 @@ economist_2017_key_up <- function(gt) {
   gt$layout$l[key] <- min(layout$l[heading])
   gt$layout$r[key] <- max(layout$r[heading])
   # The key's row and the legend.box.spacing row below it.
-  gt$heights[old_row] <- grid::unit(0, "pt")
+  gt$heights[old_row] <- unit(0, "pt")
   if (old_row < nrow(gt)) {
-    gt$heights[old_row + 1] <- grid::unit(0, "pt")
+    gt$heights[old_row + 1] <- unit(0, "pt")
   }
   gt
 }

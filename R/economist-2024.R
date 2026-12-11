@@ -105,6 +105,7 @@ economist_2024_gradient_pal <- function(
 
 #' @rdname economist_2024_gradient_pal
 #' @export
+# nolint next: object_length_linter.
 economist_2024_seq_gradient_pal <- function(
   palette = c("red", "gray"),
   media = c("print", "web"),
@@ -116,6 +117,7 @@ economist_2024_seq_gradient_pal <- function(
 
 #' @rdname economist_2024_gradient_pal
 #' @export
+# nolint next: object_length_linter.
 economist_2024_div_gradient_pal <- function(media = c("print", "web"), direction = 1) {
   economist_2024_check_direction(direction)
   economist_2024_gradient_pal("red-gray", media, direction)
@@ -166,12 +168,13 @@ scale_fill_economist_2024 <- function(media = c("print", "web"), direction = 1, 
 
 #' @rdname scale_economist_2024
 #' @export
+# nolint next: object_length_linter.
 scale_colour_gradient_economist_2024 <- function(
   palette = c("red", "gray"),
   media = c("print", "web"),
   direction = 1,
   ...,
-  na.value = "grey50",
+  na.value = "grey50", # nolint: object_name_linter
   guide = guide_colourbar_economist_2024()
 ) {
   continuous_scale(
@@ -185,16 +188,17 @@ scale_colour_gradient_economist_2024 <- function(
 
 #' @rdname scale_economist_2024
 #' @export
-scale_color_gradient_economist_2024 <- scale_colour_gradient_economist_2024
+scale_color_gradient_economist_2024 <- scale_colour_gradient_economist_2024 # nolint: object_length_linter
 
 #' @rdname scale_economist_2024
 #' @export
+# nolint next: object_length_linter.
 scale_fill_gradient_economist_2024 <- function(
   palette = c("red", "gray"),
   media = c("print", "web"),
   direction = 1,
   ...,
-  na.value = "grey50",
+  na.value = "grey50", # nolint: object_name_linter
   guide = guide_colourbar_economist_2024()
 ) {
   continuous_scale(
@@ -208,12 +212,13 @@ scale_fill_gradient_economist_2024 <- function(
 
 #' @rdname scale_economist_2024
 #' @export
+# nolint next: object_length_linter.
 scale_colour_gradient2_economist_2024 <- function(
   media = c("print", "web"),
   direction = 1,
   ...,
   midpoint = 0,
-  na.value = "grey50",
+  na.value = "grey50", # nolint: object_name_linter
   guide = guide_colourbar_economist_2024()
 ) {
   continuous_scale(
@@ -228,16 +233,17 @@ scale_colour_gradient2_economist_2024 <- function(
 
 #' @rdname scale_economist_2024
 #' @export
-scale_color_gradient2_economist_2024 <- scale_colour_gradient2_economist_2024
+scale_color_gradient2_economist_2024 <- scale_colour_gradient2_economist_2024 # nolint: object_length_linter
 
 #' @rdname scale_economist_2024
 #' @export
+# nolint next: object_length_linter.
 scale_fill_gradient2_economist_2024 <- function(
   media = c("print", "web"),
   direction = 1,
   ...,
   midpoint = 0,
-  na.value = "grey50",
+  na.value = "grey50", # nolint: object_name_linter
   guide = guide_colourbar_economist_2024()
 ) {
   continuous_scale(
@@ -277,7 +283,7 @@ scale_fill_gradient2_economist_2024 <- function(
 #' @family economist 2024
 #' @export
 #' @examples
-#' library("ggplot2")
+#' library(ggplot2)
 #' ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +
 #'   geom_raster() +
 #'   scale_fill_viridis_c(guide = guide_colourbar_economist_2024()) +
@@ -302,6 +308,7 @@ guide_default <- function(x) {
 # the bar, the ticks across it and above it, and the gap to the labels.
 economist_2024_colourbar <- list(long = 13.8, short = 0.67, tick_above = 0.27, gap = 0.4)
 
+# nolint next: object_name_linter.
 GuideColourbarEconomist2024 <- ggproto(
   "GuideColourbarEconomist2024",
   ggplot2::GuideColourbar,
@@ -319,7 +326,7 @@ GuideColourbarEconomist2024 <- ggproto(
     unset <- function(value, default) {
       is.null(value) || isTRUE(attr(value, "economist_guide_default")) || identical(value, default)
     }
-    defaults <- ggplot2::theme_grey()
+    defaults <- theme_grey()
     set <- function(name, value) {
       if (is.null(own[[name]]) && unset(theme[[name]], defaults[[name]])) {
         theme[[name]] <<- value
@@ -515,23 +522,23 @@ economist_2024_number_box <- function(number, theme, plot_margin, pt) {
   text <- ggplot2::calc_element("text", theme)
   title <- ggplot2::calc_element("plot.title", theme)
   side <- pt(1.3 * economist_2017_base)
-  x <- grid::unit(1, "npc") - plot_margin[2]
-  y <- grid::unit(1, "npc") - plot_margin[1] - title$margin[1]
-  grid::gTree(
-    children = grid::gList(
+  x <- unit(1, "npc") - plot_margin[2]
+  y <- unit(1, "npc") - plot_margin[1] - title$margin[1]
+  gTree(
+    children = gList(
       grid::rectGrob(
         x = x,
         y = y,
         width = side,
         height = side,
         just = c("right", "top"),
-        gp = grid::gpar(fill = NA, col = text$colour, lwd = 0.1 * text$size / 0.75)
+        gp = gpar(fill = NA, col = text$colour, lwd = 0.1 * text$size / 0.75)
       ),
       grid::textGrob(
         as.character(number),
         x = x - side * 0.5,
         y = y - side * 0.5,
-        gp = grid::gpar(col = text$colour, fontsize = text$size * 1.1, fontfamily = text$family)
+        gp = gpar(col = text$colour, fontsize = text$size * 1.1, fontfamily = text$family)
       )
     )
   )

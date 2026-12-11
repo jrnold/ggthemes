@@ -421,7 +421,7 @@ test_that("guide_axis_economist_2017 draws labels above their gridlines, inside 
   # x = 0 is the panel's right edge; the labels are right-aligned to it.
   expect_equal(unit_pt(text$x), 0)
   # 1pt above each break for 7pt labels (p.6)
-  expect_true(all(grepl("1points", as.character(text$y))))
+  expect_true(all(grepl("1points", as.character(text$y), fixed = TRUE)))
 })
 
 test_that("guide_axis_economist_2017 draws left axes into the panel too", {
@@ -440,7 +440,7 @@ test_that("guide_axis_economist_2017 takes a custom gap", {
   gt <- ggplot2::ggplotGrob(guide_test_plot(gap = grid::unit(3, "pt")))
   axis <- gt$grobs[[which(gt$layout$name == "axis-r")]]
   text <- axis$grobs[[which(axis$layout$name == "labels")]]$children[[1]]
-  expect_true(all(grepl("3points", as.character(text$y))))
+  expect_true(all(grepl("3points", as.character(text$y), fixed = TRUE)))
 })
 
 test_that("guide_axis_economist_2017 draws an x scale turned to the side by coord_flip()", {
@@ -643,7 +643,7 @@ test_that("economist_2017_chart moves y-axis titles above the panels", {
 test_that("economist_2017_chart leaves a plot without y-axis titles alone", {
   p <- chart_plot() + ggplot2::labs(y = NULL)
   gt <- chart_gtable(p)
-  expect_false(any(grepl("^economist-ylab", gt$layout$name)))
+  expect_false(any(startsWith(gt$layout$name, "economist-ylab")))
 })
 
 # The x-axis labels of a finished chart as they are drawn: draw it, then
@@ -734,7 +734,7 @@ test_that("economist_2017 typefaces map each weight to the theme", {
   expect_equal(typefaces$weight, c("bold", "bold", "medium", "regular", "light"))
   thm <- theme_economist_2017(base_size = 7)
   for (i in seq_len(nrow(typefaces))) {
-    for (el in strsplit(typefaces$elements[i], ", ")[[1]]) {
+    for (el in strsplit(typefaces$elements[i], ", ", fixed = TRUE)[[1]]) {
       expect_equal(ggplot2::calc_element(el, thm)$face, typefaces$face[i], info = el)
     }
   }

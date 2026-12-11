@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 # Two series, each with a band of uncertainty around it.
 set.seed(1)

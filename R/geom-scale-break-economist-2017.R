@@ -45,6 +45,7 @@
 #' @importFrom ggplot2 layer
 #' @export
 #' @example inst/examples/ex-geom_scale_break_economist_2017.R
+# nolint next: object_length_linter.
 geom_scale_break_economist_2017 <- function(
   # nolint: object_length_linter. Era-specific name.
   side = c("right", "left"),

@@ -161,7 +161,7 @@ from 0 to 1; or, with \code{pointer = "none"}, the box's justification.
 }
 
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, unemploy / 1000)) +
   geom_line() +

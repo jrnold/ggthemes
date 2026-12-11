@@ -53,7 +53,7 @@ their \code{colour}, so add both a fill and a colour scale (for example
 \code{\link[=scale_fill_economist_2024]{scale_fill_economist_2024()}} and \code{\link[=scale_colour_economist_2024]{scale_colour_economist_2024()}}).
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 # Two series, each with a band of uncertainty around it.
 set.seed(1)

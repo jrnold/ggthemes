@@ -47,7 +47,7 @@ The \code{special_} sizes are for special reports, Technology Quarterly and
 essays, which are set on a different grid.
 }
 \examples{
-library("ggplot2")
+library(ggplot2)
 
 ## A one-column chart, 160pt wide, in inches
 economist_2017_size("one_column", height = 165)

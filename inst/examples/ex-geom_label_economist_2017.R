@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 p <- ggplot(economics, aes(date, unemploy / 1000)) +
   geom_line() +

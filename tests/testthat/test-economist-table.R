@@ -88,7 +88,7 @@ test_that("economist_table leaves the random-number state alone and scopes its C
   expect_identical(scope(first), scope(as.character(economist_table(stub_table(), title = "Hits"))))
   # Every selector of the frame's CSS is scoped to the frame.
   css <- sub(".*<style>(.*)</style>.*", "\\1", first)
-  selectors <- unlist(strsplit(gsub("\\{[^}]*\\}", ",", css), ","))
+  selectors <- unlist(strsplit(gsub("\\{[^}]*\\}", ",", css), ",", fixed = TRUE))
   selectors <- trimws(selectors[nzchar(trimws(selectors))])
   expect_true(all(startsWith(selectors, paste0("#", scope(first)))))
 })

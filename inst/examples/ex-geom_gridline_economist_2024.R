@@ -1,4 +1,4 @@
-library("ggplot2")
+library(ggplot2)
 
 wages <- data.frame(year = 2000:2020, index = seq(10, 48, length.out = 21))
 

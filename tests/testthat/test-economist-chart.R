@@ -1,5 +1,5 @@
 chart_plot <- function(base_size = 6.5) {
-  ggplot2::ggplot(data.frame(x = 1:3, y = c(-1, 0, 2)), ggplot2::aes(x, y)) +
+  ggplot2::ggplot(data.frame(x = 1:3, y = c(-1, 0, 2)), ggplot2::aes(.data$x, .data$y)) +
     ggplot2::geom_line() +
     ggplot2::labs(title = "A title") +
     theme_economist(base_size = base_size)
@@ -56,7 +56,7 @@ test_that("economist_chart marks a broken scale in the right axis's cell, at the
   expect_equal(mark$gp$col, "black")
   # 4.5pt tall at a base size of 6.5.
   expect_equal(diff(range(grid::convertY(mark$y, "pt", valueOnly = TRUE))), 4.5)
-  expect_false(any(grepl("scale-break", built(economist_chart(p))$layout$name)))
+  expect_false(any(grepl("scale-break", built(economist_chart(p))$layout$name, fixed = TRUE)))
 })
 
 test_that("economist_chart warns when the axis to mark is not drawn", {

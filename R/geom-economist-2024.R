@@ -125,7 +125,7 @@ geom_gridline_economist_2024 <- function(
   base_size = 10
 ) {
   media <- rlang::arg_match(media)
-  if (!is.numeric(breaks) || !is.numeric(xmin) || !is.numeric(xmax) || length(xmin) != 1 || length(xmax) != 1) {
+  if (!is.numeric(breaks) || !is_single_number(xmin) || !is_single_number(xmax)) {
     cli::cli_abort("{.arg breaks} must be numeric and {.arg xmin} and {.arg xmax} single numbers.")
   }
   if (!is.null(gaps) && !all(c("y", "from", "to") %in% names(gaps))) {
@@ -134,33 +134,37 @@ geom_gridline_economist_2024 <- function(
   if (is.null(gaps)) {
     gaps <- data.frame(y = numeric(), from = numeric(), to = numeric())
   }
-  segments <- do.call(
-    rbind,
-    lapply(breaks, function(b) {
-      g <- gaps[gaps$y == b, , drop = FALSE]
-      # Gaps are clipped to the line and merged where they overlap, so no
-      # segment runs backwards across one.
-      from <- pmax(pmin(g$from, g$to), xmin)
-      to <- pmin(pmax(g$from, g$to), xmax)
-      keep <- from < to
-      from <- from[keep]
-      to <- to[keep]
-      o <- order(from)
-      from <- from[o]
-      to <- cummax(to[o])
-      starts <- c(xmin, to)
-      ends <- c(from, xmax)
-      seg <- data.frame(y = rep(b, length(starts)), x = starts, xend = ends)
-      seg[seg$x < seg$xend, , drop = FALSE]
-    })
-  )
+  segments <- do.call(rbind, lapply(breaks, gridline_segments, gaps = gaps, xmin = xmin, xmax = xmax))
   segments <- segments %||% data.frame(y = numeric(), x = numeric(), xend = numeric())
   spec <- ggthemes::ggthemes_data[["economist_2024"]][[media]]
   ggplot2::geom_segment(
     data = segments,
-    mapping = ggplot2::aes(x = .data$x, xend = .data$xend, y = .data$y, yend = .data$y),
+    mapping = aes(x = .data$x, xend = .data$xend, y = .data$y, yend = .data$y),
     colour = spec[["grid"]],
     linewidth = 0.067 * base_size / ggplot2::.pt,
     inherit.aes = FALSE
   )
+}
+
+is_single_number <- function(x) {
+  is.numeric(x) && length(x) == 1
+}
+
+# The segments of the gridline at `y` from `xmin` to `xmax`, broken by `gaps`.
+gridline_segments <- function(y, gaps, xmin, xmax) {
+  g <- gaps[gaps$y == y, , drop = FALSE]
+  # Gaps are clipped to the line and merged where they overlap, so no
+  # segment runs backwards across one.
+  from <- pmax(pmin(g$from, g$to), xmin)
+  to <- pmin(pmax(g$from, g$to), xmax)
+  keep <- from < to
+  from <- from[keep]
+  to <- to[keep]
+  o <- order(from)
+  from <- from[o]
+  to <- cummax(to[o])
+  starts <- c(xmin, to)
+  ends <- c(from, xmax)
+  seg <- data.frame(y = rep(y, length(starts)), x = starts, xend = ends)
+  seg[seg$x < seg$xend, , drop = FALSE]
 }
