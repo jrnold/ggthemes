@@ -5,6 +5,7 @@ S3method(grid::makeContent,ggthemes_economist_chart)
 S3method(grid::makeContent,ggthemes_economist_classic_chart)
 S3method(grid::makeContent,ggthemes_edge_text)
 S3method(grid::makeContent,ggthemes_label_economist_2017)
+S3method(grid::makeContent,wsj_direction_bar)
 S3method(makeContent,ggthemes_glyph_points)
 S3method(print,ggthemes_economist_chart)
 S3method(print,ggthemes_economist_classic_chart)
@@ -69,6 +70,10 @@ export(geom_ribbon_economist_2024)
 export(geom_scale_break_economist_2017)
 export(geom_span_economist_2017)
 export(geom_tufteboxplot)
+export(geom_wsj_bands)
+export(geom_wsj_callout)
+export(geom_wsj_direction_bar)
+export(geom_wsj_threshold)
 export(geom_year_band_economist_2017)
 export(guide_axis_economist_2017)
 export(guide_axis_economist_date)
@@ -217,7 +222,9 @@ export(theme_stata)
 export(theme_tufte)
 export(theme_wsj)
 export(tremmel_shape_pal)
+export(wsj_label)
 export(wsj_pal)
+export(wsj_year_label)
 importFrom(ggplot2,
   "%+replace%",
   Geom,
@@ -273,7 +280,10 @@ importFrom(lifecycle,
   deprecate_soft,
   deprecate_warn
 )
-importFrom(rlang,check_installed)
+importFrom(rlang,
+  .data,
+  check_installed
+)
 importFrom(scales,
   alpha,
   div_gradient_pal,

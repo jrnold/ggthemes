@@ -1,2 +1,145 @@
-bg: [{name: gray, value: '#efefef'}, {name: green, value: '#e9f3ea'}, {name: blue, value: '#d4dee7'}, {name: brown, value: '#f8f2e4'}]
-palettes: {rgby: [{name: yellow, value: '#d3ba68'}, {name: red, value: '#d5695d'}, {name: blue, value: '#5d8ca8'}, {name: green, value: '#65a479'}], red_green: [{name: green, value: '#088158'}, {name: red, value: '#ba2f2a'}], black_green: [{name: black, value: '#000000'}, {name: gray, value: '#595959'}, {name: ltgreen, value: '#59a77f'}, {name: green, value: '#008856'}], dem_rep: [{name: blue, value: '#006a8e'}, {name: red, value: '#b1283a'}, {name: gray, value: '#a8a6a7'}], colors6: [{name: red, value: '#c72e29'}, {name: blue, value: '#016392'}, {name: gold, value: '#be9c2e'}, {name: green, value: '#098154'}, {name: orange, value: '#fb832d'}, {name: black, value: '#000000'}]}
+# Plot field. `paper` is the current API; `bg` is retained for the deprecated
+# `theme_wsj(color=)` argument and is not part of the current design.
+# The median field of each kind of chart, measured on the corpus: ivory from
+# October 2011, gray from August 2013, pale blue and white before the redesign
+# (and pale blue on some US charts after it), and pale green for the China PMI
+# charts and now and then on the US desks.
+paper:
+  - {name: ivory, value: '#f8f2e4'}
+  - {name: gray, value: '#efefef'}
+  - {name: pale_blue, value: '#eff4f9'}
+  - {name: pale_green, value: '#f2f9f2'}
+  - {name: white, value: '#ffffff'}
+# Alternating bands drawn between reference levels instead of dotted rules
+# (`geom_wsj_bands()`), measured on each field. No bands were measured on the pale
+# green or white fields.
+bands:
+  - {name: ivory, value: '#efe4c9'}
+  - {name: gray, value: '#dddddd'}
+  - {name: pale_blue, value: '#d7e4ee'}
+# Ink of the subtitle, axis labels, notes and source. From July 2013 these are
+# a dark gray; titles stay black. The glyph cores of the larger graphics
+# measure 60 to 70 levels, against 0 for the black of earlier charts.
+ink:
+  - {name: black, value: '#000000'}
+  - {name: gray, value: '#444444'}
+# Horizontal reference rules (`theme_wsj(rules = )`). The solid rule is the
+# median of 21 rules that fall on a single pixel row in 15 page-one "Vitals"
+# charts of 2011-2013 (rule_ink.py in the wsj-styleguide-data repository). The dotted rule's
+# gray is the one theme_wsj() has used; it is not measured.
+rules:
+  - {name: dotted, value: '#8a8a8a'}
+  - {name: solid, value: '#6d6d6d'}
+# Fills of number callouts (`geom_wsj_callout()`), measured on published charts.
+callout:
+  - {name: black, value: '#000000'}
+  - {name: yellow, value: '#ffe03d'}
+bg:
+  - {name: gray, value: '#efefef'}
+  - {name: green, value: '#e9f3ea'}
+  - {name: blue, value: '#d4dee7'}
+  - {name: brown, value: '#f8f2e4'}
+palettes:
+  # Colors measured on 2,271 WSJ web graphics, Nov 2010 to Jul 2014, from the
+  # Asia and US desks (measured in the wsj-styleguide-data repository). Each is the
+  # modal color of flat areas across the charts that use it.
+  comparison:
+    # A highlighted bar is a darker shade of the same hue, not a color set
+    # against gray.
+    - {name: primary, value: '#016392'}
+    - {name: context, value: '#5d8ca8'}
+  actual_forecast:
+    - {name: actual, value: '#5d8ca8'}
+    - {name: forecast, value: '#abbdcb'}
+  direction:
+    - {name: positive, value: '#65a479'}
+    - {name: negative, value: '#c72e29'}
+  # The bright set of the US desks before the October 2011 redesign, in the
+  # order of their charts with several series: royal blue usually leads.
+  bright:
+    - {name: royal_blue, value: '#005ccb'}
+    - {name: red, value: '#fe0e11'}
+    - {name: green, value: '#5ac422'}
+    - {name: black, value: '#000000'}
+    - {name: yellow, value: '#ffff0f'}
+  bright_light:
+    - {name: royal_blue, value: '#89aadf'}
+    - {name: red, value: '#ff9587'}
+    - {name: green, value: '#bbee87'}
+  categorical:
+    - {name: red, value: '#c72e29'}
+    - {name: steel, value: '#5d8ca8'}
+    - {name: green, value: '#65a479'}
+    - {name: black, value: '#000000'}
+    - {name: gold, value: '#be9c2e'}
+    - {name: orange, value: '#fb832d'}
+  # The order of the US desks' charts with three or more lines, which lead
+  # with navy and dark green where the Asia desks use steel and green.
+  categorical_us:
+    - {name: red, value: '#c72e29'}
+    - {name: navy, value: '#016392'}
+    - {name: dark_green, value: '#098154'}
+    - {name: black, value: '#000000'}
+    - {name: orange, value: '#fb832d'}
+    - {name: gold, value: '#be9c2e'}
+  # The pale tints the charts print beside each hue: forecasts, the lighter
+  # segments of a stack, the context bars of a ranking.
+  categorical_light:
+    - {name: red, value: '#ebb3a4'}
+    - {name: steel, value: '#abbdcb'}
+    - {name: green, value: '#afccae'}
+    # The charts' grays are neutral tints of black; this one, about 26% black,
+    # sits at the lightness of the other pale shades (measured on one chart).
+    - {name: black, value: '#bdbdbd'}
+    - {name: gold, value: '#e8dbaf'}
+    - {name: orange, value: '#fcac67'}
+  # Shades of one hue, darkest first: stacked segments and highlighted bars.
+  blues:
+    - {name: dark, value: '#016392'}
+    - {name: mid, value: '#5d8ca8'}
+    - {name: light, value: '#abbdcb'}
+  greens:
+    - {name: dark, value: '#098154'}
+    - {name: mid, value: '#65a479'}
+    - {name: light, value: '#afccae'}
+  reds:
+    - {name: dark, value: '#c72e29'}
+    - {name: mid, value: '#d5695d'}
+    - {name: light, value: '#ebb3a4'}
+  golds:
+    - {name: dark, value: '#be9c2e'}
+    - {name: mid, value: '#d3ba68'}
+    - {name: light, value: '#e8dbaf'}
+  oranges:
+    - {name: dark, value: '#fb832d'}
+    - {name: mid, value: '#fcac67'}
+    # Not measured: the light step of the other families fits a 55% RGB tint
+    # (mixed toward white) of their mid step, a round value a designer would
+    # set, so this is a 55% tint of #fcac67.
+    - {name: light, value: '#fdd1ab'}
+  # Deprecated in 8.0.0. Retained with their original colors so that existing
+  # plots keep rendering as they did; `wsj_pal()` warns when they are used.
+  rgby:
+    - {name: yellow, value: '#d3ba68'}
+    - {name: red, value: '#d5695d'}
+    - {name: blue, value: '#5d8ca8'}
+    - {name: green, value: '#65a479'}
+  red_green:
+    - {name: green, value: '#088158'}
+    - {name: red, value: '#ba2f2a'}
+  black_green:
+    - {name: black, value: '#000000'}
+    - {name: gray, value: '#595959'}
+    - {name: ltgreen, value: '#59a77f'}
+    - {name: green, value: '#008856'}
+  dem_rep:
+    - {name: blue, value: '#006a8e'}
+    - {name: red, value: '#b1283a'}
+    - {name: gray, value: '#a8a6a7'}
+  colors6:
+    - {name: red, value: '#c72e29'}
+    - {name: blue, value: '#016392'}
+    - {name: gold, value: '#be9c2e'}
+    - {name: green, value: '#098154'}
+    - {name: orange, value: '#fb832d'}
+    - {name: black, value: '#000000'}

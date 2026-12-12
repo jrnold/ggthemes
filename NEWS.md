@@ -2,6 +2,18 @@
 
 ## Breaking changes
 
+- `theme_wsj()` is redesigned to match the Wall Street Journal's charts of
+  2010--2014, so existing plots look different: a plain subtitle, no axis
+  titles, dotted gray rules and the discrete palette of `wsj_pal()`. Use
+  `title_family = "mono"` for the old title face, which is now `"serif"`, and
+  `subtitle_face = "bold"` for a bold subtitle. The rest of the old layout
+  can't be restored (#299).
+
+- `wsj_pal()`, `scale_colour_wsj()` and `scale_fill_wsj()` now default to the
+  `"categorical"` palette rather than `"colors6"`. Use `palette = "colors6"`
+  for the old colors, which warns because that palette is now deprecated and
+  has no like-for-like replacement (#299).
+
 - ggthemes now requires ggplot2 4.0.0 or later, for its theme palettes and geom
   defaults (#287).
 
@@ -171,6 +183,34 @@
   documented in the same terms. The two cannot be combined. The new colors are
   `"deep blue-gray"` and `"pale blue-gray"` in `ggthemes_data$economist$bg`.
 
+- `wsj_pal()` gains palettes measured on the charts and named for their roles,
+  such as `"categorical"`, `"direction"`, `"comparison"` and `"bright"`
+  (#299).
+
+- The `wsj_pal()` palettes `"blues"`, `"greens"`, `"reds"`, `"golds"` and
+  `"oranges"` now give up to seven shades. The shades past the third are not
+  measured: they extend each hue with the tints the charts use (#299).
+
+- `theme_wsj()` gains `ink`, `subtitle_face` and `rules`, to match the type
+  color, subtitle weight and reference rules of earlier and later charts.
+  `ink` defaults to dark gray on the `"gray"` field, as on the charts from
+  mid-2013, and to black on the others (#299).
+
+- New `wsj_label()` puts the unit on the topmost axis label only, as WSJ
+  charts do (#299).
+
+- New `wsj_year_label()` abbreviates every year after the first: `2011`,
+  `'12`, `'13` (#299).
+
+- New `geom_wsj_bands()` shades alternate intervals between the y breaks, in
+  place of reference rules (#299).
+
+- New `geom_wsj_callout()` draws WSJ number callouts: a filled box or circle
+  with a tail pointing at the data point (#299).
+
+- New `geom_wsj_threshold()` fills a series above and below a threshold, and
+  new `geom_wsj_direction_bar()` labels the two sides with arrows (#299).
+
 - The dark variants of `theme_solarized()`, `theme_solarized_2()`,
   `theme_hc()` (`"darkunica"` and `"default_dark"`) and `theme_stata()`
   (`"s1rcolor"`) now draw unmapped geoms in their foreground color, so a plain
@@ -243,6 +283,16 @@
 - `economist_2017_year()` writes the first year of a new century in full when
   no century boundary is labeled, so `c(1970, 1990, 2010)` gives "1970", "90",
   "2010", where the last was "10".
+
+- `theme_wsj(color)` is soft-deprecated in favor of `paper`, which offers the
+  five fields measured on the charts. `"brown"` is now called `"ivory"`.
+  `"green"` and `"blue"` still work, with a warning; their nearest current
+  fields are the lighter `"pale_green"` and `"pale_blue"` (#299).
+
+- The `wsj_pal()` palettes `"rgby"`, `"red_green"`, `"black_green"`,
+  `"dem_rep"` and `"colors6"` are soft-deprecated. They still return their old
+  colors and have no like-for-like replacement: switch to a current palette
+  such as `"categorical"` or `"direction"`, which changes the colors (#299).
 
 - Calling `cleveland_shape_pal()` or `scale_shape_cleveland()` without
   `unicode` is deprecated. `unicode` still defaults to `FALSE`, and will
@@ -330,9 +380,9 @@
   R linetype; it is now `"F434"` (#263).
 
 - `solarized_pal()` and `theme_wsj()` now give an error that lists the valid
-  values when `accent` or `color` is unknown. Before, `solarized_pal()` returned
-  a palette with no colors and `theme_wsj()` a theme with no background fill
-  (#272).
+  values when `accent` or `paper` (or the deprecated `color`) is unknown.
+  Before, `solarized_pal()` returned a palette with no colors and `theme_wsj()`
+  a theme with no background fill (#272).
 
 - `stata_linetype_pal()` now warns when asked for more than its 11 linetypes
   and errors for a negative `n`, as the other palettes do (#272).
