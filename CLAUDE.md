@@ -382,9 +382,9 @@ project-specific terms like:
 
 When spell check finds new valid words, add them to `inst/WORDLIST`
 using
-[`spelling::update_wordlist()`](https://docs.ropensci.org/spelling//reference/wordlist.html).
+[`spelling::update_wordlist()`](https://docs.ropensci.org/spelling/reference/wordlist.html).
 
-[`spelling::update_wordlist()`](https://docs.ropensci.org/spelling//reference/wordlist.html)
+[`spelling::update_wordlist()`](https://docs.ropensci.org/spelling/reference/wordlist.html)
 rewrites `inst/WORDLIST` in R’s locale order; the file is C-locale
 sorted, so re-sort with `sort(method = "radix")` to keep the diff
 minimal.

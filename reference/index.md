@@ -11,6 +11,10 @@
 - [`theme_economist()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
   [`theme_economist_white()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
   : ggplot color theme based on the Economist
+- [`theme_economist_2017()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2017.md)
+  : Economist 2017 theme
+- [`theme_economist_2024()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2024.md)
+  : Economist theme (2024 redesign)
 - [`theme_excel()`](https://jrnold.github.io/ggthemes/reference/theme_excel.md)
   : ggplot theme based on old Excel plots
 - [`theme_excel_new()`](https://jrnold.github.io/ggthemes/reference/theme_excel_new.md)
@@ -48,6 +52,104 @@
   : Tufte maximal data, minimal ink theme
 - [`theme_wsj()`](https://jrnold.github.io/ggthemes/reference/theme_wsj.md)
   : Wall Street Journal theme
+
+## The Economist, classic
+
+The classic (pre-2017) print style of *The Economist*, measured on its
+charts of 2012 to 2016.
+
+- [`theme_economist()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
+  [`theme_economist_white()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
+  : ggplot color theme based on the Economist
+- [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md)
+  : Economist color palette (discrete)
+- [`scale_colour_economist()`](https://jrnold.github.io/ggthemes/reference/scale_economist.md)
+  [`scale_color_economist()`](https://jrnold.github.io/ggthemes/reference/scale_economist.md)
+  [`scale_fill_economist()`](https://jrnold.github.io/ggthemes/reference/scale_economist.md)
+  : Economist color scales
+- [`economist_chart()`](https://jrnold.github.io/ggthemes/reference/economist_chart.md)
+  : Finish a classic Economist chart
+- [`economist_plus_minus()`](https://jrnold.github.io/ggthemes/reference/economist_plus_minus.md)
+  [`economist_plus_minus_format()`](https://jrnold.github.io/ggthemes/reference/economist_plus_minus.md)
+  : Label a value axis with the classic Economist plus/minus convention
+- [`scale_x_date_economist()`](https://jrnold.github.io/ggthemes/reference/scale_x_date_economist.md)
+  [`guide_axis_economist_date()`](https://jrnold.github.io/ggthemes/reference/scale_x_date_economist.md)
+  : Date axis in the classic Economist style
+
+## The Economist, 2017
+
+Theme, palettes, scales, axis guide, chart layout and sizes for *The
+Economist visual styleguide* (v1.2, 4 May 2017).
+
+- [`theme_economist_2017()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2017.md)
+  : Economist 2017 theme
+- [`economist_2017_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_pal.md)
+  : Economist 2017 color palette
+- [`economist_2017_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_gradient_pal.md)
+  : Economist 2017 continuous color palette
+- [`scale_colour_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_color_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_fill_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_colour_economist_2017_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_color_economist_2017_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_fill_economist_2017_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  : Economist 2017 color scales
+- [`guide_axis_economist_2017()`](https://jrnold.github.io/ggthemes/reference/guide_axis_economist_2017.md)
+  : Axis guide with labels sitting on their gridlines
+- [`economist_2017_chart()`](https://jrnold.github.io/ggthemes/reference/economist_2017_chart.md)
+  : Finish an Economist 2017 chart
+- [`economist_2017_size()`](https://jrnold.github.io/ggthemes/reference/economist_2017_size.md)
+  : Economist 2017 chart sizes
+- [`economist_2017_footnote()`](https://jrnold.github.io/ggthemes/reference/economist_2017_footnote.md)
+  : Economist 2017 footnote symbols
+- [`economist_2017_font()`](https://jrnold.github.io/ggthemes/reference/economist_2017_font.md)
+  : Choose a font for the Economist 2017 theme
+- [`geom_label_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_label_economist_2017.md)
+  : Economist text blocks
+- [`geom_event_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  [`geom_span_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  [`geom_period_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  [`geom_year_band_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  : Economist timeline elements
+- [`geom_scale_break_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_scale_break_economist_2017.md)
+  : Broken-scale symbol
+- [`economist_2017_year()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
+  [`economist_2017_year_format()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
+  : Label a dated axis in the Economist 2017 style
+
+## The Economist, 2024
+
+Theme, palettes, scales and chart layout for the charts *The Economist*
+has drawn since its redesign of March 2024, reverse-engineered from
+published charts.
+
+- [`theme_economist_2024()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2024.md)
+  : Economist theme (2024 redesign)
+- [`economist_2024_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_pal.md)
+  : Economist color palette (2024 redesign)
+- [`economist_2024_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md)
+  [`economist_2024_seq_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md)
+  [`economist_2024_div_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md)
+  : Economist continuous color palettes (2024 redesign)
+- [`scale_colour_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_color_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_fill_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_colour_gradient_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_color_gradient_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_fill_gradient_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_colour_gradient2_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_color_gradient2_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_fill_gradient2_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  : Economist color scales (2024 redesign)
+- [`guide_colourbar_economist_2024()`](https://jrnold.github.io/ggthemes/reference/guide_colourbar_economist_2024.md)
+  [`guide_colorbar_economist_2024()`](https://jrnold.github.io/ggthemes/reference/guide_colourbar_economist_2024.md)
+  : Economist colorbar (2024 redesign)
+- [`economist_2024_chart()`](https://jrnold.github.io/ggthemes/reference/economist_2024_chart.md)
+  : Draw a chart in the 2024 Economist style
+- [`geom_ribbon_economist_2024()`](https://jrnold.github.io/ggthemes/reference/geom_ribbon_economist_2024.md)
+  : Confidence ribbon in the 2024 Economist style
+- [`geom_gridline_economist_2024()`](https://jrnold.github.io/ggthemes/reference/geom_gridline_economist_2024.md)
+  : Horizontal gridlines with gaps in the 2024 Economist style
 
 ## Color Scales
 
@@ -90,6 +192,23 @@ properties.
   [`scale_color_economist()`](https://jrnold.github.io/ggthemes/reference/scale_economist.md)
   [`scale_fill_economist()`](https://jrnold.github.io/ggthemes/reference/scale_economist.md)
   : Economist color scales
+- [`scale_colour_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_color_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_fill_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_colour_economist_2017_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_color_economist_2017_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  [`scale_fill_economist_2017_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  : Economist 2017 color scales
+- [`scale_colour_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_color_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_fill_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_colour_gradient_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_color_gradient_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_fill_gradient_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_colour_gradient2_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_color_gradient2_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  [`scale_fill_gradient2_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
+  : Economist color scales (2024 redesign)
 - [`scale_colour_economist_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_seq.md)
   [`scale_color_economist_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_seq.md)
   [`scale_fill_economist_c()`](https://jrnold.github.io/ggthemes/reference/scale_economist_seq.md)
@@ -196,6 +315,16 @@ Color, shape, and linetype palettes.
   [`scale_fill_colourblind()`](https://jrnold.github.io/ggthemes/reference/colorblind.md)
   [`scale_fill_colorblind()`](https://jrnold.github.io/ggthemes/reference/colorblind.md)
   **\[deprecated\]** : Colorblind color palette (discrete) and scales
+- [`economist_2017_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_gradient_pal.md)
+  : Economist 2017 continuous color palette
+- [`economist_2017_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_pal.md)
+  : Economist 2017 color palette
+- [`economist_2024_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md)
+  [`economist_2024_seq_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md)
+  [`economist_2024_div_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md)
+  : Economist continuous color palettes (2024 redesign)
+- [`economist_2024_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_pal.md)
+  : Economist color palette (2024 redesign)
 - [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md)
   : Economist color palette (discrete)
 - [`economist_seq_pal()`](https://jrnold.github.io/ggthemes/reference/economist_seq_pal.md)
@@ -241,7 +370,7 @@ Color, shape, and linetype palettes.
 - [`tremmel_shape_pal()`](https://jrnold.github.io/ggthemes/reference/tremmel_shape_pal.md)
   : Shape palette from Tremmel (1995) (discrete)
 - [`wsj_pal()`](https://jrnold.github.io/ggthemes/reference/wsj_pal.md)
-  : Wall Street Journal color palette (discrete)
+  : Wall Street Journal color palettes (discrete)
 - [`palette_pander()`](https://jrnold.github.io/ggthemes/reference/palette_pander.md)
   : Color palette from the pander package
 
@@ -249,14 +378,45 @@ Color, shape, and linetype palettes.
 
 ggplot2 geom and stat layers.
 
+- [`geom_gridline_economist_2024()`](https://jrnold.github.io/ggthemes/reference/geom_gridline_economist_2024.md)
+  : Horizontal gridlines with gaps in the 2024 Economist style
+- [`geom_label_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_label_economist_2017.md)
+  : Economist text blocks
 - [`geom_point_glyph()`](https://jrnold.github.io/ggthemes/reference/geom_point_glyph.md)
   : Points drawn from the shapes font
 - [`geom_rangeframe()`](https://jrnold.github.io/ggthemes/reference/geom_rangeframe.md)
   : Range frames
+- [`geom_ribbon_economist_2024()`](https://jrnold.github.io/ggthemes/reference/geom_ribbon_economist_2024.md)
+  : Confidence ribbon in the 2024 Economist style
+- [`geom_scale_break_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_scale_break_economist_2017.md)
+  : Broken-scale symbol
+- [`geom_event_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  [`geom_span_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  [`geom_period_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  [`geom_year_band_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  : Economist timeline elements
 - [`geom_tufteboxplot()`](https://jrnold.github.io/ggthemes/reference/geom_tufteboxplot.md)
   : Tufte's box plot
 - [`stat_fivenumber()`](https://jrnold.github.io/ggthemes/reference/stat_fivenumber.md)
   : Calculate components of a five-number summary
+
+## Wall Street Journal helpers
+
+Axis labels and annotation layers for charts in the style of
+[`theme_wsj()`](https://jrnold.github.io/ggthemes/reference/theme_wsj.md).
+
+- [`wsj_label()`](https://jrnold.github.io/ggthemes/reference/wsj_label.md)
+  : Wall Street Journal axis labels
+- [`wsj_year_label()`](https://jrnold.github.io/ggthemes/reference/wsj_year_label.md)
+  : Wall Street Journal year labels
+- [`geom_wsj_bands()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_bands.md)
+  : Wall Street Journal alternating bands
+- [`geom_wsj_callout()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_callout.md)
+  : Wall Street Journal number callouts
+- [`geom_wsj_threshold()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_threshold.md)
+  : Wall Street Journal threshold areas
+- [`geom_wsj_direction_bar()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_direction_bar.md)
+  : Wall Street Journal direction bars
 
 ## Other functions
 

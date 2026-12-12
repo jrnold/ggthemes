@@ -21,7 +21,19 @@
 <url><loc>https://jrnold.github.io/ggthemes/reference/circlefill_shape_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/cleveland_shape_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/colorblind.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_chart.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_font.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_footnote.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_gradient_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_size.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2017_year.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2024_chart.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_2024_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_chart.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/economist_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/economist_plus_minus.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/economist_seq_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/embed_shapes_font.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/excel_new_pal.html</loc></url>
@@ -31,11 +43,22 @@
 <url><loc>https://jrnold.github.io/ggthemes/reference/few_shape_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/fivethirtyeight_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/gdocs_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_gridline_economist_2024.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_label_economist_2017.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/geom_point_glyph.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/geom_rangeframe.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_ribbon_economist_2024.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_scale_break_economist_2017.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/geom_tufteboxplot.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_wsj_bands.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_wsj_callout.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_wsj_direction_bar.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/geom_wsj_threshold.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/ggthemes-package.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/ggthemes_data.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/guide_axis_economist_2017.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/guide_colourbar_economist_2024.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/hc_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/index.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/numbers_pal.html</loc></url>
@@ -49,6 +72,8 @@
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_colour_gradient2_tableau.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_colour_gradient_tableau.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_economist.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/scale_economist_2017.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/scale_economist_2024.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_economist_seq.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_excel.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_excel_new.html</loc></url>
@@ -71,6 +96,7 @@
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_solarized.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_stata.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/scale_wsj.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/scale_x_date_economist.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/selenized_pal.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/show_linetypes.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/show_shapes.html</loc></url>
@@ -88,6 +114,8 @@
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_calc.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_clean.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_economist.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/theme_economist_2017.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/theme_economist_2024.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_excel.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_excel_new.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_few.html</loc></url>
@@ -107,6 +135,8 @@
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_tufte.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/theme_wsj.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/tremmel_shape_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/wsj_label.html</loc></url>
 <url><loc>https://jrnold.github.io/ggthemes/reference/wsj_pal.html</loc></url>
+<url><loc>https://jrnold.github.io/ggthemes/reference/wsj_year_label.html</loc></url>
 </urlset>
 

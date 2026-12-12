@@ -1,6 +1,6 @@
 # Wall Street Journal color and fill scales
 
-Color and fill scales which use the palettes in
+Discrete color and fill scales using
 [`wsj_pal()`](https://jrnold.github.io/ggthemes/reference/wsj_pal.md).
 These scales should be used with
 [`theme_wsj()`](https://jrnold.github.io/ggthemes/reference/theme_wsj.md).
@@ -8,19 +8,21 @@ These scales should be used with
 ## Usage
 
 ``` r
-scale_colour_wsj(palette = "colors6", ...)
+scale_colour_wsj(palette = "categorical", ...)
 
-scale_color_wsj(palette = "colors6", ...)
+scale_color_wsj(palette = "categorical", ...)
 
-scale_fill_wsj(palette = "colors6", ...)
+scale_fill_wsj(palette = "categorical", ...)
 ```
 
 ## Arguments
 
 - palette:
 
-  A string, the color palette to use. One of `"rgby"`, `"red_green"`,
-  `"black_green"`, `"dem_rep"`, `"colors6"`.
+  A string, the palette to use. One of `"comparison"`,
+  `"actual_forecast"`, `"direction"`, `"bright"`, `"bright_light"`,
+  `"categorical"`, `"categorical_us"`, `"categorical_light"`, `"blues"`,
+  `"greens"`, `"reds"`, `"golds"`, `"oranges"`.
 
 - ...:
 
@@ -131,8 +133,15 @@ A ggplot2 scale object.
 
 ## See also
 
-Other color wsj:
-[`wsj_pal()`](https://jrnold.github.io/ggthemes/reference/wsj_pal.md)
+Other wsj:
+[`geom_wsj_bands()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_bands.md),
+[`geom_wsj_callout()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_callout.md),
+[`geom_wsj_direction_bar()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_direction_bar.md),
+[`geom_wsj_threshold()`](https://jrnold.github.io/ggthemes/reference/geom_wsj_threshold.md),
+[`theme_wsj()`](https://jrnold.github.io/ggthemes/reference/theme_wsj.md),
+[`wsj_label()`](https://jrnold.github.io/ggthemes/reference/wsj_label.md),
+[`wsj_pal()`](https://jrnold.github.io/ggthemes/reference/wsj_pal.md),
+[`wsj_year_label()`](https://jrnold.github.io/ggthemes/reference/wsj_year_label.md)
 
 ## Examples
 
@@ -141,5 +150,11 @@ library(ggplot2)
 
 ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(gear))) +
   geom_point(size = 3) +
-  scale_colour_wsj("colors6")
+  scale_colour_wsj("categorical")
+
+
+ggplot(mtcars, aes(x = factor(cyl), fill = factor(gear))) +
+  geom_bar() +
+  scale_fill_wsj("categorical") +
+  theme_wsj()
 ```

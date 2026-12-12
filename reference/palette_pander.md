@@ -38,6 +38,6 @@ palette_pander(8)
 #> [8] "#E69F00"
 # the same colors in a random order
 palette_pander(8, random_order = TRUE)
-#> [1] "#D55E00" "#999999" "#0072B2" "#E69F00" "#009E73" "#F0E442" "#56B4E9"
-#> [8] "#CC79A7"
+#> [1] "#0072B2" "#999999" "#009E73" "#56B4E9" "#E69F00" "#F0E442" "#CC79A7"
+#> [8] "#D55E00"
 ```

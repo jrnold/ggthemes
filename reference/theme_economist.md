@@ -9,7 +9,8 @@ theme_economist(
   base_size = 10,
   base_family = "sans",
   horizontal = TRUE,
-  dkpanel = FALSE
+  dkpanel = FALSE,
+  lightpanel = FALSE
 )
 
 theme_economist_white(
@@ -36,8 +37,18 @@ theme_economist_white(
 
 - dkpanel:
 
-  If `TRUE`, use a darker background for the panel region. The default
-  is `FALSE`.
+  If `TRUE`, use a darker background for the panel region: the panels
+  and strips are a darker blue-gray than the plot's ground, as in the
+  charts with panels of 2012 to mid-2015. The default is `FALSE`.
+
+- lightpanel:
+
+  If `TRUE`, use a lighter background for the panel region: the plot's
+  ground is a deeper blue-gray and the panels are paler than it, as in
+  the charts with panels from the second half of 2015, which replaced
+  the darker panels of `dkpanel`: the same two colors, swapped. The
+  panel headings (strips) stay on the ground. Use at most one of
+  `dkpanel` and `lightpanel`. The default is `FALSE`.
 
 - gray_bg:
 
@@ -63,6 +74,19 @@ Use
 [`scale_color_economist()`](https://jrnold.github.io/ggthemes/reference/scale_economist.md)
 with this theme. The y axis should be displayed on the right hand side.
 
+Every size in the theme is in base sizes, so a chart keeps its
+proportions at any `base_size`. They were measured on the print charts
+of 2012 to 2018 in a corpus of *The Economist*'s charts, whose
+one-column charts are 160pt wide and set in a base size of about 6.5pt:
+the title is 1.45 base sizes, the subtitle 1.15 and the source line
+0.95, all flush left with the chart; the margins at the sides are 1.9
+base sizes; and the white gridlines are 0.08 base sizes wide. Ticks and
+the margins around axis titles are those of the 2017 style guide, in
+base sizes (see
+[`theme_economist_2017()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2017.md)),
+but the ticks point into the panel. Use `base_size = 6.5` for a chart
+160pt (2.2in) across and scale it up in proportion for a larger one.
+
 *The Economist* uses "ITC Officina Sans" as its font for graphs. If you
 have access to this font, you can use it with the extrafont package.
 "Verdana" is a good substitute.
@@ -81,6 +105,12 @@ added to the plot still takes precedence.
 
 - [Spiekerblog, "ITC Officina Display", January 1,
   2007.](https://spiekermann.com/en/itc-officina-display/)
+
+## See also
+
+Other themes economist:
+[`economist_chart()`](https://jrnold.github.io/ggthemes/reference/economist_chart.md),
+[`economist_plus_minus()`](https://jrnold.github.io/ggthemes/reference/economist_plus_minus.md)
 
 ## Examples
 
@@ -102,6 +132,16 @@ p + theme_economist() +
 p + theme_economist(horizontal = FALSE) +
     scale_colour_economist() +
     coord_flip()
+
+
+## Panels darker than the ground, as in the charts of 2012 to mid-2015
+p + theme_economist(dkpanel = TRUE) +
+    scale_colour_economist()
+
+
+## Panels lighter than the ground, as in the charts from mid-2015
+p + theme_economist(lightpanel = TRUE) +
+    scale_colour_economist()
 
 
 ## White panel/light gray background
