@@ -1,0 +1,8 @@
+# N5 "Significant" means statistical or nothing.
+extends: existence
+message: "N5: '%s' only for a stated test with its threshold; otherwise say 'large', 'material', or give the number."
+level: warning
+scope: sentence
+ignorecase: true
+tokens:
+  - significant(?:ly)?

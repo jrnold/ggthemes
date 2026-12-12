@@ -1,0 +1,10 @@
+# W3 Passives that name the agent with "by", or hide who acted (tier 2).
+extends: existence
+message: "W3: '%s': if the actor matters, make it the subject."
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:is|are|was|were|been|being|be)\s+(?:\w+ly\s+)?(?:\w+ed|\w+en|made|done|seen|shown|found|given|taken|held|known|built|set|put|run|begun|brought|written|chosen)\s+by\b'
+  - '\bit (?:was|is|has been|had been) (?:decided|agreed|determined|felt|recommended|suggested|believed|noted)\b'

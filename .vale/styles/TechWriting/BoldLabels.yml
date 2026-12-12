@@ -1,0 +1,8 @@
+# F6 / B5 Bold-label bullets for content that should be prose.
+extends: existence
+message: "F6: Bold-label bullet; if the items are really prose, write a paragraph (B5)."
+level: warning
+scope: raw
+nonword: true
+tokens:
+  - '(?m)^[ \t]*(?:[-*+]|\d+\.)\s+\*\*[^*\n]{1,40}(?::\*\*|\*\*:)'

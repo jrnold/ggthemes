@@ -1,0 +1,9 @@
+# W1 Actors as subjects, actions as verbs (tier 2).
+extends: existence
+message: "W1: '%s' hides the action in a noun; consider a verb."
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the|an?) \w{4,}(?:tion|ment|ance|ence|sion)s? of\b'

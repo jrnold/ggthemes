@@ -1,0 +1,13 @@
+# W7 Expand an acronym at first use unless the reader uses it daily.
+extends: conditional
+message: "W7: Spell out '%s' at first use, unless the reader uses it daily."
+level: warning
+ignorecase: false
+first: '\b([A-Z]{2,6})(?=s?\b)'
+second: '(?:\(|\b)([A-Z]{2,6})s?(?:\)| \()'
+exceptions:
+  [API, URL, CSV, JSON, SQL, HTML, CSS, CLI, PDF, CPU, GPU, RAM, ID, OK, US, UK, EU, AI, ML, LLM, README,
+   HTTP, HTTPS, YAML, TOML, CI, CD, PR, UI, UX, OS, IO, SDK, AWS, GCP, SSH, DNS, TLS, UTC, ISO, PNG, SVG,
+   JPEG, XML, UTF, ASCII, TODO, FAQ, NA, "NULL", "TRUE", "FALSE", KB, MB, GB, TB, MS, VS,
+   SE, SD, CI, MSE, RMSE, MAE, OLS, GLM, MLE, MAP, MCMC, HMC, KL, AUC, ROC, ATE, ATT, CATE, IV, RCT, SUTVA,
+   CDF, IID]

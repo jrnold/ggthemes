@@ -1,0 +1,8 @@
+# N7 Don't start a sentence with a symbol or a numeral.
+extends: existence
+message: "N7: Don't start a sentence with a symbol or numeral ('%s'); reword."
+level: warning
+scope: sentence
+nonword: true
+tokens:
+  - '^(?:\$[^$\s]+\$?|\d[\d,]*)(?=\s)'

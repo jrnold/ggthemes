@@ -1,0 +1,10 @@
+# N1 Give the denominator and the comparison; percent vs percentage points.
+extends: existence
+message: "N1: '%s': give the base and the comparison, and say percent or percentage points."
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:rose|fell|increased|decreased|grew|dropped|declined|improved|lifted|up|down)\s+(?:by\s+)?\d+(?:\.\d+)?\s?(?:%|percent)'
+  - '\b\d+(?:\.\d+)?\s?(?:%|percent)\s+(?:increase|decrease|lift|rise|drop|decline|improvement|higher|lower|more|less)\b'

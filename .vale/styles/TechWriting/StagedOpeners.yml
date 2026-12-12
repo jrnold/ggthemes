@@ -1,0 +1,15 @@
+# F3 Staged openers and closers.
+extends: existence
+message: "F3: Cut the staged opener '%s'."
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - "\\bhere'?s the thing\\b"
+  - "\\blet'?s dive\\b"
+  - '\bdive in(?:to)?\b'
+  - '\bthe bottom line\?'
+  - "\\bin today'?s\\b"
+  - '\bat the end of the day\b'
+  - '\bgreat question\b'

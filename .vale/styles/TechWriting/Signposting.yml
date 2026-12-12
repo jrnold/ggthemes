@@ -1,0 +1,14 @@
+# F5 Signposting fluff.
+extends: existence
+message: "F5: Cut '%s' and state the point."
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - "\\bit'?s worth noting\\b"
+  - '\bit is worth noting\b'
+  - "\\bit(?:'s| is) important to (?:note|remember)\\b"
+  - '\bnotably\b'
+  - '\bimportantly\b'
+  - '\binterestingly\b'

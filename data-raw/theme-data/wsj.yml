@@ -41,7 +41,7 @@ bg:
   - {name: brown, value: '#f8f2e4'}
 palettes:
   # Colors measured on 2,271 WSJ web graphics, Nov 2010 to Jul 2014, from the
-  # Asia and US desks (measured in the wsj-styleguide-data repository). Each is the
+  # Asia and US desks (see vignettes/articles/wsj-styleguide.Rmd). Each is the
   # modal color of flat areas across the charts that use it.
   comparison:
     # A highlighted bar is a darker shade of the same hue, not a color set

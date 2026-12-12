@@ -1,0 +1,10 @@
+# F1 Contrast frames ("not just X but Y", "it's not X, it's Y").
+extends: existence
+message: "F1: Contrast frame '%s'; state the point directly."
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bnot (?:just|only|merely|simply)\b[^.]{0,80}?\bbut\b'
+  - "\\b(?:isn'?t|is not|wasn'?t|it'?s not)\\b[^.;]{0,60}?[,;]\\s*(?:it'?s|it is)\\b"

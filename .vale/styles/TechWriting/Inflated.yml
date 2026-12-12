@@ -1,0 +1,25 @@
+# F4 Inflated vocabulary (tier 2: flag clusters). "Robust" is fine in its statistical sense.
+extends: existence
+message: "F4: '%s' is inflated; use a plain word or cut."
+level: suggestion
+scope: sentence
+ignorecase: true
+tokens:
+  - crucial
+  - seamless\w*
+  - delv\w*
+  - landscape
+  - navigat\w*
+  - unlock\w*
+  - empower\w*
+  - pivotal
+  - game[- ]chang\w*
+  - comprehensive
+  - robust\w*
+  - tapestry
+  - realm
+  - harness\w*
+  - elevat\w*
+  - streamlin\w*
+  - cutting[- ]edge
+  - underscor\w*

@@ -1,0 +1,17 @@
+# N4 Causal words match the design.
+extends: existence
+message: "N4: '%s' is a causal claim; keep it only if the design supports it (randomized or identified)."
+level: warning
+scope: sentence
+ignorecase: true
+tokens:
+  - caus(?:ed|es)
+  - drove
+  - driven
+  - drives
+  - led to
+  - leads to
+  - because of
+  - resulted in
+  - due to
+  - boost(?:ed|s)

@@ -1,0 +1,7 @@
+# W5 Sentences over 30 words are candidates to split (tier 2).
+extends: occurrence
+message: "W5: Sentence over 30 words; consider splitting."
+level: suggestion
+scope: sentence
+max: 30
+token: '\b(\w+)\b'
