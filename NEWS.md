@@ -4,10 +4,12 @@
 
 - `theme_wsj()` is redesigned to match the Wall Street Journal's charts of
   2010--2014, so existing plots look different: a plain subtitle, no axis
-  titles, dotted gray rules and the discrete palette of `wsj_pal()`. Use
-  `title_family = "mono"` for the old title face, which is now `"serif"`, and
-  `subtitle_face = "bold"` for a bold subtitle. The rest of the old layout
-  can't be restored (#299).
+  titles, dotted gray rules and the discrete palette of `wsj_pal()`. The new
+  article
+  ["The Wall Street Journal chart style, 2010--2014"](https://jrnold.github.io/ggthemes/articles/wsj-styleguide.html)
+  describes it. Use `title_family = "mono"` for the old title face, which is
+  now `"serif"`, and `subtitle_face = "bold"` for a bold subtitle. The rest of
+  the old layout can't be restored (#299).
 
 - `wsj_pal()`, `scale_colour_wsj()` and `scale_fill_wsj()` now default to the
   `"categorical"` palette rather than `"colors6"`. Use `palette = "colors6"`

@@ -1,0 +1,10 @@
+# B2 Sentence case headings. Flags headings with two or more capitalized words after the first;
+# quoted or emphasized titles keep their own case. Vale's built-in capitalization check
+# ($sentence) also flagged lowercase package names and CamelCase identifiers, so this uses a pattern.
+extends: existence
+message: "B2: '%s' looks like title case; use sentence case."
+level: warning
+scope: heading
+nonword: true
+tokens:
+  - '^(?=[^"“*_]*$)\S+.*?\s(?:[A-Z][a-z]{2,})\b(?![A-Z]).*?\s(?:[A-Z][a-z]{2,})\b(?![A-Z]).*$'

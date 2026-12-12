@@ -1,0 +1,10 @@
+# M3 No em or en dashes (house preference). Hyphens in compounds are unaffected.
+extends: existence
+message: "M3: Replace the dash with a comma, colon, parentheses, or a new sentence; write ranges with 'to'."
+link: https://github.com/jrnold/jrnold-plugin-marketplace/blob/main/plugins/tech-writing-plugin/references/house-style.md#m-mechanics-house-choices
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - '[\x{2014}\x{2013}]'
+  - '(?<=\w) -- (?=\w)'

@@ -1,0 +1,8 @@
+# M2 Serial comma. Candidate check: dismiss hits that aren't lists.
+extends: existence
+message: "M2: Use the serial comma: '%s'."
+level: warning
+scope: sentence
+nonword: true
+tokens:
+  - '\b\w+, (?:\w+ ){0,2}\w+ (?:and|or) \w+'

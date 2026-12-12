@@ -1,0 +1,9 @@
+# B1 Headings say something. Generic labels alone are flagged.
+extends: existence
+message: "B1: '%s' is a generic heading; state the content or the task."
+level: warning
+scope: heading
+nonword: true
+ignorecase: true
+tokens:
+  - '^(?:overview|introduction|background|discussion|details|conclusions?|summary|miscellaneous|misc|notes)$'

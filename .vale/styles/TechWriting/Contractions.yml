@@ -1,0 +1,10 @@
+# M4 No contractions in reference material. Off by default; reference.ini turns it on.
+extends: existence
+message: "M4: No contractions in reference material: '%s'."
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - "\\b\\w+(?:n't|'re|'ll|'ve|'d|'m)\\b"
+  - "\\b(?:it|that|there|here|what|who|let)'s\\b"

@@ -1,0 +1,17 @@
+# W8 Cut filler and condescension.
+extends: existence
+message: "W8: Cut '%s'."
+level: warning
+scope: sentence
+ignorecase: true
+tokens:
+  - simply
+  - easily
+  - just
+  - obviously
+  - clearly
+  - of course
+  - basically
+  - actually
+  - very
+  - really

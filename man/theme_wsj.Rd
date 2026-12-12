@@ -65,7 +65,9 @@ An editorial theme based on the Wall Street Journal's web graphics of
 2011--2014: a paper field, black type (dark gray but for the title on the
 gray field of 2013--2014), a heavy serif title over a plain
 subtitle, dotted horizontal reference rules, and a short tick under each x
-label.
+label. The article
+\href{https://jrnold.github.io/ggthemes/articles/wsj-styleguide.html}{"The Wall Street Journal chart style, 2010--2014"}
+documents the conventions and the charts they come from.
 }
 \details{
 Some of the style belongs to the plot, not the theme: draw the solid zero
@@ -80,7 +82,7 @@ charts state the unit in the subtitle instead.
 The charts set titles in a heavy Ionic slab serif and everything else in a
 narrow sans. Free faces close to them are Bitter, in its heaviest weight, for
 \code{title_family}, and Source Sans 3 for \code{base_family}. Fetch and register them
-with \code{\link[systemfonts:require_font]{systemfonts::require_font()}}.
+with \code{\link[systemfonts:require_font]{systemfonts::require_font()}}; the article shows how.
 
 The defaults draw the charts of July 2012 to July 2013. The other periods
 are a few arguments away:

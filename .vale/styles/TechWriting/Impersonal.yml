@@ -1,0 +1,8 @@
+# M5 Person: "I recommend", not "this memo recommends".
+extends: existence
+message: "M5: '%s' dodges the author; write 'I recommend' or 'I propose'."
+level: warning
+scope: sentence
+ignorecase: true
+tokens:
+  - this (?:memo|document|doc|proposal|report|paper|note) (?:recommends|proposes|argues|describes|suggests)

@@ -12,6 +12,10 @@ extend-exclude = [
   "inst/WORDLIST",
   "man/",
   "tests/testthat/_snaps/",
+  # Vale rules: lists of the misspellings and word stems they flag
+  ".vale/",
+  # Measured chart data: WSJ image ids and truncated chart titles
+  "vignettes/articles/wsj-2010-2014/",
 ]
 
 [default]
@@ -23,6 +27,8 @@ extend-ignore-re = [
 ]
 
 [default.extend-words]
+# WSJ image-id prefix (AM-BA790_...), in the WSJ style guide article
+BA = "BA"
 # Variable name for a theme object in tests and examples
 thm = "thm"
 # Canva, the design tool (canva_pal())

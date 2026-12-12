@@ -1,0 +1,14 @@
+# M7 No Latin abbreviations in prose. Tables and citations may use them; dismiss those hits.
+extends: substitution
+message: "M7: Use '%s' instead of '%s'."
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+swap:
+  '(?<![\w.])e\.g\.': for example
+  '(?<![\w.])i\.e\.': that is
+  '(?<![\w.])etc\.': and so on
+  '(?<![\w.])cf\.': compare
+  '\bvia\b': through
+  '(?-i:\bvs\.?)(?=\s)': versus

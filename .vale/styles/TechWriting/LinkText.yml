@@ -1,0 +1,9 @@
+# M10 Link text describes its target.
+extends: existence
+message: "M10: Make the link text say where it goes, not '%s'."
+level: error
+scope: raw
+nonword: true
+ignorecase: true
+tokens:
+  - '\[(?:here|this|link|click here|this link)\](?=\()'

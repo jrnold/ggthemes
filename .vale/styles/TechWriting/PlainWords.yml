@@ -1,0 +1,16 @@
+# W6 Plain words (Oppenheimer 2006).
+extends: substitution
+message: "W6: Use '%s' instead of '%s'."
+level: warning
+scope: sentence
+ignorecase: true
+swap:
+  utiliz(?:e|es|ed|ing|ation): use
+  facilitat(?:e|es|ed|ing): help
+  leverag(?:e|es|ed|ing): use
+  showcas(?:e|es|ed|ing): show
+  commenc(?:e|es|ed|ing): start
+  approximately: about
+  in order to: to
+  prior to: before
+  in terms of: (rephrase)

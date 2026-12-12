@@ -1,0 +1,9 @@
+# N7 Don't start a sentence with a math symbol. Vale's Markdown parser drops paragraphs that
+# open with $...$, so this reads the raw file; it can fire inside code blocks (dismiss those).
+extends: existence
+message: "N7: Don't start a sentence with a symbol ('%s'); name it first, as in 'Let $n$ be…'."
+level: warning
+scope: raw
+nonword: true
+tokens:
+  - '(?m)(?:^[ \t]*|(?<=[a-z]{2}[.!?])[ \t]+)\$[^$\s]+\$(?=\s)'
