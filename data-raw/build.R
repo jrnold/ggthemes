@@ -315,7 +315,10 @@ ggthemes_data$few <- load_few()
 
 load_wsj <- function() {
   out <- yaml.load_file(here::here("data-raw", "theme-data", "wsj.yml"))
-  out$bg <- set_names(map_chr(out$bg, "value"), map_chr(out$bg, "name"))
+  name_values <- function(x) set_names(map_chr(x, "value"), map_chr(x, "name"))
+  # `bg` is retained for the deprecated `theme_wsj(color=)` argument.
+  colour_sets <- c("paper", "bands", "ink", "rules", "callout", "bg")
+  out[colour_sets] <- map(out[colour_sets], name_values)
   out$palettes <- map(out$palettes, map_dfr, as_tibble)
   out
 }

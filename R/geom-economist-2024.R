@@ -1,7 +1,3 @@
-# Columns are referenced through the `.data` pronoun; the local binding lets
-# lintr's object_usage_linter see where the name comes from.
-.data <- rlang::.data
-
 #' Confidence ribbon in the 2024 Economist style
 #'
 #' @description

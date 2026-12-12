@@ -54,3 +54,19 @@
         Classic Red-White-Green Light         Classic Red-Green Light 
                                    11                              11 
 
+# wsj palette lengths are stable
+
+    Code
+      wsj
+    Output
+             comparison   actual_forecast         direction            bright 
+                      2                 2                 2                 5 
+           bright_light       categorical    categorical_us categorical_light 
+                      3                 6                 6                 6 
+                  blues            greens              reds             golds 
+                      3                 3                 3                 3 
+                oranges              rgby         red_green       black_green 
+                      3                 4                 2                 4 
+                dem_rep           colors6 
+                      3                 6 
+
