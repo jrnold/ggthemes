@@ -243,7 +243,7 @@ Three complementary layers:
 
 `vdiffr` is in `Suggests`, so `helper-vdiffr.R` follows ggplot2’s
 convention: it aliases
-[`vdiffr::expect_doppelganger()`](https://rdrr.io/pkg/vdiffr/man/expect_doppelganger.html)
+[`vdiffr::expect_doppelganger()`](https://vdiffr.r-lib.org/reference/expect_doppelganger.html)
 when vdiffr is installed, and otherwise skips — unless
 `VDIFFR_RUN_TESTS="true"`, in which case a missing vdiffr is an error
 rather than a silent loss of coverage. The R-CMD-check workflow sets
