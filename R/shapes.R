@@ -51,7 +51,7 @@
 #' `unicode` defaults to `FALSE`, as for the other shape palettes, but that
 #' default will change to `TRUE` in ggthemes 9.0.0, so that both sets draw all
 #' five symbols. Leaving `unicode` unset is deprecated; set it to keep the
-#' current behaviour or to adopt the new one.
+#' current behavior or to adopt the new one.
 #'
 #' @example inst/examples/ex-cleveland_shape_pal.R
 #' @references

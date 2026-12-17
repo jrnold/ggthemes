@@ -25,7 +25,7 @@ Imports:
     grid,
     gtable,
     lifecycle,
-    rlang,
+    rlang (>= 1.2.0),
     scales (>= 1.4.0),
     stats,
     tibble
@@ -40,7 +40,7 @@ Suggests:
     quantreg,
     ragg,
     spelling,
-    systemfonts,
+    systemfonts (>= 1.1.0),
     testthat (>= 3.2.0),
     tidyr,
     vdiffr (>= 1.0.6),
@@ -62,5 +62,5 @@ Config/Needs/data: colorspace, dplyr, here, jsonlite, purrr, stringr, tibble, us
 Config/Needs/lint: lintr, cyclocomp
 Config/Needs/readme: knitr, rmarkdown
 Config/Needs/website: pkgdown
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 Roxygen: list(markdown = TRUE)

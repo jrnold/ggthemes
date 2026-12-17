@@ -46,7 +46,7 @@ and kept the same size throughout;
 to by number: the number in bold white on a blue-gray square, 9pt across
 and 4.4pt in from the top and right edges;
 \item optionally, the broken-scale mark of a value axis that does not start at
-zero: a thin black zigzag, 4pt wide and 4.5pt tall, centred in the column
+zero: a thin black zigzag, 4pt wide and 4.5pt tall, centered in the column
 of axis labels at the foot of the axis. It sits outside the panel, where a
 geom cannot draw it.
 }

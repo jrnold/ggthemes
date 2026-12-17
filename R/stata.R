@@ -39,9 +39,7 @@ stata_pal <- function(scheme = "stcolor") {
   # NULL was the documented default before 8.0.0; keep accepting it.
   scheme <- scheme %||% "stcolor"
   schemes <- ggthemes::ggthemes_data[["stata"]][["colors"]][["schemes"]]
-  if (!scheme %in% names(schemes)) {
-    cli::cli_abort("{.arg scheme} must be one of {.val {sort(names(schemes))}}, not {.val {scheme}}.")
-  }
+  check_choice(scheme, sort(names(schemes)))
   colors <- schemes[[scheme]]
   f <- manual_pal_checked(colors[["value"]])
   attr(f, "max_n") <- nrow(colors)

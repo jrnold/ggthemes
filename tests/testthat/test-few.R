@@ -10,7 +10,7 @@ test_that("few_shape_pal works", {
   expect_snapshot(x <- out(10))
 })
 
-test_that("few_shape_pal works", {
+test_that("scale_shape_few() is a discrete scale", {
   out <- scale_shape_few()
   expect_s3_class(out, c("ScaleDiscrete", "Scale", "ggproto"))
 })

@@ -11,7 +11,7 @@
 #'   to by number: the number in bold white on a blue-gray square, 9pt across
 #'   and 4.4pt in from the top and right edges;
 #' * optionally, the broken-scale mark of a value axis that does not start at
-#'   zero: a thin black zigzag, 4pt wide and 4.5pt tall, centred in the column
+#'   zero: a thin black zigzag, 4pt wide and 4.5pt tall, centered in the column
 #'   of axis labels at the foot of the axis. It sits outside the panel, where a
 #'   geom cannot draw it.
 #'
@@ -43,12 +43,8 @@
 #' @example inst/examples/ex-economist_chart.R
 economist_chart <- function(plot, number = NULL, tab = c(5, 15), scale_break = c("none", "right", "left")) {
   scale_break <- rlang::arg_match(scale_break)
-  if (!ggplot2::is_ggplot(plot)) {
-    cli::cli_abort("{.arg plot} must be a ggplot, not {.obj_type_friendly {plot}}.")
-  }
-  if (!is.null(number) && length(number) != 1) {
-    cli::cli_abort("{.arg number} must be a single value or {.code NULL}.")
-  }
+  check_ggplot(plot)
+  economist_check_number(number)
   economist_check_tab(tab)
   # Built at draw time, in makeContent(), as economist_2017_chart() is.
   gTree(
@@ -60,15 +56,29 @@ economist_chart <- function(plot, number = NULL, tab = c(5, 15), scale_break = c
   )
 }
 
-economist_check_tab <- function(tab, call = rlang::caller_env()) {
-  if (is.null(tab)) {
+# `NULL` means no tab for the classic chart and the measured default for the
+# 2024 chart; the 2017 chart always draws one.
+economist_check_tab <- function(tab, allow_null = TRUE, call = rlang::caller_env()) {
+  if (allow_null && is.null(tab)) {
     return(invisible(NULL))
   }
-  if (!is.numeric(tab) || length(tab) != 2 || anyNA(tab) || any(tab < 0)) {
+  if (!is_tab_size(tab)) {
+    or_null <- if (allow_null) ", or {.code NULL}" else ""
     cli::cli_abort(
-      "{.arg tab} must be two non-negative numbers, a width and a height in points, or {.code NULL}.",
+      paste0("{.arg tab} must be two non-negative numbers, a width and a height", or_null, "."),
       call = call
     )
+  }
+  invisible(NULL)
+}
+
+is_tab_size <- function(tab) {
+  is.numeric(tab) && length(tab) == 2 && !anyNA(tab) && all(tab >= 0)
+}
+
+economist_check_number <- function(number, call = rlang::caller_env()) {
+  if (!is.null(number) && length(number) != 1) {
+    cli::cli_abort("{.arg number} must be a single value or {.code NULL}.", call = call)
   }
   invisible(NULL)
 }

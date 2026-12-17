@@ -52,11 +52,11 @@ test_that("scale_colour_excel works", {
   expect_s3_class(scale_colour_excel(), "ScaleDiscrete")
 })
 
-test_that("scale_colour_excel works", {
+test_that("scale_fill_excel_new() is a discrete scale", {
   expect_s3_class(scale_fill_excel_new(), "ScaleDiscrete")
 })
 
-test_that("scale_fill_excel works", {
+test_that("scale_colour_excel_new() is a discrete scale", {
   expect_s3_class(scale_colour_excel_new(), "ScaleDiscrete")
 })
 

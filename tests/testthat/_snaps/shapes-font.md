@@ -30,5 +30,5 @@
       embed_shapes_font(path, outfile = NULL)
     Condition
       Error in `embed_shapes_font()`:
-      ! `outfile` must be a single string, not NULL.
+      ! `outfile` must be a single string, not `NULL`.
 

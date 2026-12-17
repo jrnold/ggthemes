@@ -120,7 +120,7 @@ the default plot specification, e.g. \code{\link[ggplot2:annotation_borders]{ann
 A \code{\link[ggplot2:layer]{ggplot2::layer()}}.
 }
 \description{
-The labelled box \emph{The Economist}'s 2017 styleguide uses to annotate a
+The labeled box \emph{The Economist}'s 2017 styleguide uses to annotate a
 chart, such as a "Market cap, $bn" key above a column of number blocks or
 an "ECB announces QE" callout on a line: text set in a shaded box, with a
 small pointer on one side aimed at the thing it labels.
@@ -129,7 +129,7 @@ small pointer on one side aimed at the thing it labels.
 The box follows the guide's specification in points, whatever the size of
 the figure: 12pt tall for one line of text, 23pt for two, and 11pt more for
 each further line, with 6pt of padding either side of the text. The pointer
-is a triangle 5pt across and 3.75pt deep. It is centred on its side of the
+is a triangle 5pt across and 3.75pt deep. It is centered on its side of the
 box unless \code{hjust} (for a pointer on the top or bottom) or \code{vjust} (for one
 on the left or right) moves it, and then stays at least 6pt in from the
 box's corners where the box is big enough.

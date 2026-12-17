@@ -79,9 +79,10 @@ warn_shape_font <- function(shapes) {
   # `ragg`, making these alternatives would drop the locale check on the
   # common path.
   warn_unicode_pch(shapes[["pch_unicode"]])
-  if (!rlang::is_installed("systemfonts")) {
+  if (!rlang::is_installed("systemfonts", version = "1.1.0")) {
     return(invisible(NULL))
   }
+  ensure_shapes_font_registered()
   characters <- shapes[["character"]]
   # Points take their font from the device or a viewport, and a palette is
   # called before a viewport is in place, so it cannot see the font the plot

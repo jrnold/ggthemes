@@ -75,9 +75,7 @@ tableau_color_pal <- function(
   type <- match.arg(type)
   palette <- tableau_resolve_palette(palette)
   palettes <- ggthemes::ggthemes_data[["tableau"]][["color-palettes"]][[type]]
-  if (!palette %in% names(palettes)) {
-    cli::cli_abort("{.arg palette} must be one of {.val {names(palettes)}}, not {.val {palette}}.")
-  }
+  check_choice(palette, names(palettes))
   values <- palettes[[palette]][["value"]]
   max_n <- length(values)
   f <- function(n) {
@@ -171,7 +169,7 @@ scale_color_tableau <- scale_colour_tableau
 #' shape of `"default"`, `"filled"`, `"proportions"`, `"kpi"`, `"arrows"` and
 #' `"thin-arrows"`, and the sign shapes of `"gender"`, at a common size. The
 #' pictographs -- `"weather"`, `"bug-tracking"` and the restroom signs of
-#' `"gender"` -- come from the device font, which may draw them as colour
+#' `"gender"` -- come from the device font, which may draw them as color
 #' emoji.
 #'
 #' @returns A palette function. It takes the number of shapes `n` and returns an integer vector of `n`
@@ -257,9 +255,7 @@ tableau_gradient_pal <- function(palette = "Blue", type = "ordered-sequential") 
   type <- match.arg(type, c("ordered-sequential", "ordered-diverging"))
   palette <- tableau_resolve_palette(palette)
   palettes <- ggthemes::ggthemes_data[["tableau"]][["color-palettes"]][[type]]
-  if (!is.character(palette) || length(palette) != 1L || !palette %in% names(palettes)) {
-    cli::cli_abort("{.arg palette} must be one of {.val {names(palettes)}}, not {.val {palette}}.")
-  }
+  check_choice(palette, names(palettes))
   scales::gradient_n_pal(colours = palettes[[palette]][["value"]])
 }
 

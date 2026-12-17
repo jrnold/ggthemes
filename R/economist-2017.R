@@ -93,9 +93,7 @@ economist_2017_gradient_pal <- function(hue = "blue", direction = 1, media = c("
   media <- rlang::arg_match(media)
   ramps <- ggthemes::ggthemes_data[["economist_2017"]][[media]][["sequential"]]
   hue <- rlang::arg_match(hue, names(ramps))
-  if (!direction %in% c(-1, 1)) {
-    cli::cli_abort("{.arg direction} must be 1 or -1, not {.val {direction}}.")
-  }
+  check_direction(direction)
   colors <- ramps[[hue]]
   if (direction == -1) {
     colors <- rev(colors)
@@ -458,7 +456,7 @@ economist_2017_linewidth <- function(pt, base_size) {
 #'   annotated text. A long source and footnote can overprint; break one of
 #'   them over two lines.
 #' @param number The chart's number, or `NULL` for none, drawn bold in a
-#'   10pt box at the top right of the chart, white on the box colour (p.25).
+#'   10pt box at the top right of the chart, white on the box color (p.25).
 #' @param tab Width and height of the red tab, in points. The standard chart
 #'   uses `c(15, 5)` (p.6); a leader block uses a 4pt tab (p.8).
 #'
@@ -483,9 +481,7 @@ economist_2017_chart <- function(
   tab = c(15, 5)
 ) {
   media <- rlang::arg_match(media)
-  if (!is.numeric(tab) || length(tab) != 2 || anyNA(tab) || any(tab < 0)) {
-    cli::cli_abort("{.arg tab} must be two non-negative numbers: a width and a height in points.")
-  }
+  economist_check_tab(tab, allow_null = FALSE)
   new_economist_chart(plot, media, footnote, number, tab, era = "2017")
 }
 
@@ -502,15 +498,9 @@ new_economist_chart <- function(
   call = rlang::caller_env()
 ) {
   era <- rlang::arg_match(era)
-  if (!ggplot2::is_ggplot(plot)) {
-    cli::cli_abort("{.arg plot} must be a ggplot, not {.obj_type_friendly {plot}}.", call = call)
-  }
-  if (!is.null(footnote) && !rlang::is_string(footnote)) {
-    cli::cli_abort("{.arg footnote} must be a single string or {.code NULL}.", call = call)
-  }
-  if (!is.null(number) && length(number) != 1) {
-    cli::cli_abort("{.arg number} must be a single value or {.code NULL}.", call = call)
-  }
+  check_ggplot(plot, call = call)
+  rlang::check_string(footnote, allow_null = TRUE, call = call)
+  economist_check_number(number, call = call)
   # The footnote shares the source line, so the plot needs one to share.
   if (!is.null(footnote) && is.null(plot$labels$caption)) {
     plot <- plot + ggplot2::labs(caption = " ")
@@ -877,6 +867,15 @@ print.ggthemes_economist_chart <- function(x, newpage = TRUE, ...) {
 #' [grDevices::postscript()], which know only their own font database and
 #' fail on any other family.
 #'
+#' A theme usually picks its font before any device is open, and the plot may
+#' be saved later with `ggsave("plot.pdf")`, which uses [grDevices::pdf()]. So
+#' when it returns an installed family, `economist_2017_font()` also adds that
+#' family to the [grDevices::pdfFonts()] database as an alias of Helvetica,
+#' and says so once per session. `pdf()` then draws the text in Helvetica
+#' instead of failing. To keep the font in a PDF, save with
+#' `ggsave(device = cairo_pdf)`. [grDevices::postscript()] can't use the alias;
+#' use [grDevices::cairo_ps()].
+#'
 #' @param families Font families to try, in order of preference.
 #' @param fallback The family to use if none of `families` is installed.
 #'
@@ -896,10 +895,8 @@ economist_2017_font <- function(
   if (!is.character(families)) {
     cli::cli_abort("{.arg families} must be a character vector.")
   }
-  if (!rlang::is_string(fallback)) {
-    cli::cli_abort("{.arg fallback} must be a single string.")
-  }
-  if (!length(families) || !rlang::is_installed("systemfonts")) {
+  rlang::check_string(fallback)
+  if (!length(families) || !rlang::is_installed("systemfonts", version = "1.1.0")) {
     return(fallback)
   }
   if (names(grDevices::dev.cur()) %in% c("pdf", "postscript")) {
@@ -907,7 +904,30 @@ economist_2017_font <- function(
   }
   installed <- c(systemfonts::system_fonts()[["family"]], systemfonts::registry_fonts()[["family"]])
   found <- families[families %in% installed]
-  if (length(found)) found[[1]] else fallback
+  if (!length(found)) {
+    return(fallback)
+  }
+  alias_pdf_font(found[[1]])
+  found[[1]]
+}
+
+# `pdf()` stops with "invalid font type" on a family missing from its font
+# database. Naming the family there as Helvetica lets a plot built with it be
+# saved by `pdf()`, in Helvetica, rather than fail.
+alias_pdf_font <- function(family) {
+  if (family %in% names(grDevices::pdfFonts())) {
+    return(invisible(FALSE))
+  }
+  do.call(grDevices::pdfFonts, stats::setNames(list(grDevices::pdfFonts()[["Helvetica"]]), family))
+  cli::cli_inform(
+    c(
+      "i" = "{.fn grDevices::pdf} can't embed {.val {family}}, so it draws that font as Helvetica.",
+      " " = "Save with {.code ggsave(device = cairo_pdf)} to keep the font in a PDF."
+    ),
+    .frequency = "once",
+    .frequency_id = paste0("ggthemes_pdf_font_", family)
+  )
+  invisible(TRUE)
 }
 
 #' Economist 2017 chart sizes

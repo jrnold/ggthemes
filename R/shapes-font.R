@@ -57,7 +57,8 @@
 #' `unloadNamespace("ggthemes")`, since the setting lives in the package
 #' namespace.
 #'
-#' ggthemes registers the font with \pkg{systemfonts} when it loads, if
+#' ggthemes registers the font with \pkg{systemfonts} the first time a
+#' `unicode = TRUE` palette or [geom_point_glyph()] is used, if
 #' \pkg{systemfonts} is installed, so the family name `"ggthemes shapes"` works
 #' even before `register_shapes_font()` is called.
 #'
@@ -81,7 +82,7 @@
 #' @seealso [tableau_shape_pal()] and [cleveland_shape_pal()] for palettes made
 #'   with `unicode = TRUE`.
 #' @export
-#' @examplesIf rlang::is_installed(c("systemfonts", "ragg")) && interactive()
+#' @examplesIf rlang::is_installed(c("systemfonts", "ragg"))
 #' library("ggplot2")
 #' family <- register_shapes_font()
 #' p <- ggplot(mtcars, aes(mpg, hp, shape = factor(cyl))) +
@@ -93,7 +94,7 @@
 #' dev.off()
 register_shapes_font <- function() {
   path <- check_shapes_font_path()
-  check_installed("systemfonts", reason = "to register the shapes font.")
+  check_installed("systemfonts", version = "1.1.0", reason = "to register the shapes font.")
   register_shapes_font_family(path)
   use_shapes_font()
   shapes_font_family
@@ -127,15 +128,11 @@ register_shapes_font <- function() {
 #' ggsave(path, p, device = pdf, width = 5, height = 4)
 #' embed_shapes_font(path)
 embed_shapes_font <- function(file, outfile = file) {
-  if (!rlang::is_string(file)) {
-    cli::cli_abort("{.arg file} must be a single string, not {.obj_type_friendly {file}}.")
-  }
+  rlang::check_string(file)
   if (!file.exists(file)) {
     cli::cli_abort("Can't find the PDF file {.file {file}}.")
   }
-  if (!rlang::is_string(outfile)) {
-    cli::cli_abort("{.arg outfile} must be a single string, not {.obj_type_friendly {outfile}}.")
-  }
+  rlang::check_string(outfile)
   api <- glyph_api()
   embed <- get0("embedGlyphs", envir = asNamespace("grDevices"), inherits = FALSE)
   if (is.null(api) || is.null(embed)) {
@@ -203,12 +200,12 @@ shapes_font_installed <- function() {
   shapes_font_family %in% systemfonts::system_fonts()[["family"]]
 }
 
-# Registering at load makes the family name resolvable without a call to
-# `register_shapes_font()`, but must never stop the package from loading: the
+# Registering on first use makes the family name resolvable without a call to
+# `register_shapes_font()`, but must never stop a plot from being built: the
 # font is an optional extra and systemfonts is only suggested.
 try_register_shapes_font <- function() {
   path <- shapes_font_path()
-  if (!nzchar(path) || !requireNamespace("systemfonts", quietly = TRUE)) {
+  if (!nzchar(path) || !rlang::is_installed("systemfonts", version = "1.1.0")) {
     return(invisible(FALSE))
   }
   registered <- tryCatch(
@@ -229,8 +226,21 @@ try_register_shapes_font <- function() {
 shapes_font_state <- new.env(parent = emptyenv())
 
 use_shapes_font <- function() {
+  ensure_shapes_font_registered()
   shapes_font_state[["in_use"]] <- TRUE
   invisible(TRUE)
+}
+
+# Registration lists every installed font, which is slow enough that it waits
+# for the first palette or geom that can use the font rather than running when
+# the package loads. One attempt per session is enough: a failure means
+# systemfonts or the font file is missing, which won't change mid-session.
+ensure_shapes_font_registered <- function() {
+  if (!isTRUE(shapes_font_state[["register_attempted"]])) {
+    shapes_font_state[["register_attempted"]] <- TRUE
+    try_register_shapes_font()
+  }
+  invisible()
 }
 
 shapes_font_in_use <- function() {

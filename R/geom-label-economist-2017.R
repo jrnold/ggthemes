@@ -1,6 +1,6 @@
 #' Economist text blocks
 #'
-#' The labelled box *The Economist*'s 2017 styleguide uses to annotate a
+#' The labeled box *The Economist*'s 2017 styleguide uses to annotate a
 #' chart, such as a "Market cap, $bn" key above a column of number blocks or
 #' an "ECB announces QE" callout on a line: text set in a shaded box, with a
 #' small pointer on one side aimed at the thing it labels.
@@ -8,7 +8,7 @@
 #' The box follows the guide's specification in points, whatever the size of
 #' the figure: 12pt tall for one line of text, 23pt for two, and 11pt more for
 #' each further line, with 6pt of padding either side of the text. The pointer
-#' is a triangle 5pt across and 3.75pt deep. It is centred on its side of the
+#' is a triangle 5pt across and 3.75pt deep. It is centered on its side of the
 #' box unless `hjust` (for a pointer on the top or bottom) or `vjust` (for one
 #' on the left or right) moves it, and then stays at least 6pt in from the
 #' box's corners where the box is big enough.
@@ -214,7 +214,10 @@ makeContent.ggthemes_label_economist_2017 <- function(x) {
   text <- grid::textGrob(x$label, gp = x$text_gp)
   padding <- x$padding %||% s$padding
   width <- grid::convertWidth(grid::grobWidth(text), "pt", valueOnly = TRUE) + 2 * padding
-  height <- s$line + s$extra_line * (n - 1)
+  # The guide's heights are for its 7.5pt type; other sizes scale them, so
+  # the text keeps the same margin above and below.
+  scale <- (x$text_gp$fontsize %||% 7.5) / 7.5
+  height <- (s$line + s$extra_line * (n - 1)) * scale
   shape <- label_2017_outline(width, height, x$pointer, x$hjust, x$vjust)
   at <- function(npc, pt) unit(npc, "npc") + unit(pt, "pt")
   box <- grid::polygonGrob(at(x$x, shape$x), at(x$y, shape$y), gp = x$box_gp)

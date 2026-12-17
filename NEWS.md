@@ -2,6 +2,9 @@
 
 ## Breaking changes
 
+- ggthemes now requires ggplot2 4.0.0 or later, for its theme palettes and geom
+  defaults (#287).
+
 - `theme_wsj()` is redesigned to match the Wall Street Journal's charts of
   2010--2014, so existing plots look different: a plain subtitle, no axis
   titles, dotted gray rules and the discrete palette of `wsj_pal()`. Use
@@ -11,11 +14,8 @@
 
 - `wsj_pal()`, `scale_colour_wsj()` and `scale_fill_wsj()` now default to the
   `"categorical"` palette rather than `"colors6"`. Use `palette = "colors6"`
-  for the old colors, which warns because that palette is now deprecated and
-  has no like-for-like replacement (#299).
-
-- ggthemes now requires ggplot2 4.0.0 or later, for its theme palettes and geom
-  defaults (#287).
+  for the old colors; that palette is now soft-deprecated and has no
+  like-for-like replacement (#299).
 
 - Themes now set their own palettes as the defaults for discrete scales, so
   `p + theme_economist()` draws in the Economist's colors without
@@ -85,7 +85,15 @@
   circle have a base pch, so `overlap = FALSE` supports two values (it was
   three); `unicode = TRUE` draws all five, best with the font from
   `register_shapes_font()`. The rows of `ggthemes_data$shapes$cleveland`
-  change to match.
+  change to match. To keep the old `overlap = TRUE` symbols, use
+  `scale_shape_manual(values = c(1, 3, 60, 83))`; the old `overlap = FALSE` set
+  can't be restored (#290).
+
+- In `` ggthemes_data$tableau$`shape-palettes` ``, the shape sets `"Arrows"`,
+  `"Thin Arrows"`, `"Gender"` and `"Bug Tracking"` are renamed `"arrows"`,
+  `"thin-arrows"`, `"gender"` and `"bug-tracking"`, the ids
+  `tableau_shape_pal()` takes. Code that reads them by the old names must use
+  the new ones (#290).
 
 - `scale_colour_tableau()`, `scale_fill_tableau()`,
   `scale_colour_economist_c()`, `scale_fill_economist_c()` and
@@ -119,32 +127,105 @@
     not in lines, so they shrink with `base_size`.
   - Panel headings are flush left and 1.15 base sizes (was 1.25).
 
-- `economist_pal()` gives five and six series the colours the paper's print
-  charts of 2012 to 2015 used most: gray is now the fifth colour and light
-  green the sixth, where they were light green and dark green. Charts with five
-  or six filled series look different.
+  The previous layout can't be restored (#277).
 
-- The classic Economist colours used by `theme_economist()` and
+- `economist_pal()` gives five and six series the colors the paper's print
+  charts of 2012 to 2015 used most: gray is now the fifth color and light
+  green the sixth, where they were light green and dark green. Charts with five
+  or six filled series look different; for the old order, pass the colors to
+  `scale_fill_manual()` (#277).
+
+- The classic Economist colors used by `theme_economist()` and
   `economist_pal()` change to the paper's print specs, inferred as CMYK and
   rendered through US Web Coated SWOP, as the web images of the print charts
   usually showed them; the old values were sampled from charts of 2012, which
-  went through a different export that shifted every colour. The changes are
-  small (the blues, grays, greens and the ground move by a few units of colour
+  went through a different export that shifted every color. The changes are
+  small (the blues, grays, greens and the ground move by a few units of color
   difference), and the tab red is now Economist Red, `#e3120b`. The rows of
-  `ggthemes_data$economist$fg` and `$bg` keep their names and order.
+  `ggthemes_data$economist$fg` and `$bg` keep their names and order (#277).
 
 ## New features
 
+- New `theme_economist_2017()`, `economist_2017_pal()`,
+  `economist_2017_gradient_pal()`, `scale_colour_economist_2017()`,
+  `scale_fill_economist_2017()` and their continuous `_c` versions implement
+  *The Economist visual styleguide* (v1.2, 4 May 2017), the design the paper
+  used from 2017 until its 2024 redesign, for both print and web (`media =
+  c("print", "web")`). They sit alongside `theme_economist()` and
+  `economist_pal()`, which keep the classic style. Print and web use the same
+  palettes, as the guide's own web charts do: the guide's five per-chart-type
+  color orders (`type`) and its two high-contrast supporting sets (`set`); the
+  continuous scales use the guide's equal-lightness ramps. Every size in the
+  theme, including rule weights, margins and panel spacing, is relative to
+  `base_size`, the size of the axis labels; use `base_size = 7` for the guide's
+  own sizes. The default font is `economist_2017_font()`: the first installed of
+  Fira Sans Condensed and Roboto Condensed, the closest open substitutes for the
+  guide's Econ Sans Condensed, and otherwise `"sans"`. It also returns `"sans"`
+  when the open device is base R's `pdf()` or `postscript()`, which cannot draw
+  other families, and it registers the font it picks with `pdf()` as Helvetica,
+  so `ggsave("plot.pdf")` works; save with `device = cairo_pdf` to keep the font
+  (#277).
+
+- New `geom_label_economist_2017()` draws the 2017 styleguide's text blocks: a
+  label in a shaded box with a pointer on one side, sized in points to the
+  guide's specification. `annotate("label_economist_2017", ...)` adds a single
+  one (#277).
+
+- New timeline layers for the 2017 styleguide's timelines:
+  `geom_event_economist_2017()` (a dated event: a rule with an arrowhead to its
+  label), `geom_span_economist_2017()` (a shaded period in the panel),
+  `geom_period_economist_2017()` (thin alternating bars for successive periods,
+  such as terms of office) and `geom_year_band_economist_2017()` (the year band
+  used as a timeline's x-axis) (#277).
+
+- New `guide_axis_economist_2017()` draws value-axis labels the way *The
+  Economist* does: inside the panel, just above their gridlines and flush with
+  its edge (#277).
+
+- New `economist_2017_chart()` finishes a plot as an Economist chart. It draws
+  what a theme cannot set: the red tab above the title, the red rule across the
+  top of a web chart and a red marker above each panel heading. It also lays the
+  plot out as the guide does: a web chart's key beside the title, y-axis titles
+  above the panel, and end-of-axis labels kept within it. It takes a `footnote`,
+  set ranged right on the source line, a `number` for the guide's number box,
+  and the `tab` size (#277).
+
+- New `economist_2017_size()` returns the guide's chart sizes (1, 2 and 3
+  columns, leader, Free exchange, Espresso and the special-report grid) in
+  inches or points, for `ggsave()` or knitr, and `economist_2017_footnote()`
+  returns the guide's footnote symbols in order of use (`*`, `†`, `‡`, `§`,
+  `**`, ...) (#277).
+
+- New `geom_scale_break_economist_2017()` draws the styleguide's broken-scale
+  mark (p.25), a small zigzag on a y-axis that does not start at zero. It is
+  decoration, not a transformation: truncate the axis with the scale's `limits`
+  and add the layer to declare it (#277).
+
+- New `economist_2017_year()` and `economist_2017_year_format()` label a dated
+  axis as *The Economist* does, with years shortened to two digits except the
+  first label and each century (`1948 52 56 ... 96 2000 04`) (#277).
+
+- `ggthemes_data` gains `economist_2017`, the colors of the 2017 styleguide for
+  print and web, with its chart sizes, typefaces and footnote symbols, and every
+  swatch of the print palette on p.11 with the CMYK it specifies and its sRGB
+  conversion through ISO Coated v2 (FOGRA39), the guide's own color space, from
+  which the print palettes and theme colors are drawn; and
+  `economist_design_system`, the color tokens of *The Economist*'s current
+  Design System and of Marber, with derived lightness ramps for nine color
+  families (#277).
+
 - New `theme_economist_2024()`, `economist_2024_pal()`,
-  `economist_2024_gradient_pal()`, `scale_colour_economist_2024()` and friends,
-  and `economist_2024_chart()` draw charts in the style *The Economist* has used
+  `economist_2024_gradient_pal()`, `economist_2024_seq_gradient_pal()`,
+  `economist_2024_div_gradient_pal()`, `scale_*_economist_2024()`,
+  `scale_*_gradient_economist_2024()`, `scale_*_gradient2_economist_2024()` and
+  `economist_2024_chart()` draw charts in the style *The Economist* has used
   since its redesign of March 2024: a warm gray print or white web ground, red
-  first, a 20/17/15 type scale and a short red tab. The colors
-  are provisional and will be updated when a better corpus of examples is
-  available. `guide_colourbar_economist_2024()`, the default guide of the
-  continuous 2024 scales, draws a long, thin colorbar with its labels above it.
-  It sets its own shape over the plot's theme and is intended only for use
-  with `theme_economist_2024()`.
+  first, a 20/17/15 type scale and a short red tab. The colors are provisional
+  and will be updated when a better corpus of examples is available.
+  `guide_colourbar_economist_2024()` (or `guide_colorbar_economist_2024()`), the
+  default guide of the continuous 2024 scales, draws a long, thin colorbar with
+  its labels above it. It sets its own shape over the plot's theme and is
+  intended only for use with `theme_economist_2024()` (#277).
 
 - New `geom_ribbon_economist_2024()` draws a band of uncertainty as *The
   Economist* has since 2024: a translucent ribbon in the series' color with two
@@ -172,7 +253,7 @@
   axis as the classic charts did: negative values without minus signs, and a
   "+" and "–" on either side of zero.
 
-- `ggthemes_data$economist` gains a `"coral"` series colour (`#f15a40`), used in
+- `ggthemes_data$economist` gains a `"coral"` series color (`#f15a40`), used in
   the print charts from 2015, `"economist red"` (`#e3120b`) and `"number box"`
   (`#518fa6`) in `bg`, and `palette`, the classic palette's inferred CMYK specs
   with their screen colours and a confidence for each.
@@ -197,7 +278,7 @@
   mid-2013, and to black on the others (#299).
 
 - New `wsj_label()` puts the unit on the topmost axis label only, as WSJ
-  charts do (#299).
+  charts do. Use `top = "smallest"` on a reversed axis (#299).
 
 - New `wsj_year_label()` abbreviates every year after the first: `2011`,
   `'12`, `'13` (#299).
@@ -251,17 +332,17 @@
 - `tableau_shape_pal()` and `scale_shape_tableau()` gain Tableau's `"kpi"`,
   `"arrows"`, `"thin-arrows"`, `"gender"`, `"weather"` and `"bug-tracking"`
   shape palettes. All but `"kpi"` have fewer than two shapes with a base pch,
-  so they need `unicode = TRUE` and give an error saying so without it. In
-  `` ggthemes_data$tableau$`shape-palettes` `` these sets are renamed to the
-  same lowercase ids (they were `"Arrows"`, `"Thin Arrows"`, `"Gender"` and
-  `"Bug Tracking"`).
+  so they need `unicode = TRUE` and give an error saying so without it (#290).
 
 - New `geom_point_glyph()` draws the shapes of the `unicode = TRUE` palettes
   from the font of `register_shapes_font()`, reading the font file through
   R's glyph API on devices that support it (R 4.3 or later), so no font
-  family has to be set and the plot works with `ggsave()`. Other devices draw the shapes as
-  ordinary points in the registered font family. `pdf()` files refer to the
-  font without embedding it; new `embed_shapes_font()` embeds it.
+  family has to be set and the plot works with `ggsave()`. Other devices draw
+  the shapes as ordinary points in the registered font family, except
+  `postscript()`, and `pdf()` before R 4.3, which draw base `pch` symbols and
+  warn.
+  `pdf()` files refer to the font without embedding it; new
+  `embed_shapes_font()` embeds it.
 
 - New `register_shapes_font()` registers a font that ships with ggthemes and
   draws the shapes of the `unicode = TRUE` palettes (`calc_shape_pal()`,
@@ -280,10 +361,6 @@
 
 ## Minor improvements and fixes
 
-- `economist_2017_year()` writes the first year of a new century in full when
-  no century boundary is labeled, so `c(1970, 1990, 2010)` gives "1970", "90",
-  "2010", where the last was "10".
-
 - `theme_wsj(color)` is soft-deprecated in favor of `paper`, which offers the
   five fields measured on the charts. `"brown"` is now called `"ivory"`.
   `"green"` and `"blue"` still work, with a warning; their nearest current
@@ -295,7 +372,7 @@
   such as `"categorical"` or `"direction"`, which changes the colors (#299).
 
 - Calling `cleveland_shape_pal()` or `scale_shape_cleveland()` without
-  `unicode` is deprecated. `unicode` still defaults to `FALSE`, and will
+  `unicode` is soft-deprecated. `unicode` still defaults to `FALSE`, and will
   default to `TRUE` in ggthemes 9.0.0, so that both symbol sets draw all five
   shapes.
 
@@ -327,12 +404,11 @@
   ggplot2's line geoms have since 3.4.0; `linewidth` was ignored before.
   `size` still works, with a deprecation warning (#287).
 
-- Deprecate `smart_digits()` and `smart_digits_format()`. Use
-  `scales::label_number()` instead. Until they are removed, they round to the
-  smallest gap between values rather than to the range, so evenly spaced breaks
-  stay distinct: `smart_digits(c(0, 25, 50, 75, 100))` returns
-  `"0" "25" "50" "75" "100"`, not `"0" "0" "0" "100" "100"`, and
-  `smart_digits(0)` returns `"0"`, not `NaN`.
+- `smart_digits()` and `smart_digits_format()` are deprecated in favor of
+  `scales::label_number()`. Until they are removed, they round to the smallest
+  gap between values, so evenly spaced breaks stay distinct:
+  `smart_digits(c(0, 25, 50, 75, 100))` no longer returns `"0" "0" "0" "100"
+  "100"` (#286).
 
 - The `theme_solarized()` example draws a plot for each accent color again; it
   looked the accents up under the wrong name and drew none. `?solarized_pal`
@@ -394,11 +470,12 @@
 
 - The Tableau `"arrows"` and `"thin-arrows"` shape palettes in
   `` ggthemes_data$tableau$`shape-palettes` `` held the same eight characters,
-  so they drew identically. `"arrows"` now uses solid arrows (U+2B05 to U+2B0B and
-  U+27A1) and `"thin-arrows"` line arrows (U+2190 to U+2199) in the same eight
-  directions. Three other Tableau shapes now carry the variation selector their
-  `unicode` field records: the kpi check mark and multiplication sign gain the
-  text-style selector, and the weather snowman loses a stray one (#264).
+  so they drew identically. `"arrows"` now uses solid arrows (U+2B05 to U+2B0B
+  and U+27A1) and `"thin-arrows"` line arrows (U+2190 to U+2199) in the same
+  eight directions. Three other Tableau shapes now carry the variation
+  selector their `unicode` field records: the kpi check mark and
+  multiplication sign gain the text-style selector, and the weather snowman
+  loses a stray one (#264).
 
 - `theme_economist()` now gives the panel and strips the blue-gray fill the
   theme intends. It asked for a color the data never defined, so their fill was
@@ -409,71 +486,6 @@
 
 - `theme_solarized_2()` now colors its axis lines. A typo in the color name left
   them unset (#272).
-
-- New `theme_economist_2017()`, `economist_2017_pal()`,
-  `economist_2017_gradient_pal()`, `scale_colour_economist_2017()`,
-  `scale_fill_economist_2017()` and their continuous `_c` versions implement
-  *The Economist visual styleguide* (v1.2, 4 May 2017), the design the paper
-  used from 2017 until its 2024 redesign, for both print and web
-  (`media = c("print", "web")`). They sit alongside `theme_economist()` and
-  `economist_pal()`, which keep the classic style. Print and web use the same
-  palettes, as the guide's own web charts do: the guide's five
-  per-chart-type color orders (`type`) and its two high-contrast supporting
-  sets (`set`); the continuous scales use the guide's equal-lightness ramps.
-  Every size in the theme, including rule weights, margins and panel spacing,
-  is relative to `base_size`, the size of the axis labels; use
-  `base_size = 7` for the guide's own sizes. The default font is
-  `economist_2017_font()`: the first installed of Fira Sans Condensed and
-  Roboto Condensed, the closest open substitutes for the guide's Econ Sans
-  Condensed, and otherwise `"sans"`. It also returns `"sans"` when the open
-  device is base R's `pdf()` or `postscript()`, which cannot draw other
-  families.
-
-- New `geom_label_economist_2017()` draws the 2017 styleguide's text blocks: a label in
-  a shaded box with a pointer on one side, sized in points to the guide's
-  specification. `annotate("label_economist_2017", ...)` adds a single one.
-
-- New timeline layers for the 2017 styleguide's timelines:
-  `geom_event_economist_2017()` (a dated event: a rule with an arrowhead to its
-  label), `geom_span_economist_2017()` (a shaded period in the panel),
-  `geom_period_economist_2017()` (thin alternating bars for successive periods,
-  such as terms of office) and `geom_year_band_economist_2017()` (the year band used as
-  a timeline's x-axis).
-
-- New `guide_axis_economist_2017()` draws value-axis labels the way *The
-  Economist* does: inside the panel, just above their gridlines and flush
-  with its edge.
-
-- New `economist_2017_chart()` finishes a plot as an Economist chart. It
-  draws what a theme cannot set: the red tab above the title, the red rule
-  across the top of a web chart and a red marker above each panel heading. It
-  also lays the plot out as the guide does: a web chart's key beside the
-  title, y-axis titles above the panel, and end-of-axis labels kept within
-  it. It takes a `footnote`, set ranged right on the source line, a `number`
-  for the guide's number box, and the `tab` size.
-
-- New `economist_2017_size()` returns the guide's chart sizes (1, 2 and 3
-  columns, leader, Free exchange, Espresso and the special-report grid) in
-  inches or points, for `ggsave()` or knitr, and `economist_2017_footnote()`
-  returns the guide's footnote symbols in order of use (`*`, `†`, `‡`, `§`,
-  `**`, ...).
-
-- New `geom_scale_break_economist_2017()` draws the styleguide's broken-scale mark (p.25), a
-  small zigzag on a y-axis that does not start at zero. It is decoration, not
-  a transformation: truncate the axis with the scale's `limits` and add the
-  layer to declare it.
-
-- New `economist_2017_year()` and `economist_2017_year_format()` label a dated axis as
-  *The Economist* does, with years shortened to two digits except the first
-  label and each century (`1948 52 56 ... 96 2000 04`).
-
-- `ggthemes_data` gains `economist_2017`, the colors of the 2017 styleguide
-  for print and web, with its chart sizes, typefaces and footnote symbols,
-  and every swatch of the print palette on p.11 with the CMYK it specifies
-  and its sRGB conversion through ISO Coated v2 (FOGRA39), the guide's own
-  color space, from which the print palettes and theme colors are drawn; and `economist_design_system`, the color tokens of
-  *The Economist*'s current Design System and of Marber, with derived
-  lightness ramps for nine color families.
 
 # ggthemes 7.0.0
 

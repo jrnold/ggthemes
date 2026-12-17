@@ -15,7 +15,7 @@ ggplot(mtcars, aes(x = wt, y = mpg, shape = factor(am))) +
 # set its family on a grid viewport, for devices that read fonts through the
 # systemfonts package, such as ragg. `cut` has five levels, one per symbol.
 # geom_point_glyph() does the same with no viewport.
-if (rlang::is_installed(c("systemfonts", "ragg")) && interactive()) {
+if (rlang::is_installed(c("systemfonts", "ragg"))) {
   family <- register_shapes_font()
   diamonds_sample <- head(diamonds, 200)
   p <- ggplot(diamonds_sample, aes(x = carat, y = price, shape = cut)) +

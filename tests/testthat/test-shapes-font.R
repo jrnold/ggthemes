@@ -42,19 +42,37 @@ size_spread <- function(codepoints, path) {
   sqrt(max(area) / min(area))
 }
 
-test_that("the font is registered when ggthemes loads", {
+test_that("the first unicode = TRUE palette registers the font, without marking it in use", {
   skip_if_not_installed("systemfonts")
+  local_shapes_font_state()
+  systemfonts::clear_registry()
+  shapes_font_state[["register_attempted"]] <- NULL
+  shapes_font_state[["in_use"]] <- NULL
+  expect_false(shapes_font_registered())
+  suppressWarnings(tableau_shape_pal(unicode = TRUE)(3))
   expect_true(shapes_font_registered())
   # Registered, but not in use: availability says nothing about the font a plot
   # is drawn with, so it must not silence the missing-glyph warning.
-  local_shapes_font_state()
-  shapes_font_state[["in_use"]] <- NULL
   expect_false(shapes_font_in_use())
 })
 
-test_that("load-time registration never fails", {
+test_that("first-use registration never fails", {
   local_mocked_bindings(shapes_font_path = function() "")
   expect_false(try_register_shapes_font())
+})
+
+test_that("the font is registered on first use, once per session, not when the package loads", {
+  local_shapes_font_state()
+  shapes_font_state[["register_attempted"]] <- NULL
+  calls <- 0
+  local_mocked_bindings(try_register_shapes_font = function() {
+    calls <<- calls + 1
+    invisible(TRUE)
+  })
+  expect_false(exists(".onLoad", envir = asNamespace("ggthemes"), inherits = FALSE))
+  ensure_shapes_font_registered()
+  ensure_shapes_font_registered()
+  expect_equal(calls, 1)
 })
 
 test_that("register_shapes_font() registers the font, marks it in use and returns its family name", {

@@ -92,12 +92,35 @@ test_that("a device that can't draw glyphs gets points in the registered family"
   skip_if_not_installed("systemfonts")
   local_shapes_font_state()
   grob <- find_grobs(ggplot2::layer_grob(mixed_shapes_plot())[[1]], "ggthemes_glyph_points")[[1]]
-  withr::local_pdf(NULL)
-  local_mocked_bindings(device_draws_glyphs = function(...) FALSE)
-  child <- grid::makeContent(grob)[["children"]][[1]]
+  child <- glyph_fallback_child(grob, device = "devSVG")
   expect_s3_class(child, "points")
   expect_equal(child[["pch"]], -0x25CB)
   expect_equal(child[["gp"]][["fontfamily"]], "ggthemes shapes")
+})
+
+test_that("pdf() and postscript() without glyph support get base pch symbols, with a warning", {
+  skip_if_not_installed("systemfonts")
+  local_shapes_font_state()
+  withr::local_options(rlib_warning_verbosity = "verbose")
+  grob <- find_grobs(ggplot2::layer_grob(mixed_shapes_plot())[[1]], "ggthemes_glyph_points")[[1]]
+  for (device in c("pdf", "postscript")) {
+    expect_warning(child <- glyph_fallback_child(grob, device = device), "can't use the shapes font")
+    # The open circle's base equivalent.
+    expect_equal(child[["pch"]], 1L)
+    expect_null(child[["gp"]][["fontfamily"]])
+  }
+})
+
+test_that("a plot of geom_point_glyph() saves to postscript() without error", {
+  skip_if_not_installed("systemfonts")
+  local_shapes_font_state()
+  withr::local_options(rlib_warning_verbosity = "quiet")
+  file <- withr::local_tempfile(fileext = ".ps")
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, shape = factor(gear))) +
+    geom_point_glyph() +
+    scale_shape_cleveland(unicode = TRUE)
+  suppressWarnings(ggplot2::ggsave(file, p, device = "ps", width = 4, height = 3))
+  expect_gt(file.size(file), 0)
 })
 
 test_that("glyphs land where and as large as geom_point() draws the same font", {

@@ -19,7 +19,7 @@ test_that("the pointer is centred, or kept 6pt from the corners", {
 })
 
 test_that("text blocks are 12pt tall for one line and 23pt for two", {
-  draw_block <- function(label, pointer = "bottom", hjust = 0.5, padding = 6) {
+  draw_block <- function(label, pointer = "bottom", hjust = 0.5, padding = 6, fontsize = 7.5) {
     block <- grid::gTree(
       x = 0.5,
       y = 0.5,
@@ -28,7 +28,7 @@ test_that("text blocks are 12pt tall for one line and 23pt for two", {
       padding = padding,
       hjust = hjust,
       vjust = 0.5,
-      text_gp = grid::gpar(fontsize = 7.5, lineheight = 9.5 / 7.5),
+      text_gp = grid::gpar(fontsize = fontsize, lineheight = 9.5 / 7.5),
       box_gp = grid::gpar(fill = "grey"),
       cl = "ggthemes_label_economist_2017"
     )
@@ -58,6 +58,9 @@ test_that("text blocks are 12pt tall for one line and 23pt for two", {
   for (side in c("top", "left", "right", "none")) {
     expect_length(draw_block("a", side)$x, if (side == "none") 4 else 7)
   }
+  # Larger type makes a taller box, so the text stays inside it.
+  big <- draw_block("ECB announces\nQE beginning", fontsize = 15)
+  expect_equal(max(big$y) - 3.75, 46)
 })
 
 test_that("geom_label_economist_2017() draws correctly", {

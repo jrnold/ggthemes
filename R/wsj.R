@@ -412,8 +412,8 @@ check_wsj_palette_name <- function(palette, listed, accepted = listed, call = rl
 #'
 #' The symbol goes on the largest break, whatever the order of `breaks`. That
 #' is the topmost label on an ordinary y axis. A label function can't see the
-#' scale's transformation, so on a reversed axis (`scale_y_reverse()`) the
-#' symbol lands on the bottom label.
+#' scale's transformation, so on a reversed axis (`scale_y_reverse()`) use
+#' `top = "smallest"` to keep the symbol on the topmost label.
 #'
 #' The charts right-align the y labels on their numbers and let the unit hang
 #' outside the column: `8%` over `6` puts the `8` above the `6` and the `%`
@@ -426,14 +426,17 @@ check_wsj_palette_name <- function(palette, listed, accepted = listed, call = rl
 #'   such as `"$"`.
 #' @param suffix A string, the symbol placed after the largest break's label,
 #'   such as `"%"`.
-#' @param drop_lowest If `TRUE`, blanks the lowest break. Some WSJ charts omit
-#'   it where the axis meets the panel edge; most print it, so the default is
-#'   `FALSE`.
+#' @param drop_lowest If `TRUE`, blanks the bottom break, the one at the
+#'   other end of the axis from `top`. Some WSJ charts omit it where the axis
+#'   meets the panel edge; most print it, so the default is `FALSE`.
 #' @param hang If `TRUE` (the default), hangs the suffix past the right edge of
 #'   the other labels. The labels are then returned as plotmath expressions, so
 #'   use `hang = FALSE` for text that is not an axis label, or on an x axis.
 #'   With no `suffix` there is nothing to hang, and the labels look the same
 #'   either way.
+#' @param top Which break is drawn at the top of the axis and gets the unit:
+#'   `"largest"` (the default) for an ordinary axis, or `"smallest"` for a
+#'   reversed one, such as `scale_y_reverse()`.
 #' @param ... Passed to [scales::label_comma()], for example `accuracy`. They
 #'   must be named, and an argument that `label_comma()` does not take is an
 #'   error.
@@ -448,29 +451,39 @@ check_wsj_palette_name <- function(palette, listed, accepted = listed, call = rl
 #'   theme_wsj()
 #' p + scale_y_continuous(labels = wsj_label(suffix = "%"))
 #' @export
-wsj_label <- function(..., prefix = "", suffix = "", drop_lowest = FALSE, hang = TRUE) {
+wsj_label <- function(
+  ...,
+  prefix = "",
+  suffix = "",
+  drop_lowest = FALSE,
+  hang = TRUE,
+  top = c("largest", "smallest")
+) {
   check_wsj_label_dots(...)
   rlang::check_string(prefix)
   rlang::check_string(suffix)
   rlang::check_bool(drop_lowest)
   rlang::check_bool(hang)
+  top_end <- rlang::arg_match(top)
   format_break <- scales::label_comma(...)
+  # Breaks ordered by how high they are drawn, so `which.max()` finds the top.
+  height <- if (top_end == "largest") identity else function(x) -x
 
   function(breaks) {
     labels <- format_break(breaks)
     usable <- which(is.finite(breaks))
-    top <- usable[which.max(breaks[usable])]
-    labels[top] <- paste0(prefix, labels[top], suffix)
+    at_top <- usable[which.max(height(breaks[usable]))]
+    labels[at_top] <- paste0(prefix, labels[at_top], suffix)
     if (drop_lowest) {
-      bottom <- usable[which.min(breaks[usable])]
-      if (!identical(bottom, top)) {
-        labels[bottom] <- ""
+      at_bottom <- usable[which.min(height(breaks[usable]))]
+      if (!identical(at_bottom, at_top)) {
+        labels[at_bottom] <- ""
       }
     }
     if (!hang) {
       return(labels)
     }
-    wsj_hang_suffix(labels, suffix, top)
+    wsj_hang_suffix(labels, suffix, at_top)
   }
 }
 
@@ -496,10 +509,8 @@ check_wsj_label_dots <- function(..., call = rlang::caller_env()) {
     union(names(formals(scales::label_comma)), names(formals(scales::number))),
     c("x", "prefix", "suffix", "...")
   )
-  given <- names(dots) %||% rep("", length(dots))
-  if (!all(nzchar(given))) {
-    cli::cli_abort("Arguments in {.arg ...} must be named.", call = call)
-  }
+  check_dots_named(..., call = call)
+  given <- names(dots)
   unknown <- setdiff(given, accepted)
   if (length(unknown)) {
     cli::cli_abort(

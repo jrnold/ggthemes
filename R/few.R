@@ -28,15 +28,9 @@
 #' @example inst/examples/ex-few_pal.R
 # nolint end
 few_pal <- function(palette = "Medium") {
-  # palette_name is used inside the cli_abort() glue string below, which
-  # object_usage_linter can't see into.
-  palette_name <- palette # nolint: object_usage_linter
-  palette <- ggthemes::ggthemes_data$few$colors[[palette]]
-  if (is.null(palette)) {
-    cli::cli_abort(
-      "{.arg palette} must be one of {.val {names(ggthemes::ggthemes_data$few$colors)}}, not {.val {palette_name}}."
-    )
-  }
+  palettes <- ggthemes::ggthemes_data$few$colors
+  check_choice(palette, names(palettes))
+  palette <- palettes[[palette]]
   ## The first value, gray, is used for non-data parts.
   values <- palette[["value"]]
   max_n <- length(values) - 1L

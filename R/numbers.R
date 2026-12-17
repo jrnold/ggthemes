@@ -15,9 +15,7 @@
 #' @example inst/examples/ex-numbers_pal.R
 numbers_pal <- function(palette = "Classic") {
   palettes <- ggthemes::ggthemes_data[["numbers"]]
-  if (!palette %in% names(palettes)) {
-    cli::cli_abort("{.arg palette} must be one of {.val {names(palettes)}}, not {.val {palette}}.")
-  }
+  check_choice(palette, names(palettes))
   values <- palettes[[palette]][["value"]]
   max_n <- length(values)
   f <- function(n) {

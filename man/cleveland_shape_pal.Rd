@@ -72,7 +72,7 @@ font. The font that ships with ggthemes has them all at a common size; see
 \code{unicode} defaults to \code{FALSE}, as for the other shape palettes, but that
 default will change to \code{TRUE} in ggthemes 9.0.0, so that both sets draw all
 five symbols. Leaving \code{unicode} unset is deprecated; set it to keep the
-current behaviour or to adopt the new one.
+current behavior or to adopt the new one.
 }
 
 \examples{
@@ -93,7 +93,7 @@ ggplot(mtcars, aes(x = wt, y = mpg, shape = factor(am))) +
 # set its family on a grid viewport, for devices that read fonts through the
 # systemfonts package, such as ragg. `cut` has five levels, one per symbol.
 # geom_point_glyph() does the same with no viewport.
-if (rlang::is_installed(c("systemfonts", "ragg")) && interactive()) {
+if (rlang::is_installed(c("systemfonts", "ragg"))) {
   family <- register_shapes_font()
   diamonds_sample <- head(diamonds, 200)
   p <- ggplot(diamonds_sample, aes(x = carat, y = price, shape = cut)) +

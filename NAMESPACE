@@ -4,9 +4,9 @@ S3method(grid::makeContent,economist_date_axis)
 S3method(grid::makeContent,ggthemes_economist_chart)
 S3method(grid::makeContent,ggthemes_economist_classic_chart)
 S3method(grid::makeContent,ggthemes_edge_text)
+S3method(grid::makeContent,ggthemes_glyph_points)
 S3method(grid::makeContent,ggthemes_label_economist_2017)
 S3method(grid::makeContent,wsj_direction_bar)
-S3method(makeContent,ggthemes_glyph_points)
 S3method(print,ggthemes_economist_chart)
 S3method(print,ggthemes_economist_classic_chart)
 export(GeomEventEconomist2017)
@@ -271,7 +271,6 @@ importFrom(grid,
   gpar,
   grobName,
   grobTree,
-  makeContent,
   polylineGrob,
   segmentsGrob,
   unit

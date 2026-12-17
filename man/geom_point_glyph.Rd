@@ -121,11 +121,14 @@ device or a viewport, and the plot can be saved with \code{\link[ggplot2:ggsave]
 A device that can draw glyphs from a font file draws the shapes that way.
 That needs R 4.3 or later and a device that reports
 \code{dev.capabilities()$glyphs}, such as \code{pdf()}, the \pkg{ragg} devices and
-the quartz devices. Other devices, such as \code{postscript()} and
-\pkg{svglite}, draw the shapes as ordinary points in the font family
-\code{"ggthemes shapes"}, which ggthemes registers with \pkg{systemfonts} when
-it loads. Devices that read fonts through \pkg{systemfonts} find it there;
-the rest fall back to their own fonts.
+the quartz devices. Other devices, such as \pkg{svglite}, draw the shapes
+as ordinary points in the font family \code{"ggthemes shapes"}, which ggthemes
+registers with \pkg{systemfonts}. Devices that read fonts through
+\pkg{systemfonts} find it there; the rest fall back to their own fonts.
+\code{postscript()}, and \code{pdf()} before R 4.3, can't use a registered font: they
+draw each shape as its nearest base \code{pch} symbol, or an open circle, and warn.
+Use \code{\link[grDevices:cairo_ps]{grDevices::cairo_ps()}}, \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}} or a \pkg{ragg}
+device instead.
 
 \code{pdf()} refers to the font without embedding it, so the file draws the
 shapes only where the font is installed. \code{\link[=embed_shapes_font]{embed_shapes_font()}} embeds it.

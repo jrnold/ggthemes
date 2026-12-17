@@ -25,7 +25,7 @@ annotated text. A long source and footnote can overprint; break one of
 them over two lines.}
 
 \item{number}{The chart's number, or \code{NULL} for none, drawn bold in a
-10pt box at the top right of the chart, white on the box colour (p.25).}
+10pt box at the top right of the chart, white on the box color (p.25).}
 
 \item{tab}{Width and height of the red tab, in points. The standard chart
 uses \code{c(15, 5)} (p.6); a leader block uses a 4pt tab (p.8).}

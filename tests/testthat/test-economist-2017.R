@@ -772,6 +772,7 @@ test_that("economist_2017 typefaces map each weight to the theme", {
 
 test_that("economist_2017_font picks the first installed family", {
   skip_if_not_installed("systemfonts")
+  local_mocked_bindings(alias_pdf_font = function(family) invisible(FALSE))
   installed <- systemfonts::system_fonts()[["family"]][1]
   expect_equal(economist_2017_font(c("No Such Font 2017", installed)), installed)
   expect_equal(economist_2017_font("No Such Font 2017"), "sans")
@@ -789,6 +790,32 @@ test_that("economist_2017_font falls back on base pdf() and postscript() devices
   expect_equal(economist_2017_font(installed), "sans")
   withr::local_postscript(withr::local_tempfile(fileext = ".ps"))
   expect_equal(economist_2017_font(installed, fallback = "serif"), "serif")
+})
+
+test_that("economist_2017_font registers the family it picks with pdf()", {
+  skip_if_not_installed("systemfonts")
+  installed <- systemfonts::system_fonts()[["family"]][1]
+  aliased <- NULL
+  local_mocked_bindings(alias_pdf_font = function(family) aliased <<- family)
+  economist_2017_font(c("No Such Font 2017", installed))
+  expect_equal(aliased, installed)
+  aliased <- NULL
+  economist_2017_font("No Such Font 2017")
+  expect_null(aliased)
+})
+
+test_that("a font aliased for pdf() draws there as Helvetica instead of failing, and says so once", {
+  family <- "ggthemes test family 2017"
+  withr::local_options(rlib_message_verbosity = "verbose")
+  expect_message(expect_true(alias_pdf_font(family)), "can't embed")
+  expect_true(family %in% names(grDevices::pdfFonts()))
+  expect_false(alias_pdf_font(family))
+  file <- withr::local_tempfile(fileext = ".pdf")
+  p <- ggplot2::ggplot() +
+    ggplot2::labs(title = "Title") +
+    ggplot2::theme(text = ggplot2::element_text(family = family))
+  ggplot2::ggsave(file, p, device = grDevices::pdf, width = 3, height = 2)
+  expect_gt(file.size(file), 0)
 })
 
 test_that("theme_economist_2017 defaults to economist_2017_font()", {
@@ -834,4 +861,10 @@ test_that("economist_2017 palettes draw correctly", {
     "economist_2017_gradient_pal",
     swatch_plot(ggthemes_data$economist_2017$web$sequential, "economist_2017_gradient_pal() stops")
   )
+})
+
+test_that("economist_2017_gradient_pal() rejects a direction that isn't a single 1 or -1", {
+  expect_error(economist_2017_gradient_pal(direction = c(1, -1)), "must be 1 or -1", class = "rlang_error")
+  expect_error(economist_2017_gradient_pal(direction = NA), "must be 1 or -1", class = "rlang_error")
+  expect_error(economist_2017_gradient_pal(direction = 2), "must be 1 or -1", class = "rlang_error")
 })

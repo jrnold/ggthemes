@@ -68,7 +68,8 @@ ggthemes is unloaded, for example by restarting R or with
 \code{unloadNamespace("ggthemes")}, since the setting lives in the package
 namespace.
 
-ggthemes registers the font with \pkg{systemfonts} when it loads, if
+ggthemes registers the font with \pkg{systemfonts} the first time a
+\code{unicode = TRUE} palette or \code{\link[=geom_point_glyph]{geom_point_glyph()}} is used, if
 \pkg{systemfonts} is installed, so the family name \code{"ggthemes shapes"} works
 even before \code{register_shapes_font()} is called.
 
@@ -86,7 +87,7 @@ It is built by \code{data-raw/shapes-font/build.py}.
 }
 
 \examples{
-\dontshow{if (rlang::is_installed(c("systemfonts", "ragg")) && interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed(c("systemfonts", "ragg"))) withAutoprint(\{ # examplesIf}
 library("ggplot2")
 family <- register_shapes_font()
 p <- ggplot(mtcars, aes(mpg, hp, shape = factor(cyl))) +

@@ -11,11 +11,14 @@
 #' A device that can draw glyphs from a font file draws the shapes that way.
 #' That needs R 4.3 or later and a device that reports
 #' `dev.capabilities()$glyphs`, such as `pdf()`, the \pkg{ragg} devices and
-#' the quartz devices. Other devices, such as `postscript()` and
-#' \pkg{svglite}, draw the shapes as ordinary points in the font family
-#' `"ggthemes shapes"`, which ggthemes registers with \pkg{systemfonts} when
-#' it loads. Devices that read fonts through \pkg{systemfonts} find it there;
-#' the rest fall back to their own fonts.
+#' the quartz devices. Other devices, such as \pkg{svglite}, draw the shapes
+#' as ordinary points in the font family `"ggthemes shapes"`, which ggthemes
+#' registers with \pkg{systemfonts}. Devices that read fonts through
+#' \pkg{systemfonts} find it there; the rest fall back to their own fonts.
+#' `postscript()`, and `pdf()` before R 4.3, can't use a registered font: they
+#' draw each shape as its nearest base `pch` symbol, or an open circle, and warn.
+#' Use [grDevices::cairo_ps()], [grDevices::cairo_pdf()] or a \pkg{ragg}
+#' device instead.
 #'
 #' `pdf()` refers to the font without embedding it, so the file draws the
 #' shapes only where the font is installed. [embed_shapes_font()] embeds it.
@@ -50,7 +53,7 @@ geom_point_glyph <- function(
   show.legend = NA, # nolint: object_name_linter
   inherit.aes = TRUE # nolint: object_name_linter
 ) {
-  check_installed("systemfonts", reason = "to read the shapes font.")
+  check_installed("systemfonts", version = "1.1.0", reason = "to read the shapes font.")
   check_shapes_font_path()
   use_shapes_font()
   layer(
@@ -95,7 +98,7 @@ GeomPointGlyph <- ggplot2::ggproto(
     if (!shape_in_font(data[["shape"]])) {
       return(ggplot2::draw_key_point(data, params, size))
     }
-    # The defaults `draw_key_point()` uses, as of ggplot2 3.5.2.
+    # The defaults `draw_key_point()` uses, as of ggplot2 4.0.
     data[["colour"]] <- data[["colour"]] %||% "black"
     data[["size"]] <- data[["size"]] %||% 1.5
     data[["stroke"]] <- data[["stroke"]] %||% 0.5
@@ -123,7 +126,7 @@ shape_in_font <- function(shape) {
 
 #' Glyph indices and centring offsets in the shapes font
 #'
-#' Offsets are per point of font size. They reproduce how R centres a
+#' Offsets are per point of font size. They reproduce how R centers a
 #' character pch: horizontally on its advance width and vertically on its ink.
 #' Measured once per codepoint and cached, since the font never changes.
 #' @noRd
@@ -174,8 +177,7 @@ glyph_points_grob <- function(data) {
   )
 }
 
-#' @importFrom grid makeContent
-#' @export
+#' @exportS3Method grid::makeContent
 makeContent.ggthemes_glyph_points <- function(x) {
   api <- glyph_api()
   child <- if (device_draws_glyphs(api)) glyph_child(x, api) else glyph_fallback_child(x)
@@ -227,12 +229,52 @@ glyph_child <- function(x, api = glyph_api()) {
   api$grob(info, x = 0, y = 0, hjust = "left", vjust = "bottom")
 }
 
-glyph_fallback_child <- function(x) {
-  grid::pointsGrob(
-    x[["x"]],
-    x[["y"]],
-    pch = -x[["codepoint"]],
-    default.units = "native",
-    gp = gpar(col = x[["col"]], fontsize = x[["fontsize"]], fontfamily = shapes_font_family)
-  )
+glyph_fallback_child <- function(x, device = names(grDevices::dev.cur())) {
+  gp <- gpar(col = x[["col"]], fontsize = x[["fontsize"]])
+  # `pdf()` and `postscript()` stop with "invalid font type" on a family missing
+  # from their own font database, and their single-byte encodings can't hold
+  # most of the shapes either, so there the points get base pch symbols.
+  if (device %in% c("pdf", "postscript")) {
+    cli::cli_warn(
+      c(
+        "{.fn geom_point_glyph} can't use the shapes font on the {.fn {device}} device.",
+        "i" = "Shapes are drawn as the nearest base {.arg pch} symbol, or as open circles where there is none.",
+        "i" = "Draw them from the font with {.fn grDevices::cairo_pdf}, {.fn grDevices::cairo_ps} or {.pkg ragg}."
+      ),
+      .frequency = "regularly",
+      .frequency_id = paste0("ggthemes_glyph_fallback_", device)
+    )
+    pch <- base_pch_for_codepoint(x[["codepoint"]])
+  } else {
+    gp[["fontfamily"]] <- shapes_font_family
+    pch <- -x[["codepoint"]]
+  }
+  grid::pointsGrob(x[["x"]], x[["y"]], pch = pch, default.units = "native", gp = gp)
+}
+
+# The base pch that the package's shape tables pair with each Unicode shape,
+# or 1, an open circle, for a shape with no base equivalent.
+base_pch_for_codepoint <- function(codepoint) {
+  lookup <- shapes_font_state[["base_pch"]]
+  if (is.null(lookup)) {
+    lookup <- shape_table_pairs(ggthemes::ggthemes_data)
+    shapes_font_state[["base_pch"]] <- lookup
+  }
+  pch <- unname(lookup[as.character(codepoint)])
+  ifelse(is.na(pch), 1L, pch)
+}
+
+shape_table_pairs <- function(x) {
+  if (is.data.frame(x)) {
+    if (!all(c("pch", "pch_unicode") %in% names(x))) {
+      return(integer())
+    }
+    keep <- !is.na(x[["pch"]]) & !is.na(x[["pch_unicode"]])
+    return(stats::setNames(as.integer(x[["pch"]][keep]), -x[["pch_unicode"]][keep]))
+  }
+  if (!is.list(x)) {
+    return(integer())
+  }
+  pairs <- unlist(lapply(unname(x), shape_table_pairs))
+  pairs[!duplicated(names(pairs))]
 }

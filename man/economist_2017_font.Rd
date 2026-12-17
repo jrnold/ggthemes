@@ -33,6 +33,15 @@ the fonts registered with \code{\link[systemfonts:register_font]{systemfonts::re
 graphics device is base R's \code{\link[grDevices:pdf]{grDevices::pdf()}} or
 \code{\link[grDevices:postscript]{grDevices::postscript()}}, which know only their own font database and
 fail on any other family.
+
+A theme usually picks its font before any device is open, and the plot may
+be saved later with \code{ggsave("plot.pdf")}, which uses \code{\link[grDevices:pdf]{grDevices::pdf()}}. So
+when it returns an installed family, \code{economist_2017_font()} also adds that
+family to the \code{\link[grDevices:pdfFonts]{grDevices::pdfFonts()}} database as an alias of Helvetica,
+and says so once per session. \code{pdf()} then draws the text in Helvetica
+instead of failing. To keep the font in a PDF, save with
+\code{ggsave(device = cairo_pdf)}. \code{\link[grDevices:postscript]{grDevices::postscript()}} can't use the alias;
+use \code{\link[grDevices:cairo_ps]{grDevices::cairo_ps()}}.
 }
 \examples{
 economist_2017_font()

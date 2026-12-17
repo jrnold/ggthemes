@@ -194,13 +194,13 @@ from the data (or the axis) to a label, with an arrowhead at the label's
 end. Draw it dashed, with \code{linetype = "dashed"}, to set labels apart from
 the bars of a bar chart.
 \item \code{geom_span_economist_2017()} marks a \strong{time period} in the panel: a pale
-shaded span with a 1pt rule along its top and its label centred above.
+shaded span with a 1pt rule along its top and its label centered above.
 \item \code{geom_period_economist_2017()} draws the thin bars below the axis that mark
 out successive periods, such as terms of office, in alternating colors,
-each labelled in its own color.
+each labeled in its own color.
 \item \code{geom_year_band_economist_2017()} draws the year band the guide uses as a
 timeline's x-axis: a cell for each year, every fifth one darker, with the
-years labelled inside it.
+years labeled inside it.
 }
 
 Positions are in data units -- years along \code{x}, the chart's own values up
@@ -213,7 +213,7 @@ in points, and keep the guide's sizes whatever the size of the figure.
 \code{geom_event_economist_2017()}: \strong{\code{x}}, \strong{\code{y}} (where the rule starts),
 \strong{\code{yend}} (where it ends, at the label), \strong{\code{label}}, \code{colour} (the
 rule's), \code{linewidth}, \code{linetype}, \code{hjust} (0, the default, sets the label
-to the right of the rule; 1 to its left; 0.5 centres it beyond the rule's
+to the right of the rule; 1 to its left; 0.5 centers it beyond the rule's
 end), \code{vjust} (for a label beside the rule: 1, the default, hangs it from
 the rule's end, its first line level with it; 0 stands it on the end, its
 last line level with it), \code{text_colour}, \code{size}, \code{family}, \code{fontface}.

@@ -45,7 +45,7 @@ economist_2024_tab <- list(print = c(3.4, 0.45), web = c(2.67, 0.27))
 #' @example inst/examples/ex-economist_2024_pal.R
 economist_2024_pal <- function(media = c("print", "web"), direction = 1) {
   media <- rlang::arg_match(media)
-  economist_2024_check_direction(direction)
+  check_direction(direction)
   spec <- ggthemes::ggthemes_data[["economist_2024"]][[media]]
   values <- spec[["qualitative"]][["value"]]
   max_n <- length(values)
@@ -89,7 +89,7 @@ economist_2024_gradient_pal <- function(
 ) {
   palette <- rlang::arg_match(palette)
   media <- rlang::arg_match(media)
-  economist_2024_check_direction(direction)
+  check_direction(direction)
   key <- switch(
     palette,
     red = "sequential_red",
@@ -111,7 +111,7 @@ economist_2024_seq_gradient_pal <- function(
   media = c("print", "web"),
   direction = 1
 ) {
-  economist_2024_check_direction(direction)
+  check_direction(direction)
   economist_2024_gradient_pal(rlang::arg_match(palette), media, direction)
 }
 
@@ -119,15 +119,8 @@ economist_2024_seq_gradient_pal <- function(
 #' @export
 # nolint next: object_length_linter.
 economist_2024_div_gradient_pal <- function(media = c("print", "web"), direction = 1) {
-  economist_2024_check_direction(direction)
+  check_direction(direction)
   economist_2024_gradient_pal("red-gray", media, direction)
-}
-
-economist_2024_check_direction <- function(direction, call = rlang::caller_env()) {
-  if (length(direction) != 1L || is.na(direction) || !direction %in% c(-1, 1)) {
-    cli::cli_abort("{.arg direction} must be 1 or -1, not {.val {direction}}.", call = call)
-  }
-  invisible(direction)
 }
 
 #' Economist color scales (2024 redesign)
@@ -503,10 +496,8 @@ economist_2024_chart <- function(
   tab = NULL
 ) {
   media <- rlang::arg_match(media)
+  economist_check_tab(tab)
   tab <- tab %||% economist_2024_tab[[media]]
-  if (!is.numeric(tab) || length(tab) != 2 || anyNA(tab) || any(tab < 0)) {
-    cli::cli_abort("{.arg tab} must be two non-negative numbers: a width and a height.")
-  }
   # The layout code measures in the 2017 guide's points.
   new_economist_chart(plot, media, footnote, number, tab * economist_2017_base, era = "2024")
 }

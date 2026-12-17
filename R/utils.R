@@ -58,6 +58,23 @@ check_pal_n_negative <- function(n, call = rlang::caller_env()) {
   }
 }
 
+# A palette or scheme name: one string, from `choices`. Without the string
+# check, a vector reaches `%in%` or `[[` and fails with a message that names
+# nothing the caller passed.
+check_choice <- function(x, choices, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
+  if (!rlang::is_string(x) || !x %in% choices) {
+    cli::cli_abort("{.arg {arg}} must be one of {.val {choices}}, not {.val {x}}.", call = call)
+  }
+  invisible(x)
+}
+
+check_direction <- function(direction, call = rlang::caller_env()) {
+  if (length(direction) != 1L || is.na(direction) || !direction %in% c(-1, 1)) {
+    cli::cli_abort("{.arg direction} must be 1 or -1, not {.val {direction}}.", call = call)
+  }
+  invisible(direction)
+}
+
 check_ggplot <- function(plot, arg = rlang::caller_arg(plot), call = rlang::caller_env()) {
   if (!ggplot2::is_ggplot(plot)) {
     cli::cli_abort("{.arg {arg}} must be a ggplot object, not {.obj_type_friendly {plot}}.", call = call)

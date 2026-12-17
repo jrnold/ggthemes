@@ -4,7 +4,14 @@
 \alias{wsj_label}
 \title{Wall Street Journal axis labels}
 \usage{
-wsj_label(..., prefix = "", suffix = "", drop_lowest = FALSE, hang = TRUE)
+wsj_label(
+  ...,
+  prefix = "",
+  suffix = "",
+  drop_lowest = FALSE,
+  hang = TRUE,
+  top = c("largest", "smallest")
+)
 }
 \arguments{
 \item{...}{Passed to \code{\link[scales:label_comma]{scales::label_comma()}}, for example \code{accuracy}. They
@@ -17,15 +24,19 @@ such as \code{"$"}.}
 \item{suffix}{A string, the symbol placed after the largest break's label,
 such as \code{"\%"}.}
 
-\item{drop_lowest}{If \code{TRUE}, blanks the lowest break. Some WSJ charts omit
-it where the axis meets the panel edge; most print it, so the default is
-\code{FALSE}.}
+\item{drop_lowest}{If \code{TRUE}, blanks the bottom break, the one at the
+other end of the axis from \code{top}. Some WSJ charts omit it where the axis
+meets the panel edge; most print it, so the default is \code{FALSE}.}
 
 \item{hang}{If \code{TRUE} (the default), hangs the suffix past the right edge of
 the other labels. The labels are then returned as plotmath expressions, so
 use \code{hang = FALSE} for text that is not an axis label, or on an x axis.
 With no \code{suffix} there is nothing to hang, and the labels look the same
 either way.}
+
+\item{top}{Which break is drawn at the top of the axis and gets the unit:
+\code{"largest"} (the default) for an ordinary axis, or \code{"smallest"} for a
+reversed one, such as \code{scale_y_reverse()}.}
 }
 \value{
 A function suitable for a scale's \code{labels} argument. It returns an
@@ -41,8 +52,8 @@ the symbol on every tick.
 \details{
 The symbol goes on the largest break, whatever the order of \code{breaks}. That
 is the topmost label on an ordinary y axis. A label function can't see the
-scale's transformation, so on a reversed axis (\code{scale_y_reverse()}) the
-symbol lands on the bottom label.
+scale's transformation, so on a reversed axis (\code{scale_y_reverse()}) use
+\code{top = "smallest"} to keep the symbol on the topmost label.
 
 The charts right-align the y labels on their numbers and let the unit hang
 outside the column: \verb{8\%} over \code{6} puts the \code{8} above the \code{6} and the \verb{\%}

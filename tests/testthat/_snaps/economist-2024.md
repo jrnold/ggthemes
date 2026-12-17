@@ -46,7 +46,7 @@
       economist_2024_chart(theme_test_plot(), tab = 1)
     Condition
       Error in `economist_2024_chart()`:
-      ! `tab` must be two non-negative numbers: a width and a height.
+      ! `tab` must be two non-negative numbers, a width and a height, or `NULL`.
 
 ---
 
@@ -54,5 +54,5 @@
       economist_2024_chart("plot")
     Condition
       Error in `economist_2024_chart()`:
-      ! `plot` must be a ggplot, not a string.
+      ! `plot` must be a ggplot object, not a string.
 

@@ -7,7 +7,7 @@
 #' `--highcharts-neutral-color-60`, and `.highcharts-grid-line` to
 #' `--highcharts-neutral-color-10`; `bg` is `--highcharts-background-color`.
 #'
-#' A `NULL` colour means the style does not override ggplot2's default, which
+#' A `NULL` color means the style does not override ggplot2's default, which
 #' is the case for the light styles.
 #' @noRd
 hc_theme_styles <- list(

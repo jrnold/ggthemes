@@ -247,6 +247,25 @@ test_that("wsj_label prints the unit on the topmost break only", {
   expect_equal(wsj_label(prefix = "$", hang = FALSE)(c(0, 100, 200)), c("0", "100", "$200"))
 })
 
+test_that("wsj_label(top = \"smallest\") puts the unit on the top of a reversed axis", {
+  expect_equal(
+    wsj_label(suffix = "%", hang = FALSE, top = "smallest")(c(0, 10, 20, 30, 40)),
+    c("0%", "10", "20", "30", "40")
+  )
+  expect_equal(
+    wsj_label(suffix = "%", hang = FALSE, drop_lowest = TRUE, top = "smallest")(c(0, 10, 20)),
+    c("0%", "10", "")
+  )
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot(data.frame(x = 1:5, y = c(0, 10, 20, 30, 40)), ggplot2::aes(x, y)) +
+      ggplot2::geom_point() +
+      ggplot2::scale_y_reverse(labels = wsj_label(suffix = "%", hang = FALSE, top = "smallest"))
+  )
+  y <- built$layout$panel_params[[1]]$y
+  expect_equal(y$get_labels()[which.max(y$break_positions())], "0%")
+  expect_error(wsj_label(top = "highest"), "top")
+})
+
 test_that("wsj_label formats the topmost break like the others", {
   # a plain paste() would render 200000 as "$2e+05"
   expect_equal(
