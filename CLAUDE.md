@@ -33,6 +33,7 @@ since several targets chain steps (`build` regenerates docs, site, and data).
 make build   # Full build: docs, site, and data
 make test    # devtools::check()
 make release-check  # devtools::check(remote = TRUE, manual = TRUE) on HEAD
+make recheck        # revdep check on GitHub Actions for the pushed branch
 make docs    # devtools::document()
 make setup   # prek install: git hooks for .pre-commit-config.yaml
 make lint    # every prek hook (lint baseline), lintr included
@@ -123,6 +124,10 @@ Work through the checklist from `usethis::use_release_issue()`. On top of it:
   `NULL/src/contrib` in the incoming check comes from Bioconductor
   repositories R doesn't resolve locally; it doesn't affect a package whose
   dependencies are all on CRAN.
+- Run `make recheck` for a reverse-dependency check on GitHub Actions
+  (r-devel/recheck, a CRAN-like Linux container). It checks the packages a
+  local macOS run can't build (Fortran, Java, X11) and takes the load off this
+  machine. Results are in the run's summary and artifacts.
 - Run `revdepcheck::revdep_check()` on the final code; run
   `revdepcheck::revdep_reset()` first if the code changed since the last run.
   `revdep/` is git- and build-ignored, but while a run is writing to it any

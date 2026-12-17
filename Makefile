@@ -18,6 +18,20 @@ release-check:
 	tmp=$$(mktemp -d) && git archive HEAD | tar -x -C "$$tmp" && cd "$$tmp" && \
 	$(RSCRIPT) -e 'devtools::check(remote = TRUE, manual = TRUE, error_on = "note")'
 
+# Reverse-dependency check on GitHub Actions (r-devel/recheck), for the current
+# branch as pushed: the run checks out GitHub's copy, not the working tree.
+# WHICH=strong skips dependents that only suggest ggthemes.
+REF ?= $(shell git branch --show-current)
+WHICH ?= most
+
+.PHONY: recheck
+recheck:
+	@if [ "$$(git rev-parse HEAD)" != "$$(git rev-parse '$(REF)@{upstream}' 2>/dev/null)" ]; then \
+	  echo "$(REF) doesn't match its pushed copy; push it first."; exit 1; fi
+	gh workflow run recheck.yaml --ref $(REF) -f which=$(WHICH)
+	@sleep 5; gh run list --workflow recheck.yaml --branch $(REF) --limit 1
+	@echo "Follow it with: gh run watch <run-id>; logs: gh run download <run-id>"
+
 .PHONY: docs
 docs:
 	$(RSCRIPT) -e 'devtools::document()'
