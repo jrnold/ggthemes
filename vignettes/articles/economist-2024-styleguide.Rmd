@@ -1,0 +1,432 @@
+---
+title: "The Economist chart style guide: 2024 onward"
+---
+
+```{r, include = FALSE}
+## Fold each chunk's code behind a "Code" toggle; output stays visible.
+local({
+  source_hook <- knitr::knit_hooks$get("source")
+  knitr::knit_hooks$set(source = function(x, options) {
+    paste0("\n\n<details><summary>Code</summary>\n\n", source_hook(x, options), "\n\n</details>\n\n")
+  })
+})
+```
+
+This article describes the print charts *The Economist* has drawn since it redesigned them in March 2024, and shows how to draw them with ggthemes.
+It is reverse-engineered from the published charts, not an official specification.
+[The Economist's charts, 2001 to 2024](economist-styles.html) compares this style with the paper's earlier ones, and [another article](economist-2017-styleguide.html) covers the conventions of the paper's 2017 house guide that ggthemes implements.
+
+Most figures redraw a published chart, cited by its code (such as `20240720_CNC447`), from values read off its image, so their data are approximate.
+They are *ggplot2* plots made with `theme_economist_2024()`, `economist_2024_pal()` and `economist_2024_chart()`.
+
+```{r setup, message = FALSE}
+## The 2024 palettes, the theme at the guide's size and the drawing helpers, shared with the child documents.
+source("economist-2024-guide.R")
+```
+
+## About this guide
+
+**What it covers.** Print charts from the issue of 30 March 2024, the first with the warm-gray ground, to August 2026.
+It leaves out Graphic Detail, the charts drawn only for the website and app, maps and tables.
+The package's `media = "web"` options draw the white-ground web charts; this guide does not describe them.
+
+**What charts cannot tell.** The charts show the conventions the paper follows, not why it follows them, who enforces them, or when it allows an exception.
+The guide draws on no interviews with the paper's staff; where it gives a reason, the reason is an inference.
+
+## How to read the rules
+
+Each rule rests on one of four kinds of evidence, and the text says which:
+
+| Evidence | How the text shows it | How firm |
+|:--|:--|:--|
+| Documented | A link to the [Economist Design System](https://design-system.economist.com/) or the [Marber color foundations](https://marber.economist.com/8e1dcf0b8/p/543b0f-colour/b/37fc5e) | The paper's own published values |
+| Counted | A share with its count, such as "92% (339 of 377 titles)" | Measured on every print chart in the sample; only for the words on the charts |
+| Observed | A chart code, such as `20240406_BRC149` | Seen on the cited charts; how often it holds is not counted |
+| Advice | A note in italics at the head of the section | ggthemes' own advice, not a convention of the paper |
+
+Only the words on the charts were counted ([Titles, subtitles and units](#titles-subtitles-and-units)); the rest of the 2024 charts have not been read chart by chart (see [Method and limitations](#method-and-limitations)).
+Read an observed convention as what the cited charts do, not as a measured rule; many rest on one or two charts, and the text words them as observations.
+
+## What changed in 2024
+
+The redesign brought a warm-gray print ground, red-first palettes and a new typeface (["Why has *The Economist* changed its typeface?"](https://www.economist.com/the-economist-explains/2024/02/07/why-has-the-economist-changed-its-typeface), 7 February 2024).
+[The Economist's charts, 2001 to 2024](economist-styles.html) sets the 2024 charts beside the earlier styles.
+
+## Sizes and type
+
+### Chart sizes
+
+The whole graphic sits on warm gray `#ECEBE0`, and the tab, headline, subtitle, plot and source share one left edge.
+The print column widths were not measured; the figures here use the widths of `economist_2017_size()` and 7pt axis labels (`base_size = 7`).
+
+### Typefaces
+
+Charts are set in Economist Sans, which is not public: `economist_2017_font()` picks the closest installed substitute (Fira Sans Condensed, then Roboto Condensed, then `"sans"`).
+Headlines and subtitles are bold; axis labels, keys and sources are in a lighter weight, so pass a light family as `base_family` to match.
+
+### Type scale
+
+`theme_economist_2024()` takes `base_size` as the axis-label size and sets the rest as multiples of it.
+The multiples were measured on the paper's web graphics files, the only charts whose type sizes could be read exactly.
+The print charts look consistent with them by eye (on `20240330_CNC083` the headline is about 1.4 times the height of the axis labels), but were not measured.
+
+| Role | Treatment | Multiple of axis-label size | At `base_size = 7` | Theme element |
+|---|---|---:|---:|---|
+| Headline | bold, black | 20/15 = 1.33 | 9.3pt | `plot.title` |
+| Subtitle | bold, black | 17/15 = 1.13 | 7.9pt | `plot.subtitle` |
+| Panel heading | bold, under a short black rule | 1.13 | 7.9pt | `strip.text` |
+| Axes, keys, annotation | light, black | 1 | 7pt | `axis.text`, `legend.text` |
+| Source and notes | light, gray | 1 | 7pt | `plot.caption` |
+
+## Anatomy of a chart
+
+On the charts cited here (for example `20240330_CNC083` and `20240406_BRC149`), a chart reads top to bottom:
+
+1. a short red tab on the top edge, at the left margin;
+2. a bold, sentence-case headline, on about a third of charts with a number box at the right (see [Notes and sources](#notes-and-sources));
+3. a bold subtitle giving place, measure and unit (counted in [Subtitles and units](#subtitles-and-units)); on two charts it is followed by a line in regular weight for the year, the scale or the selection ("2023, Log scale", `20240608_WBC240`; "Selected countries", `20240706_AMC263`);
+4. a key or panel heading, when needed;
+5. the plot;
+6. notes and source below the baseline, in gray.
+
+On every chart cited the value axis sits on the right with its labels just above the gridlines (`g24_value_axis()` here: `scale_y_continuous(position = "right")` with `guide_axis_economist_2017()`).
+Seen on `20240330_CNC083`: a black baseline with ticks below it at the year boundaries and each year's label centered between its ticks, zero as a black rule, and no panel box.
+
+```{r g24-anatomy, econ_height = 160}
+## Read in pixels off `20240330_CNC083`: 0% at y=342 and 8px a point; January 2019 at x=22 and 98px a year.
+g24_fdi_px <- data.frame(
+  x = c(28, 40, 50, 60, 70, 80, 90, 100, 107, 115, 125, 133, 143, 160, 178, 185, 200, 213, 230, 240, 250, 262, 275,
+        285, 295, 305, 313, 318, 328, 340, 352, 362, 375, 388, 400, 413, 425, 440, 448, 460, 468, 476, 484, 492, 500,
+        507, 512),
+  y = c(328, 320, 318, 312, 314, 308, 310, 310, 278, 295, 315, 327, 325, 327, 318, 302, 295, 294, 192, 177, 171, 172,
+        190, 208, 218, 224, 224, 210, 240, 265, 248, 243, 236, 236, 262, 315, 320, 335, 375, 388, 400, 430, 443, 435,
+        408, 438, 455)
+)
+g24_fdi <- data.frame(year = 2019 + (g24_fdi_px$x - 22) / 98, change = (342 - g24_fdi_px$y) / 8)
+
+g24_hook <- ggplot(g24_fdi, aes(year, change)) +
+  geom_hline(yintercept = 0, colour = g24_ink, linewidth = g24_rule) +
+  geom_line(colour = single24, linewidth = g24_line) +
+  g24_value_axis(limits = c(-21, 22), breaks = seq(-20, 20, 10), expand = c(0, 0)) +
+  scale_x_continuous(
+    limits = c(2019, 2024.5), expand = c(0, 0), guide = g24_span_axis,
+    breaks = c(2019:2023 + 0.5, 2024), minor_breaks = 2019:2024, labels = c("2019", "20", "21", "22", "23", "24")
+  ) +
+  labs(
+    title = "Spitting the hook",
+    subtitle = "China, inflows of foreign direct investment*,\n% change on a year earlier",
+    x = NULL, y = NULL,
+    caption = "*12-month moving average. Jan-Feb combined\nSources: Ministry of Commerce; Wind;\nHaver Analytics"
+  ) +
+  g24_theme()
+
+g24_chart(g24_hook)
+```
+
+Three features are not theme elements: the red tab, the short black rule over each panel heading, and the number box, a square outlined in black at the top right, level with the headline (`20240720_CNC447`, `20240406_BRC149`).
+`economist_2024_chart()` adds them to a finished plot and returns a grob, here through `g24_chart()`.
+
+### Panels
+
+Seen on three panel charts: each panel has a bold heading under a short black rule the length of the tab, sometimes with a qualifier in regular weight, and its own scale; on one, a number box heads each panel (`20250118_FBC388`, `20250531_WBC482`, `20260829_EPC023`).
+[Two series and panels](#two-series-and-panels) draws one.
+
+### Leader charts
+
+On the three leader charts checked, the chart drops the tab, sets its headline in red as a plain label of the measure, and puts the subtitle in regular weight (`20240420_LDC380`, `20240427_LDC445`, `20250621_LDC052`).
+
+```{r g24-leader, econ_height = 130}
+## Read in pixels off `20240420_LDC380`: 4% at y=200 and 120px a point; the first of each month at its tick.
+g24_ldc_px <- data.frame(
+  x = c(33, 40, 47, 55, 62, 70, 77, 85, 95, 105, 115, 120, 128, 140, 150, 160, 172, 185, 200, 212, 225, 235, 245,
+        255, 265, 275, 285, 298, 310, 320, 335, 350, 360, 370, 380, 392, 402, 412, 422, 432, 445, 455, 465, 475, 482,
+        490, 497, 503),
+  y = c(186, 190, 202, 197, 190, 195, 225, 228, 232, 230, 232, 240, 235, 230, 215, 213, 218, 208, 200, 202, 202, 210,
+        233, 205, 200, 195, 182, 183, 178, 182, 188, 200, 205, 207, 197, 180, 182, 188, 190, 190, 178, 175, 180, 165,
+        150, 152, 145, 138)
+)
+## The last reference is a month past the April tick, at the same spacing, so that April's readings fall between ticks.
+g24_month_px <- c(33, 134, 243, 347, 448, 549)
+g24_month_start <- as.Date(c("2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01"))
+g24_ldc <- data.frame(
+  date = as.Date(approx(g24_month_px, as.numeric(g24_month_start), g24_ldc_px$x)$y),
+  yield = 4 + (200 - g24_ldc_px$y) / 120
+)
+
+g24_leader <- ggplot(g24_ldc, aes(date, yield)) +
+  geom_line(colour = single24, linewidth = g24_line) +
+  geom_scale_break_economist_2017() +
+  g24_value_axis(limits = c(3.35, 4.62), breaks = c(3.5, 4, 4.5), labels = c("3.5", "4.0", "4.5"), expand = c(0, 0)) +
+  scale_x_date(
+    limits = as.Date(c("2023-12-01", "2024-04-18")), expand = c(0, 0), guide = g24_span_axis,
+    ## Month names centered in their months, and the year under the first month of each.
+    breaks = as.Date(c("2023-12-16", "2024-01-16", "2024-02-15", "2024-03-16", "2024-04-10")),
+    minor_breaks = g24_month_start[1:5], labels = c("Dec\n2023", "Jan\n2024", "Feb", "Mar", "Apr")
+  ) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "Ten-year government-bond yield", subtitle = "United States, %",
+    x = NULL, y = NULL, caption = "Source: LSEG Workspace"
+  ) +
+  g24_theme() +
+  theme(
+    plot.title = element_text(colour = accent24),
+    plot.subtitle = element_text(face = "plain")
+  )
+
+g24_chart(g24_leader, tab = c(0, 0))
+```
+
+## Color
+
+On the charts cited, red marks the focus, salmon a related or secondary series, blue and light blue the main contrast, and grays the context (`20250927_BRC540`, `20241005_EPC263`, `20250201_USC522`).
+Use only as many colors as the chart needs; ordered categories take a ramp (see [Ordered categories](#ordered-categories)).
+
+```{r g24-swatches, econ_size = "two_column", econ_height = 150}
+## The print palette, grouped by role.
+g24_swatch_rows <- list(
+  list("SERIES", p24),
+  list("REDS", c("emphasis" = accent24, "single series" = single24)),
+  list("GROUND AND INK", c(
+    "ground" = g24_ground, "ground alternate" = econ$print$bg$value[2], "grid" = g24_grid, "text" = g24_ink,
+    "source" = g24_note
+  ))
+)
+g24_swatch_data <- do.call(rbind, lapply(seq_along(g24_swatch_rows), function(r) {
+  hex <- g24_swatch_rows[[r]][[2]]
+  data.frame(group = g24_swatch_rows[[r]][[1]], row = r, col = seq_along(hex), name = toupper(names(hex)), hex = hex)
+}))
+
+ggplot(g24_swatch_data, aes(col, -row)) +
+  geom_tile(aes(fill = hex), width = 0.94, height = 0.42, colour = g24_grid, linewidth = 0.1) +
+  geom_text(aes(y = -row + 0.36, label = name), size = g24_pt(4), vjust = 0) +
+  geom_text(aes(y = -row - 0.32, label = hex), size = g24_pt(4), vjust = 1) +
+  geom_text(
+    data = unique(g24_swatch_data[c("group", "row")]), aes(x = -1.2, y = -row, label = group),
+    size = g24_pt(6), fontface = "bold", hjust = 0, inherit.aes = FALSE
+  ) +
+  scale_fill_identity() +
+  scale_x_continuous(limits = c(-1.2, 6.6), expand = c(0, 0)) +
+  labs(title = "Chart palette, print", x = NULL, y = NULL) +
+  g24_theme() +
+  g24_no_axes()
+```
+
+### Series colors
+
+The order is red, salmon, blue, light blue, dark gray, light gray: two series take red and salmon (`20250315_FNC140`), three add blue (`20240727_AMC511`), and one chart uses all six (`20240427_ASC408`).
+`economist_2024_pal("print")` returns them in that order, and `scale_colour_economist_2024()` and `scale_fill_economist_2024()` use it.
+The print values are `r paste(unname(p24), collapse = ", ")`.
+
+Two reds are used:
+
+- the **single-series red**, `r single24`, for a chart of one series (`20240330_CNC083`, `20240504_USC067`);
+- the **emphasis red**, `r accent24`, for the first of several series and for a highlighted bar, line or dot (`20241005_EPC263`, `20250927_BRC540`, `20240706_ASC302`).
+
+`economist_2024_pal()` returns the single-series red when asked for one color; two or more start with the emphasis red.
+
+The print values are the colors measured on published charts; [Appendix: how the colors were found](#appendix-how-the-colors-were-found) gives the method.
+They rest on few charts, and the blues vary from chart to chart.
+
+### Party colors
+
+On two charts, parties take the palette color nearest their own: America's Republicans red and Democrats blue (`20250118_FBC388`); Canada's Liberals red, Conservatives blue and the Bloc Québécois light blue (`20250329_EPC233`).
+A party with no palette color takes its own, as Canada's New Democrats (amber), People's Party (dark red) and Greens (green) do (`20250329_EPC233`; drawn in [Uncertainty ribbons](#uncertainty-ribbons)).
+
+### Sequential and diverging ramps
+
+The sequential red and gray ramps run from light (low) to dark (high); the diverging ramp runs from dark gray through a pale center to red.
+Use the diverging ramp only when the center has meaning: zero, parity, a target or an average.
+The ramps are reconstructions from the palette and the grounds, not ramps sampled from published charts.
+
+```{r g24-gradients, econ_size = "two_column", econ_height = 95}
+## One row per ramp, low to high.
+g24_ramp <- function(name, spec) data.frame(ramp = name, step = seq_len(nrow(spec)), hex = spec$value)
+g24_ramps <- rbind(
+  g24_ramp("Red", econ$print$sequential_red),
+  g24_ramp("Gray", econ$print$sequential_gray),
+  g24_ramp("Gray-red", econ$print$diverging)
+)
+g24_ramps$ramp <- factor(g24_ramps$ramp, levels = rev(unique(g24_ramps$ramp)))
+
+ggplot(g24_ramps, aes(step, ramp, fill = hex)) +
+  geom_tile(width = 0.94, height = 0.7) +
+  ## Each label is black or white by the luminance of its swatch.
+  geom_text(aes(label = hex, colour = I(g24_ink_on(hex))), size = g24_pt(3.6)) +
+  scale_fill_identity() +
+  scale_x_continuous(expand = c(0.01, 0)) +
+  labs(title = "Sequential and diverging ramps", x = NULL, y = NULL) +
+  g24_theme() +
+  g24_no_axes() +
+  theme(axis.text.y = element_text(hjust = 0))
+```
+
+`scale_fill_gradient_economist_2024("red")` and `"gray"` use the sequential ramps, and `scale_fill_gradient2_economist_2024()` the diverging one; `guide_colourbar_economist_2024()` draws their key.
+
+### Ordered categories
+
+Seen on `20240420_EPC345`: ordered categories take a ramp in their own order, with the focus in red at one end, named beside their lines rather than keyed.
+
+```{r g24-ordered-setup}
+## Measured on `20240420_EPC345`: the red and salmon are the palette's; the deep salmon and the four warm grays are not
+## (the lightest is not the palette's light gray `#C6C8CA`, which this chart keeps for its gridlines).
+g24_ordered <- c(
+  "Gen Z" = p24[["red"]], "Millennial" = "#E27A5E", "Gen X" = p24[["salmon"]], "Boomer" = "#C3C2B5",
+  "Silent" = "#A4A495", "Greatest" = "#8A897D", "Lost" = "#64625D"
+)
+```
+
+```{r g24-ordered-money, econ_height = 215}
+## Approximate values read to follow the chart: median income by age, one value a year from each cohort's first age.
+g24_cohort <- function(name, first, income) data.frame(cohort = name, age = first + seq_along(income) - 1, income = income)
+g24_incomes <- rbind(
+  g24_cohort("Gen Z", 15, c(36, 37.2, 38.2, 38.7, 38.5, 39, 39.3, 39.8, 40.1, 40.4, 41.1)),
+  g24_cohort("Millennial", 15, c(31.4, 32.1, 32.8, 32.4, 31.6, 31.5, 31.3, 31.7, 32.6, 34, 35.6, 37.1, 37.9, 38.1, 38.7,
+                                 39.1, 39.5, 40.1, 40.8, 41.6, 43, 43.3, 44.3, 45.1, 45, 44.5, 44.6)),
+  g24_cohort("Gen X", 15, c(25.3, 26.2, 27, 27.9, 28.4, 28.6, 28.4, 28.2, 28.5, 29.6, 30.5, 31.3, 32.2, 32.7, 33.3,
+                            33.6, 34.2, 34.6, 34.8, 35.3, 35.7, 36.2, 37, 37.7, 38.4, 39.2, 40, 40.7, 41.1, 42, 42.7,
+                            43.8, 44.7, 45.4, 46.5, 47.7, 48.9, 49.6, 50.4, 50.7, 51.2, 50.1, 46.9)),
+  g24_cohort("Boomer", 15, c(21.9, 22.6, 23.4, 24.2, 24.9, 25.4, 25.4, 25.2, 25.7, 26.4, 27, 27.3, 27.3, 27.2, 27.6,
+                             27.8, 27.8, 28, 28.3, 28.9, 29.9, 30.7, 31.6, 32.5, 33.5, 34.4, 35.3, 36.2, 36.9, 38,
+                             38.8, 39.6, 40.3, 41.1, 41.8, 42.3, 43, 43.3, 43.7, 44, 44.5, 44.9, 44.7, 44.2, 44,
+                             43.6, 43, 42.6, 42, 41.5, 41.8, 41.6, 41.6, 41.2, 41.6, 41.4, 41, 40.9, 41, 40.1, 37.5)),
+  g24_cohort("Silent", 18, c(17.1, 18, 18.7, 18.6, 18.8, 19.5, 19.6, 20.1, 20.5, 20.6, 20.9, 21, 21.4, 21.6, 21.9,
+                             22.2, 22.7, 23.2, 24, 24.8, 25.8, 26.7, 27.4, 28.4, 29.4, 30.3, 31.3, 32.2, 33, 33.8,
+                             34.2, 34.8, 35.3, 35.7, 35.9, 36.6, 36.7, 36.8, 36.9, 37.1, 36.7, 36.4, 35.9, 35.6,
+                             34.7, 34.8, 34.5, 34, 33.7, 34, 33.7, 33.2, 32.2, 32.4, 32, 32, 31.5, 31.4, 31.1, 30.8,
+                             30.7, 30.3, 29.3, 28.9, 28.6, 28.2, 28, 27.8)),
+  g24_cohort("Greatest", 37, c(18.4, 19.5, 20, 20.8, 21.8, 22.6, 23.4, 24.4, 25.3, 26.2, 26.6, 27.2, 27.9, 28.1, 28.5,
+                               29, 29.1, 29.1, 29, 28.9, 28.7, 28.4, 27.9, 27.3, 26.6, 26.1, 25.9, 25.5, 25, 24.5, 24,
+                               24, 23.7, 23.3, 23.4, 23.3, 23.3, 23.1, 23.1, 22.8, 22.9, 22.7, 22.8, 23.1, 21.9,
+                               21.2, 20.9, 21.1, 22.5, 21.4, 20.5, 20.5, 20)),
+  g24_cohort("Lost", 63, c(17.8, 17.3, 16.2, 15.6, 15.2, 14.8, 14.7, 14.6, 14.4, 14.6, 14.7, 14.6, 14.5, 14.5, 14.6,
+                           14.9, 14.9, 14.8, 15.2, 15.4, 15.7, 16.2, 16.5, 16.8, 17.4, 17.1, 17.9))
+)
+g24_incomes$cohort <- factor(g24_incomes$cohort, levels = names(g24_ordered))
+
+## The names, set left-aligned with the birth years under them; the focus in bold.
+g24_cohort_names <- data.frame(
+  label = c("Gen Z (born\n1997-2012)", "Millennial\n(1981-96)", "Gen X\n(1965-80)", "Boomer\n(1946-64)",
+            "Silent\n(1928-45)", "Greatest\n(1901-27)", "Lost\n(1883-1900)"),
+  x = c(13.2, 32.2, 58.1, 73.4, 13.2, 36.1, 70.3), y = c(45.2, 52.6, 52.6, 44.3, 12, 12.6, 8.9),
+  face = c("bold", rep("plain", 6))
+)
+## Where a name stands on a gridline, the gridline stops.
+g24_cohort_gaps <- data.frame(
+  y = c(50, 50, 10, 10, 10), from = c(32, 54.6, 13.2, 35.8, 66.7), to = c(46.4, 67.4, 22.4, 50.2, 90)
+)
+
+g24_money <- ggplot(g24_incomes, aes(age, income, colour = cohort, group = cohort)) +
+  geom_gridline_economist_2024(seq(10, 50, 10), 13.1, 90, g24_cohort_gaps, base_size = g24_size) +
+  geom_line(linewidth = g24_line) +
+  ## Millennials' name has no room beside the end of their line: a leader runs down to it, ending in a dot.
+  annotate("segment", x = 38.2, xend = 38.2, y = 49.6, yend = 45.5, colour = g24_ink, linewidth = g24_rule) +
+  annotate("point", x = 38.2, y = 45.3, colour = g24_ink, size = g24_pt(2.2)) +
+  geom_text(data = g24_cohort_names, aes(x, y, label = label, fontface = face), colour = g24_ink, hjust = 0,
+            lineheight = 0.95, size = g24_text, inherit.aes = FALSE) +
+  scale_colour_manual(values = g24_ordered, guide = "none") +
+  g24_value_axis(limits = c(0, 55.8), breaks = seq(0, 50, 10), expand = c(0, 0), oob = scales::oob_keep) +
+  scale_x_continuous(limits = c(13.1, 90), expand = c(0, 0), breaks = c(15, seq(20, 80, 10), 89)) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "He’s got money, but not too much",
+    subtitle = "United States, median income after\ntaxes and transfers*, $’000, 2019 prices",
+    x = "Age, years", y = NULL, caption = "Source: Federal Reserve\nworking paper"
+  ) +
+  g24_theme() +
+  theme(panel.grid.major.y = element_blank(), axis.title.x = element_text(hjust = 0.5))
+
+g24_chart(g24_money, footnote = "*Adjusted by\nhousehold size", number = 4)
+```
+
+```{r g24-bars, child = "_2024-guide-bars.Rmd"}
+```
+
+```{r g24-lines, child = "_2024-guide-lines.Rmd"}
+```
+
+```{r g24-dots, child = "_2024-guide-dots.Rmd"}
+```
+
+```{r g24-annotations, child = "_2024-guide-annotations.Rmd"}
+```
+
+```{r g24-words, child = "_2024-guide-words.Rmd"}
+```
+
+## Production recipe
+
+```{r g24-production-recipe, eval = FALSE}
+p <- ggplot(data, aes(date, value)) +
+  geom_line(colour = economist_2024_pal("print")(1)) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right") +
+  labs(
+    title = "A short headline",
+    subtitle = "Place, measure, unit",
+    x = NULL,
+    y = NULL,
+    caption = "*Note, if any\nSource: Organisation or dataset"
+  ) +
+  theme_economist_2024(media = "print", base_family = "Economist Sans")
+
+economist_2024_chart(p, "print")
+```
+
+*The checklist is ggthemes' advice, not a convention of the paper.*
+
+Before export, check:
+
+- Does the headline say what matters, in four words or so?
+- Does the subtitle give place, measure and unit, and the period where the axis does not?
+- Is red on the focus, and only there?
+- Are lines named beside their ends, with a key only where they are too many or too tangled?
+- Do bars start at zero?
+- Are forecasts and uncertainty marked?
+- Do headline, plot and source share a left edge?
+- Can a reader tell the important series apart without their color? Salmon and light gray are fills, too pale for small text.
+
+## Method and limitations
+
+The corpus holds images of print charts from 2012 to 2026.
+Its print charts from the issue of 30 March 2024 on are mostly from April to August 2024: after that, print images leave the web archive and charts were collected one by one.
+Left out were the Graphic Detail pages, the web daily charts, and the white-ground charts of the special reports, Technology Quarterly and World in Brief (chart codes `WO`, `DA`, `SR`, `TQ` and `IB`).
+
+**What was measured.** Colors were counted from the indexed color tables of the chart PNGs (see [Appendix: how the colors were found](#appendix-how-the-colors-were-found)).
+Type sizes come from the paper's web graphics files, as [Type scale](#type-scale) says.
+Everything else (chart types, axes, keys, labels, annotations) was read from the cited charts, and the figures redraw them from values read off their images.
+
+**The words.** The counts in [Titles, subtitles and units](#titles-subtitles-and-units) come from every print chart in the corpus from the issue of 30 March 2024 to August 2026, `r g24w_n` charts after the exclusions above and after dropping second copies of a chart filed under another code.
+Each chart's title, subtitle, notes, source, number box, panel headings, value and date labels were transcribed from its image by Claude.
+As a spot check, those fields were compared by hand with the images for eight charts, and no discrepancy was found; eight charts cannot bound the error rate.
+Each title's kind was classified by Claude from the title and its subtitle; the line between an idiom, a pun and a verdict is soft, so treat those shares as approximate.
+`economist-2024/words.csv` holds the counts only.
+
+**What was not done.**
+Outside the words, no convention was counted, and no reading was coded twice, so the guide gives no other shares and no agreement scores.
+No rule was checked on charts held out from the ones it was drawn from.
+No chart was redrawn from the guide alone by someone who had not seen the original.
+
+**How to make it firmer.** Read a stratified sample of 2024 print charts chart by chart, as [The classic Economist chart style](economist-classic-styleguide.html) does, and replace each observed rule with a share and its count.
+
+## Appendix: how the colors were found
+
+Exact colors were counted from the indexed color tables of the corpus's print PNGs.
+
+The print colors are not screen colors converted for press: any common press profile (SWOP, FOGRA39, GRACoL and others) applied to the paper's screen palette misses the print colors by a median CIEDE2000 of 5.2 to 5.8, and warm screen grays cannot become the neutral print grays.
+Each print color is instead close to a simple CMYK build rendered through U.S. Web Coated (SWOP) v2, the profile used for the paper's earlier print charts since 2015.
+The red is 0/100/100/0, the brand guide's print specification for Economist Red (screen value `#E3120B`), which SWOP renders as `#ED1C24`.
+The single-series red and salmon are tints of the same build, and the grays are black ink alone.
+
+```{r g24-print-cmyk, echo = FALSE}
+knitr::kable(
+  econ$print$palette[c("name", "cmyk", "hex", "observed", "delta_e", "confidence")],
+  col.names = c("Color", "CMYK", "SWOP rendering", "Observed", "CIEDE2000", "Confidence"),
+  align = "llllrl"
+)
+```
+
+The builds are inferences: the simplest build that comes closest to each observed color.
+Only the red and dark gray are reproduced exactly; the CIEDE2000 column gives the remaining difference, blue is the least certain, and no build comes near the text color.
+So the palettes and scales draw the observed colors, not the SWOP renderings.
+The ground, `#ECEBE0`, is close to but not the design system's Los Angeles 90, `#EBE9E0`.
+The table is `ggthemes_data$economist_2024$print$palette`; `data-raw/economist_2024_swop.R` reproduces it.

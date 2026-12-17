@@ -29,3 +29,7 @@ thm = "thm"
 canva = "canva"
 # Stata's "vlarge" size name
 vlarge = "vlarge"
+# "PNGs": typos splits it and reads "PN" as a typo for "ON"
+PN = "PN"
+# Quoted from the 2017 Economist style guide with [sic]
+lengthly = "lengthly"
