@@ -52,7 +52,14 @@ the symbol on every tick.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">wsj_label</span><span class="op">(</span><span class="va">...</span>, prefix <span class="op">=</span> <span class="st">""</span>, suffix <span class="op">=</span> <span class="st">""</span>, drop_lowest <span class="op">=</span> <span class="cn">FALSE</span>, hang <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">wsj_label</span><span class="op">(</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  prefix <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  suffix <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  drop_lowest <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  hang <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  top <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"largest"</span>, <span class="st">"smallest"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -76,9 +83,9 @@ such as <code>"%"</code>.</p></dd>
 
 
 <dt id="arg-drop-lowest">drop_lowest<a class="anchor" aria-label="anchor" href="#arg-drop-lowest"></a></dt>
-<dd><p>If <code>TRUE</code>, blanks the lowest break. Some WSJ charts omit
-it where the axis meets the panel edge; most print it, so the default is
-<code>FALSE</code>.</p></dd>
+<dd><p>If <code>TRUE</code>, blanks the bottom break, the one at the
+other end of the axis from <code>top</code>. Some WSJ charts omit it where the axis
+meets the panel edge; most print it, so the default is <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-hang">hang<a class="anchor" aria-label="anchor" href="#arg-hang"></a></dt>
@@ -87,6 +94,12 @@ the other labels. The labels are then returned as plotmath expressions, so
 use <code>hang = FALSE</code> for text that is not an axis label, or on an x axis.
 With no <code>suffix</code> there is nothing to hang, and the labels look the same
 either way.</p></dd>
+
+
+<dt id="arg-top">top<a class="anchor" aria-label="anchor" href="#arg-top"></a></dt>
+<dd><p>Which break is drawn at the top of the axis and gets the unit:
+<code>"largest"</code> (the default) for an ordinary axis, or <code>"smallest"</code> for a
+reversed one, such as <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -99,8 +112,8 @@ expression vector when <code>hang</code> is <code>TRUE</code> and a character ve
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The symbol goes on the largest break, whatever the order of <code>breaks</code>. That
 is the topmost label on an ordinary y axis. A label function can't see the
-scale's transformation, so on a reversed axis (<code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse()</a></code>) the
-symbol lands on the bottom label.</p>
+scale's transformation, so on a reversed axis (<code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse()</a></code>) use
+<code>top = "smallest"</code> to keep the symbol on the topmost label.</p>
 <p>The charts right-align the y labels on their numbers and let the unit hang
 outside the column: <code>8%</code> over <code>6</code> puts the <code>8</code> above the <code>6</code> and the <code>%</code>
 out toward the plot, and <code>$120</code> over <code>100</code> hangs the <code>$</code> to the left.

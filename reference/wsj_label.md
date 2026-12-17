@@ -8,7 +8,14 @@ rather than repeating the symbol on every tick.
 ## Usage
 
 ``` r
-wsj_label(..., prefix = "", suffix = "", drop_lowest = FALSE, hang = TRUE)
+wsj_label(
+  ...,
+  prefix = "",
+  suffix = "",
+  drop_lowest = FALSE,
+  hang = TRUE,
+  top = c("largest", "smallest")
+)
 ```
 
 ## Arguments
@@ -33,8 +40,9 @@ wsj_label(..., prefix = "", suffix = "", drop_lowest = FALSE, hang = TRUE)
 
 - drop_lowest:
 
-  If `TRUE`, blanks the lowest break. Some WSJ charts omit it where the
-  axis meets the panel edge; most print it, so the default is `FALSE`.
+  If `TRUE`, blanks the bottom break, the one at the other end of the
+  axis from `top`. Some WSJ charts omit it where the axis meets the
+  panel edge; most print it, so the default is `FALSE`.
 
 - hang:
 
@@ -43,6 +51,13 @@ wsj_label(..., prefix = "", suffix = "", drop_lowest = FALSE, hang = TRUE)
   use `hang = FALSE` for text that is not an axis label, or on an x
   axis. With no `suffix` there is nothing to hang, and the labels look
   the same either way.
+
+- top:
+
+  Which break is drawn at the top of the axis and gets the unit:
+  `"largest"` (the default) for an ordinary axis, or `"smallest"` for a
+  reversed one, such as
+  [`scale_y_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html).
 
 ## Value
 
@@ -56,7 +71,7 @@ The symbol goes on the largest break, whatever the order of `breaks`.
 That is the topmost label on an ordinary y axis. A label function can't
 see the scale's transformation, so on a reversed axis
 ([`scale_y_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html))
-the symbol lands on the bottom label.
+use `top = "smallest"` to keep the symbol on the topmost label.
 
 The charts right-align the y labels on their numbers and let the unit
 hang outside the column: `8%` over `6` puts the `8` above the `6` and

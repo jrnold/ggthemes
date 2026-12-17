@@ -42,7 +42,7 @@ economist_2017_chart(
 - number:
 
   The chart's number, or `NULL` for none, drawn bold in a 10pt box at
-  the top right of the chart, white on the box colour (p.25).
+  the top right of the chart, white on the box color (p.25).
 
 - tab:
 
@@ -122,6 +122,10 @@ p <- ggplot(economics, aes(date, psavert)) +
   )
 
 economist_2017_chart(p + theme_economist_2017("web", base_size = 7), "web")
+#> ℹ `grDevices::pdf()` can't embed "Fira Sans Condensed", so it draws that font
+#>   as Helvetica.
+#>   Save with `ggsave(device = cairo_pdf)` to keep the font in a PDF.
+#> This message is displayed once per session.
 
 
 ## Panel charts get a red marker above each heading

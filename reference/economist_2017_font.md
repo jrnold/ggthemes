@@ -43,6 +43,20 @@ the open graphics device is base R's
 [`grDevices::postscript()`](https://rdrr.io/r/grDevices/postscript.html),
 which know only their own font database and fail on any other family.
 
+A theme usually picks its font before any device is open, and the plot
+may be saved later with `ggsave("plot.pdf")`, which uses
+[`grDevices::pdf()`](https://rdrr.io/r/grDevices/pdf.html). So when it
+returns an installed family, `economist_2017_font()` also adds that
+family to the
+[`grDevices::pdfFonts()`](https://rdrr.io/r/grDevices/postscriptFonts.html)
+database as an alias of Helvetica, and says so once per session.
+[`pdf()`](https://rdrr.io/r/grDevices/pdf.html) then draws the text in
+Helvetica instead of failing. To keep the font in a PDF, save with
+`ggsave(device = cairo_pdf)`.
+[`grDevices::postscript()`](https://rdrr.io/r/grDevices/postscript.html)
+can't use the alias; use
+[`grDevices::cairo_ps()`](https://rdrr.io/r/grDevices/cairo.html).
+
 ## See also
 
 Other economist 2017:

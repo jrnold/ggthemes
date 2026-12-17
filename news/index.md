@@ -4,6 +4,10 @@
 
 ### Breaking changes
 
+- ggthemes now requires ggplot2 4.0.0 or later, for its theme palettes
+  and geom defaults
+  ([\#287](https://github.com/jrnold/ggthemes/issues/287)).
+
 - [`theme_wsj()`](https://jrnold.github.io/ggthemes/reference/theme_wsj.md)
   is redesigned to match the Wall Street Journal’s charts of 2010–2014,
   so existing plots look different: a plain subtitle, no axis titles,
@@ -19,13 +23,9 @@
   and
   [`scale_fill_wsj()`](https://jrnold.github.io/ggthemes/reference/scale_wsj.md)
   now default to the `"categorical"` palette rather than `"colors6"`.
-  Use `palette = "colors6"` for the old colors, which warns because that
-  palette is now deprecated and has no like-for-like replacement
+  Use `palette = "colors6"` for the old colors; that palette is now
+  soft-deprecated and has no like-for-like replacement
   ([\#299](https://github.com/jrnold/ggthemes/issues/299)).
-
-- ggthemes now requires ggplot2 4.0.0 or later, for its theme palettes
-  and geom defaults
-  ([\#287](https://github.com/jrnold/ggthemes/issues/287)).
 
 - Themes now set their own palettes as the defaults for discrete scales,
   so `p + theme_economist()` draws in the Economist’s colors without
@@ -148,7 +148,19 @@
   have a base pch, so `overlap = FALSE` supports two values (it was
   three); `unicode = TRUE` draws all five, best with the font from
   [`register_shapes_font()`](https://jrnold.github.io/ggthemes/reference/register_shapes_font.md).
-  The rows of `ggthemes_data$shapes$cleveland` change to match.
+  The rows of `ggthemes_data$shapes$cleveland` change to match. To keep
+  the old `overlap = TRUE` symbols, use
+  `scale_shape_manual(values = c(1, 3, 60, 83))`; the old
+  `overlap = FALSE` set can’t be restored
+  ([\#290](https://github.com/jrnold/ggthemes/issues/290)).
+
+- In `` ggthemes_data$tableau$`shape-palettes` ``, the shape sets
+  `"Arrows"`, `"Thin Arrows"`, `"Gender"` and `"Bug Tracking"` are
+  renamed `"arrows"`, `"thin-arrows"`, `"gender"` and `"bug-tracking"`,
+  the ids
+  [`tableau_shape_pal()`](https://jrnold.github.io/ggthemes/reference/tableau_shape_pal.md)
+  takes. Code that reads them by the old names must use the new ones
+  ([\#290](https://github.com/jrnold/ggthemes/issues/290)).
 
 - [`scale_colour_tableau()`](https://jrnold.github.io/ggthemes/reference/scale_color_tableau.md),
   [`scale_fill_tableau()`](https://jrnold.github.io/ggthemes/reference/scale_color_tableau.md),
@@ -191,43 +203,160 @@
     sized in base sizes, not in lines, so they shrink with `base_size`.
   - Panel headings are flush left and 1.15 base sizes (was 1.25).
 
-- [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md)
-  gives five and six series the colours the paper’s print charts of 2012
-  to 2015 used most: gray is now the fifth colour and light green the
-  sixth, where they were light green and dark green. Charts with five or
-  six filled series look different.
+  The previous layout can’t be restored
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
 
-- The classic Economist colours used by
+- [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md)
+  gives five and six series the colors the paper’s print charts of 2012
+  to 2015 used most: gray is now the fifth color and light green the
+  sixth, where they were light green and dark green. Charts with five or
+  six filled series look different; for the old order, pass the colors
+  to
+  [`scale_fill_manual()`](https://ggplot2.tidyverse.org/reference/scale_manual.html)
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- The classic Economist colors used by
   [`theme_economist()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
   and
   [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md)
   change to the paper’s print specs, inferred as CMYK and rendered
   through US Web Coated SWOP, as the web images of the print charts
   usually showed them; the old values were sampled from charts of 2012,
-  which went through a different export that shifted every colour. The
+  which went through a different export that shifted every color. The
   changes are small (the blues, grays, greens and the ground move by a
-  few units of colour difference), and the tab red is now Economist Red,
+  few units of color difference), and the tab red is now Economist Red,
   `#e3120b`. The rows of `ggthemes_data$economist$fg` and `$bg` keep
-  their names and order.
+  their names and order
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
 
 ### New features
+
+- New
+  [`theme_economist_2017()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2017.md),
+  [`economist_2017_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_pal.md),
+  [`economist_2017_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_gradient_pal.md),
+  [`scale_colour_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md),
+  [`scale_fill_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
+  and their continuous `_c` versions implement *The Economist visual
+  styleguide* (v1.2, 4 May 2017), the design the paper used from 2017
+  until its 2024 redesign, for both print and web
+  (`media = c("print", "web")`). They sit alongside
+  [`theme_economist()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
+  and
+  [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md),
+  which keep the classic style. Print and web use the same palettes, as
+  the guide’s own web charts do: the guide’s five per-chart-type color
+  orders (`type`) and its two high-contrast supporting sets (`set`); the
+  continuous scales use the guide’s equal-lightness ramps. Every size in
+  the theme, including rule weights, margins and panel spacing, is
+  relative to `base_size`, the size of the axis labels; use
+  `base_size = 7` for the guide’s own sizes. The default font is
+  [`economist_2017_font()`](https://jrnold.github.io/ggthemes/reference/economist_2017_font.md):
+  the first installed of Fira Sans Condensed and Roboto Condensed, the
+  closest open substitutes for the guide’s Econ Sans Condensed, and
+  otherwise `"sans"`. It also returns `"sans"` when the open device is
+  base R’s [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) or
+  [`postscript()`](https://rdrr.io/r/grDevices/postscript.html), which
+  cannot draw other families, and it registers the font it picks with
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) as Helvetica, so
+  `ggsave("plot.pdf")` works; save with `device = cairo_pdf` to keep the
+  font ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New
+  [`geom_label_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_label_economist_2017.md)
+  draws the 2017 styleguide’s text blocks: a label in a shaded box with
+  a pointer on one side, sized in points to the guide’s specification.
+  `annotate("label_economist_2017", ...)` adds a single one
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New timeline layers for the 2017 styleguide’s timelines:
+  [`geom_event_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  (a dated event: a rule with an arrowhead to its label),
+  [`geom_span_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  (a shaded period in the panel),
+  [`geom_period_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  (thin alternating bars for successive periods, such as terms of
+  office) and
+  [`geom_year_band_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
+  (the year band used as a timeline’s x-axis)
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New
+  [`guide_axis_economist_2017()`](https://jrnold.github.io/ggthemes/reference/guide_axis_economist_2017.md)
+  draws value-axis labels the way *The Economist* does: inside the
+  panel, just above their gridlines and flush with its edge
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New
+  [`economist_2017_chart()`](https://jrnold.github.io/ggthemes/reference/economist_2017_chart.md)
+  finishes a plot as an Economist chart. It draws what a theme cannot
+  set: the red tab above the title, the red rule across the top of a web
+  chart and a red marker above each panel heading. It also lays the plot
+  out as the guide does: a web chart’s key beside the title, y-axis
+  titles above the panel, and end-of-axis labels kept within it. It
+  takes a `footnote`, set ranged right on the source line, a `number`
+  for the guide’s number box, and the `tab` size
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New
+  [`economist_2017_size()`](https://jrnold.github.io/ggthemes/reference/economist_2017_size.md)
+  returns the guide’s chart sizes (1, 2 and 3 columns, leader, Free
+  exchange, Espresso and the special-report grid) in inches or points,
+  for [`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
+  or knitr, and
+  [`economist_2017_footnote()`](https://jrnold.github.io/ggthemes/reference/economist_2017_footnote.md)
+  returns the guide’s footnote symbols in order of use (`*`, `†`, `‡`,
+  `§`, `**`, …)
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New
+  [`geom_scale_break_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_scale_break_economist_2017.md)
+  draws the styleguide’s broken-scale mark (p.25), a small zigzag on a
+  y-axis that does not start at zero. It is decoration, not a
+  transformation: truncate the axis with the scale’s `limits` and add
+  the layer to declare it
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- New
+  [`economist_2017_year()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
+  and
+  [`economist_2017_year_format()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
+  label a dated axis as *The Economist* does, with years shortened to
+  two digits except the first label and each century
+  (`1948 52 56 ... 96 2000 04`)
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
+
+- `ggthemes_data` gains `economist_2017`, the colors of the 2017
+  styleguide for print and web, with its chart sizes, typefaces and
+  footnote symbols, and every swatch of the print palette on p.11 with
+  the CMYK it specifies and its sRGB conversion through ISO Coated v2
+  (FOGRA39), the guide’s own color space, from which the print palettes
+  and theme colors are drawn; and `economist_design_system`, the color
+  tokens of *The Economist*’s current Design System and of Marber, with
+  derived lightness ramps for nine color families
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
 
 - New
   [`theme_economist_2024()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2024.md),
   [`economist_2024_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_pal.md),
   [`economist_2024_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md),
-  [`scale_colour_economist_2024()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2024.md)
-  and friends, and
+  [`economist_2024_seq_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md),
+  [`economist_2024_div_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2024_gradient_pal.md),
+  `scale_*_economist_2024()`, `scale_*_gradient_economist_2024()`,
+  `scale_*_gradient2_economist_2024()` and
   [`economist_2024_chart()`](https://jrnold.github.io/ggthemes/reference/economist_2024_chart.md)
   draw charts in the style *The Economist* has used since its redesign
   of March 2024: a warm gray print or white web ground, red first, a
   20/17/15 type scale and a short red tab. The colors are provisional
   and will be updated when a better corpus of examples is available.
-  [`guide_colourbar_economist_2024()`](https://jrnold.github.io/ggthemes/reference/guide_colourbar_economist_2024.md),
+  [`guide_colourbar_economist_2024()`](https://jrnold.github.io/ggthemes/reference/guide_colourbar_economist_2024.md)
+  (or
+  [`guide_colorbar_economist_2024()`](https://jrnold.github.io/ggthemes/reference/guide_colourbar_economist_2024.md)),
   the default guide of the continuous 2024 scales, draws a long, thin
   colorbar with its labels above it. It sets its own shape over the
   plot’s theme and is intended only for use with
-  [`theme_economist_2024()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2024.md).
+  [`theme_economist_2024()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2024.md)
+  ([\#277](https://github.com/jrnold/ggthemes/issues/277)).
 
 - New
   [`geom_ribbon_economist_2024()`](https://jrnold.github.io/ggthemes/reference/geom_ribbon_economist_2024.md)
@@ -269,7 +398,7 @@
   label a value axis as the classic charts did: negative values without
   minus signs, and a “+” and “–” on either side of zero.
 
-- `ggthemes_data$economist` gains a `"coral"` series colour (`#f15a40`),
+- `ggthemes_data$economist` gains a `"coral"` series color (`#f15a40`),
   used in the print charts from 2015, `"economist red"` (`#e3120b`) and
   `"number box"` (`#518fa6`) in `bg`, and `palette`, the classic
   palette’s inferred CMYK specs with their screen colours and a
@@ -304,7 +433,8 @@
 
 - New
   [`wsj_label()`](https://jrnold.github.io/ggthemes/reference/wsj_label.md)
-  puts the unit on the topmost axis label only, as WSJ charts do
+  puts the unit on the topmost axis label only, as WSJ charts do. Use
+  `top = "smallest"` on a reversed axis
   ([\#299](https://github.com/jrnold/ggthemes/issues/299)).
 
 - New
@@ -399,10 +529,8 @@
   gain Tableau’s `"kpi"`, `"arrows"`, `"thin-arrows"`, `"gender"`,
   `"weather"` and `"bug-tracking"` shape palettes. All but `"kpi"` have
   fewer than two shapes with a base pch, so they need `unicode = TRUE`
-  and give an error saying so without it. In
-  `` ggthemes_data$tableau$`shape-palettes` `` these sets are renamed to
-  the same lowercase ids (they were `"Arrows"`, `"Thin Arrows"`,
-  `"Gender"` and `"Bug Tracking"`).
+  and give an error saying so without it
+  ([\#290](https://github.com/jrnold/ggthemes/issues/290)).
 
 - New
   [`geom_point_glyph()`](https://jrnold.github.io/ggthemes/reference/geom_point_glyph.md)
@@ -413,8 +541,12 @@
   with
   [`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html).
   Other devices draw the shapes as ordinary points in the registered
-  font family. [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) files
-  refer to the font without embedding it; new
+  font family, except
+  [`postscript()`](https://rdrr.io/r/grDevices/postscript.html), and
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) before R 4.3, which
+  draw base `pch` symbols and warn.
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) files refer to the
+  font without embedding it; new
   [`embed_shapes_font()`](https://jrnold.github.io/ggthemes/reference/embed_shapes_font.md)
   embeds it.
 
@@ -445,11 +577,6 @@
 
 ### Minor improvements and fixes
 
-- [`economist_2017_year()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
-  writes the first year of a new century in full when no century
-  boundary is labeled, so `c(1970, 1990, 2010)` gives “1970”, “90”,
-  “2010”, where the last was “10”.
-
 - `theme_wsj(color)` is soft-deprecated in favor of `paper`, which
   offers the five fields measured on the charts. `"brown"` is now called
   `"ivory"`. `"green"` and `"blue"` still work, with a warning; their
@@ -469,9 +596,9 @@
   [`cleveland_shape_pal()`](https://jrnold.github.io/ggthemes/reference/cleveland_shape_pal.md)
   or
   [`scale_shape_cleveland()`](https://jrnold.github.io/ggthemes/reference/scale_shape_cleveland.md)
-  without `unicode` is deprecated. `unicode` still defaults to `FALSE`,
-  and will default to `TRUE` in ggthemes 9.0.0, so that both symbol sets
-  draw all five shapes.
+  without `unicode` is soft-deprecated. `unicode` still defaults to
+  `FALSE`, and will default to `TRUE` in ggthemes 9.0.0, so that both
+  symbol sets draw all five shapes.
 
 - [`scale_colour_colorblind()`](https://jrnold.github.io/ggthemes/reference/colorblind.md)
   now always warns that it is deprecated; use
@@ -521,17 +648,16 @@
   works, with a deprecation warning
   ([\#287](https://github.com/jrnold/ggthemes/issues/287)).
 
-- Deprecate
-  [`smart_digits()`](https://jrnold.github.io/ggthemes/reference/smart_digits.md)
+- [`smart_digits()`](https://jrnold.github.io/ggthemes/reference/smart_digits.md)
   and
-  [`smart_digits_format()`](https://jrnold.github.io/ggthemes/reference/smart_digits.md).
-  Use
-  [`scales::label_number()`](https://scales.r-lib.org/reference/label_number.html)
-  instead. Until they are removed, they round to the smallest gap
-  between values rather than to the range, so evenly spaced breaks stay
-  distinct: `smart_digits(c(0, 25, 50, 75, 100))` returns
-  `"0" "25" "50" "75" "100"`, not `"0" "0" "0" "100" "100"`, and
-  `smart_digits(0)` returns `"0"`, not `NaN`.
+  [`smart_digits_format()`](https://jrnold.github.io/ggthemes/reference/smart_digits.md)
+  are deprecated in favor of
+  [`scales::label_number()`](https://scales.r-lib.org/reference/label_number.html).
+  Until they are removed, they round to the smallest gap between values,
+  so evenly spaced breaks stay distinct:
+  `smart_digits(c(0, 25, 50, 75, 100))` no longer returns
+  `"0" "0" "0" "100" "100"`
+  ([\#286](https://github.com/jrnold/ggthemes/issues/286)).
 
 - The
   [`theme_solarized()`](https://jrnold.github.io/ggthemes/reference/theme_solarized.md)
@@ -655,100 +781,6 @@
 - [`theme_solarized_2()`](https://jrnold.github.io/ggthemes/reference/theme_solarized.md)
   now colors its axis lines. A typo in the color name left them unset
   ([\#272](https://github.com/jrnold/ggthemes/issues/272)).
-
-- New
-  [`theme_economist_2017()`](https://jrnold.github.io/ggthemes/reference/theme_economist_2017.md),
-  [`economist_2017_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_pal.md),
-  [`economist_2017_gradient_pal()`](https://jrnold.github.io/ggthemes/reference/economist_2017_gradient_pal.md),
-  [`scale_colour_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md),
-  [`scale_fill_economist_2017()`](https://jrnold.github.io/ggthemes/reference/scale_economist_2017.md)
-  and their continuous `_c` versions implement *The Economist visual
-  styleguide* (v1.2, 4 May 2017), the design the paper used from 2017
-  until its 2024 redesign, for both print and web
-  (`media = c("print", "web")`). They sit alongside
-  [`theme_economist()`](https://jrnold.github.io/ggthemes/reference/theme_economist.md)
-  and
-  [`economist_pal()`](https://jrnold.github.io/ggthemes/reference/economist_pal.md),
-  which keep the classic style. Print and web use the same palettes, as
-  the guide’s own web charts do: the guide’s five per-chart-type color
-  orders (`type`) and its two high-contrast supporting sets (`set`); the
-  continuous scales use the guide’s equal-lightness ramps. Every size in
-  the theme, including rule weights, margins and panel spacing, is
-  relative to `base_size`, the size of the axis labels; use
-  `base_size = 7` for the guide’s own sizes. The default font is
-  [`economist_2017_font()`](https://jrnold.github.io/ggthemes/reference/economist_2017_font.md):
-  the first installed of Fira Sans Condensed and Roboto Condensed, the
-  closest open substitutes for the guide’s Econ Sans Condensed, and
-  otherwise `"sans"`. It also returns `"sans"` when the open device is
-  base R’s [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) or
-  [`postscript()`](https://rdrr.io/r/grDevices/postscript.html), which
-  cannot draw other families.
-
-- New
-  [`geom_label_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_label_economist_2017.md)
-  draws the 2017 styleguide’s text blocks: a label in a shaded box with
-  a pointer on one side, sized in points to the guide’s specification.
-  `annotate("label_economist_2017", ...)` adds a single one.
-
-- New timeline layers for the 2017 styleguide’s timelines:
-  [`geom_event_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
-  (a dated event: a rule with an arrowhead to its label),
-  [`geom_span_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
-  (a shaded period in the panel),
-  [`geom_period_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
-  (thin alternating bars for successive periods, such as terms of
-  office) and
-  [`geom_year_band_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_timeline_economist_2017.md)
-  (the year band used as a timeline’s x-axis).
-
-- New
-  [`guide_axis_economist_2017()`](https://jrnold.github.io/ggthemes/reference/guide_axis_economist_2017.md)
-  draws value-axis labels the way *The Economist* does: inside the
-  panel, just above their gridlines and flush with its edge.
-
-- New
-  [`economist_2017_chart()`](https://jrnold.github.io/ggthemes/reference/economist_2017_chart.md)
-  finishes a plot as an Economist chart. It draws what a theme cannot
-  set: the red tab above the title, the red rule across the top of a web
-  chart and a red marker above each panel heading. It also lays the plot
-  out as the guide does: a web chart’s key beside the title, y-axis
-  titles above the panel, and end-of-axis labels kept within it. It
-  takes a `footnote`, set ranged right on the source line, a `number`
-  for the guide’s number box, and the `tab` size.
-
-- New
-  [`economist_2017_size()`](https://jrnold.github.io/ggthemes/reference/economist_2017_size.md)
-  returns the guide’s chart sizes (1, 2 and 3 columns, leader, Free
-  exchange, Espresso and the special-report grid) in inches or points,
-  for [`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
-  or knitr, and
-  [`economist_2017_footnote()`](https://jrnold.github.io/ggthemes/reference/economist_2017_footnote.md)
-  returns the guide’s footnote symbols in order of use (`*`, `†`, `‡`,
-  `§`, `**`, …).
-
-- New
-  [`geom_scale_break_economist_2017()`](https://jrnold.github.io/ggthemes/reference/geom_scale_break_economist_2017.md)
-  draws the styleguide’s broken-scale mark (p.25), a small zigzag on a
-  y-axis that does not start at zero. It is decoration, not a
-  transformation: truncate the axis with the scale’s `limits` and add
-  the layer to declare it.
-
-- New
-  [`economist_2017_year()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
-  and
-  [`economist_2017_year_format()`](https://jrnold.github.io/ggthemes/reference/economist_2017_year.md)
-  label a dated axis as *The Economist* does, with years shortened to
-  two digits except the first label and each century
-  (`1948 52 56 ... 96 2000 04`).
-
-- `ggthemes_data` gains `economist_2017`, the colors of the 2017
-  styleguide for print and web, with its chart sizes, typefaces and
-  footnote symbols, and every swatch of the print palette on p.11 with
-  the CMYK it specifies and its sRGB conversion through ISO Coated v2
-  (FOGRA39), the guide’s own color space, from which the print palettes
-  and theme colors are drawn; and `economist_design_system`, the color
-  tokens of *The Economist*’s current Design System and of Marber, with
-  derived lightness ramps for nine color families.
 
 ## ggthemes 7.0.0
 

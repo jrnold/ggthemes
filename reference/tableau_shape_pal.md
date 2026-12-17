@@ -80,7 +80,7 @@ draws every shape of `"default"`, `"filled"`, `"proportions"`, `"kpi"`,
 `"arrows"` and `"thin-arrows"`, and the sign shapes of `"gender"`, at a
 common size. The pictographs – `"weather"`, `"bug-tracking"` and the
 restroom signs of `"gender"` – come from the device font, which may draw
-them as colour emoji.
+them as color emoji.
 
 ## See also
 
@@ -94,16 +94,27 @@ Other shapes tableau:
 show_shapes(tableau_shape_pal()(8))
 
 
-if (FALSE) { # \dontrun{
-  # All ten, drawn from the device font. Needs a font covering Geometric
-  # Shapes, such as DejaVu Sans.
-  show_shapes(tableau_shape_pal(unicode = TRUE)(10))
-} # }
+# All ten need `unicode = TRUE`. geom_point_glyph() draws them from the font
+# that ships with ggthemes, so they don't depend on the device font.
+if (rlang::is_installed(c("systemfonts", "ragg"))) {
+  library("ggplot2")
+  shapes <- data.frame(x = 1:10, y = 1, shape = factor(1:10))
+  p <- ggplot(shapes, aes(x, y, shape = shape)) +
+    geom_point_glyph(size = 6) +
+    scale_shape_tableau(unicode = TRUE) +
+    theme_void() +
+    theme(legend.position = "none")
+  ragg::agg_png(tempfile(fileext = ".png"), width = 640, height = 120)
+  print(p)
+  dev.off()
+}
+#> agg_record_1d144d4ed26d 
+#>                       2 
 
 # Arrows, signs and pictographs have no base pch, so those palettes need
 # `unicode = TRUE`. The font from `register_shapes_font()` draws the arrows at
 # a common size.
-if (rlang::is_installed(c("systemfonts", "ragg")) && interactive()) {
+if (rlang::is_installed(c("systemfonts", "ragg"))) {
   library("ggplot2")
   family <- register_shapes_font()
   directions <- data.frame(x = 1:8, y = 1, direction = factor(1:8))
@@ -116,4 +127,6 @@ if (rlang::is_installed(c("systemfonts", "ragg")) && interactive()) {
   print(p, vp = grid::viewport(gp = grid::gpar(fontfamily = family)))
   dev.off()
 }
+#> agg_record_1d144d4ed26d 
+#>                       2 
 ```

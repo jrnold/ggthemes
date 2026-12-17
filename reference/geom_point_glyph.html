@@ -177,11 +177,14 @@ the default plot specification, e.g. <code><a href="https://ggplot2.tidyverse.or
     <p>A device that can draw glyphs from a font file draws the shapes that way.
 That needs R 4.3 or later and a device that reports
 <code>dev.capabilities()$glyphs</code>, such as <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code>, the <span class="pkg">ragg</span> devices and
-the quartz devices. Other devices, such as <code><a href="https://rdrr.io/r/grDevices/postscript.html" class="external-link">postscript()</a></code> and
-<span class="pkg">svglite</span>, draw the shapes as ordinary points in the font family
-<code>"ggthemes shapes"</code>, which ggthemes registers with <span class="pkg">systemfonts</span> when
-it loads. Devices that read fonts through <span class="pkg">systemfonts</span> find it there;
-the rest fall back to their own fonts.</p>
+the quartz devices. Other devices, such as <span class="pkg">svglite</span>, draw the shapes
+as ordinary points in the font family <code>"ggthemes shapes"</code>, which ggthemes
+registers with <span class="pkg">systemfonts</span>. Devices that read fonts through
+<span class="pkg">systemfonts</span> find it there; the rest fall back to their own fonts.
+<code><a href="https://rdrr.io/r/grDevices/postscript.html" class="external-link">postscript()</a></code>, and <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> before R 4.3, can't use a registered font: they
+draw each shape as its nearest base <code>pch</code> symbol, or an open circle, and warn.
+Use <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">grDevices::cairo_ps()</a></code>, <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">grDevices::cairo_pdf()</a></code> or a <span class="pkg">ragg</span>
+device instead.</p>
 <p><code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> refers to the font without embedding it, so the file draws the
 shapes only where the font is installed. <code><a href="embed_shapes_font.html">embed_shapes_font()</a></code> embeds it.</p>
 <p>Shapes the font does not have, such as the pictographs of

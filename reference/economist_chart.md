@@ -62,7 +62,7 @@ add layers, scales and themes before calling this function.
   across and 4.4pt in from the top and right edges;
 
 - optionally, the broken-scale mark of a value axis that does not start
-  at zero: a thin black zigzag, 4pt wide and 4.5pt tall, centred in the
+  at zero: a thin black zigzag, 4pt wide and 4.5pt tall, centered in the
   column of axis labels at the foot of the axis. It sits outside the
   panel, where a geom cannot draw it.
 

@@ -163,12 +163,17 @@ A device that can draw glyphs from a font file draws the shapes that
 way. That needs R 4.3 or later and a device that reports
 `dev.capabilities()$glyphs`, such as
 [`pdf()`](https://rdrr.io/r/grDevices/pdf.html), the ragg devices and
-the quartz devices. Other devices, such as
-[`postscript()`](https://rdrr.io/r/grDevices/postscript.html) and
-svglite, draw the shapes as ordinary points in the font family
-`"ggthemes shapes"`, which ggthemes registers with systemfonts when it
-loads. Devices that read fonts through systemfonts find it there; the
-rest fall back to their own fonts.
+the quartz devices. Other devices, such as svglite, draw the shapes as
+ordinary points in the font family `"ggthemes shapes"`, which ggthemes
+registers with systemfonts. Devices that read fonts through systemfonts
+find it there; the rest fall back to their own fonts.
+[`postscript()`](https://rdrr.io/r/grDevices/postscript.html), and
+[`pdf()`](https://rdrr.io/r/grDevices/pdf.html) before R 4.3, can't use
+a registered font: they draw each shape as its nearest base `pch`
+symbol, or an open circle, and warn. Use
+[`grDevices::cairo_ps()`](https://rdrr.io/r/grDevices/cairo.html),
+[`grDevices::cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html) or a
+ragg device instead.
 
 [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) refers to the font
 without embedding it, so the file draws the shapes only where the font

@@ -54,7 +54,7 @@ economist_2024_chart(
 - number:
 
   The chart's number, or `NULL` for none, drawn bold in a 10pt box at
-  the top right of the chart, white on the box colour (p.25).
+  the top right of the chart, white on the box color (p.25).
 
 - tab:
 

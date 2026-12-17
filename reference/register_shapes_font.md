@@ -83,9 +83,12 @@ That lasts until ggthemes is unloaded, for example by restarting R or
 with `unloadNamespace("ggthemes")`, since the setting lives in the
 package namespace.
 
-ggthemes registers the font with systemfonts when it loads, if
-systemfonts is installed, so the family name `"ggthemes shapes"` works
-even before `register_shapes_font()` is called.
+ggthemes registers the font with systemfonts the first time a
+`unicode = TRUE` palette or
+[`geom_point_glyph()`](https://jrnold.github.io/ggthemes/reference/geom_point_glyph.md)
+is used, if systemfonts is installed, so the family name
+`"ggthemes shapes"` works even before `register_shapes_font()` is
+called.
 
 [`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html) draws
 the plot without that viewport, so the font does not apply through it;
@@ -121,7 +124,6 @@ Other shapes:
 ## Examples
 
 ``` r
-if (FALSE) { # rlang::is_installed(c("systemfonts", "ragg")) && interactive()
 library("ggplot2")
 family <- register_shapes_font()
 p <- ggplot(mtcars, aes(mpg, hp, shape = factor(cyl))) +
@@ -131,5 +133,6 @@ png_file <- tempfile(fileext = ".png")
 ragg::agg_png(png_file, width = 480, height = 360)
 print(p, vp = grid::viewport(gp = grid::gpar(fontfamily = family)))
 dev.off()
-}
+#> agg_record_1d1469c11a2 
+#>                      2 
 ```
