@@ -13,7 +13,7 @@
 #' @references
 #' Chang, W. "[Cookbook for R](http://www.cookbook-r.com/Graphs/Colors_(ggplot2)/#a-colorblind-friendly-palette)"
 #'
-#' <https://jfly.iam.u-tokyo.ac.jp/color/>
+#' <https://jfly.uni-koeln.de/color/>
 #'
 #' @returns `colorblind_pal()` and `colourblind_pal()` return a palette function that takes the number of
 #'   colors `n` and returns a character vector of `n` hex colors. The `scale_*()` functions

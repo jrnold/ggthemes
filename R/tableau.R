@@ -49,7 +49,7 @@ tableau_resolve_palette <- function(palette) {
 #'   colors. If `-1`, reverse the order.
 #'
 #' @references
-#' <http://vis.stanford.edu/color-names/analyzer/>
+#' <https://vis.stanford.edu/color-names/analyzer/>
 #'
 #' Maureen Stone, 'Designing Colors for Data' (slides), at the
 #' International Symposium on Computational Aesthetics in Graphics,
@@ -58,7 +58,7 @@ tableau_resolve_palette <- function(palette) {
 #' Heer, Jeffrey and Maureen Stone, 2012 'Color Naming Models for
 #' Color Selection, Image Editing and Palette Design', ACM Human
 #' Factors in Computing Systems (CHI)
-#' <http://vis.stanford.edu/files/2012-ColorNameModels-CHI.pdf>.
+#' <https://vis.stanford.edu/files/2012-ColorNameModels-CHI.pdf>.
 #'
 #' @family color tableau
 #' @example inst/examples/ex-tableau_color_pal.R

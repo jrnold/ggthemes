@@ -263,7 +263,7 @@ theme_pander <- function(
 #' Color palette from the pander package
 #'
 #' The pander package ships with a default colorblind and printer-friendly
-#' color palette borrowed from <https://jfly.iam.u-tokyo.ac.jp/color/>.
+#' color palette borrowed from <https://jfly.uni-koeln.de/color/>.
 #'
 #' @param n Number of colors. This palette supports up to eight colors.
 #' @param random_order Whether to shuffle the palette randomly before
@@ -311,7 +311,7 @@ pander_colours <- function() {
 #' Color scale from the pander package
 #'
 #' The pander package ships with a default colorblind and printer-friendly color
-#' palette borrowed from <https://jfly.iam.u-tokyo.ac.jp/color/>.
+#' palette borrowed from <https://jfly.uni-koeln.de/color/>.
 #' @inheritParams ggplot2::scale_colour_hue
 #' @inheritParams palette_pander
 #' @family color pander

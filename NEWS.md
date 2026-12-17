@@ -1,4 +1,4 @@
-# ggthemes (development version)
+# ggthemes 8.0.0
 
 ## Breaking changes
 
