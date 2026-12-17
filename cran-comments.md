@@ -31,4 +31,14 @@ NEWS.md; the ones most likely to affect users are:
 
 ## Reverse dependencies
 
-TODO
+I checked all 133 reverse dependencies (CRAN and Bioconductor) with
+revdepcheck on macOS, comparing ggthemes 7.0.0 with 8.0.0, and the 116 CRAN
+reverse dependencies (Depends, Imports, LinkingTo and Suggests) with
+r-devel/recheck on Linux. Neither found a new problem.
+
+- UnalR, extraSuperpower and fitbitScraper fail R CMD check with an ERROR,
+  and Eagle and RcmdrPlugin.KMggplot2 warn at installation, with both 7.0.0
+  and 8.0.0.
+- 12 packages couldn't be checked on macOS because of missing system
+  libraries or a timeout; the Linux check covered all but destiny, a
+  Bioconductor package whose dependencies failed to install.
