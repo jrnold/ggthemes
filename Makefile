@@ -9,6 +9,15 @@ build: docs site data
 test:
 	$(RSCRIPT) -e 'devtools::check()'
 
+# Before a CRAN submission: adds the PDF manual (needs LaTeX) and CRAN's
+# incoming checks, which `make test` skips, and fails on any NOTE. It checks a
+# clean export of HEAD: R CMD build copies the whole directory before applying
+# .Rbuildignore, so a revdep run writing to revdep/ makes an in-place build fail.
+.PHONY: release-check
+release-check:
+	tmp=$$(mktemp -d) && git archive HEAD | tar -x -C "$$tmp" && cd "$$tmp" && \
+	$(RSCRIPT) -e 'devtools::check(remote = TRUE, manual = TRUE, error_on = "note")'
+
 .PHONY: docs
 docs:
 	$(RSCRIPT) -e 'devtools::document()'
