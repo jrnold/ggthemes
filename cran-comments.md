@@ -22,9 +22,12 @@ NEWS.md; the ones most likely to affect users are:
 
 0 errors | 0 warnings | 0 notes
 
-- Local: macOS Tahoe 26.7.2 (aarch64), R 4.6.1, `R CMD check --as-cran`,
-  with ggplot2 4.0.5 and S7 1.0.1.
-- TODO: GitHub Actions and win-builder R-devel.
+- Local: macOS Tahoe 26.7.2 (aarch64), R 4.6.1, `R CMD check --as-cran`
+  with the remote incoming checks and the PDF manual, with ggplot2 4.0.5 and
+  S7 1.0.1.
+- GitHub Actions: macOS and Windows (R release), Ubuntu (R-devel, release,
+  oldrel-1).
+- win-builder: R-devel (2026-12-16 r91107 ucrt).
 
 ## Reverse dependencies
 
