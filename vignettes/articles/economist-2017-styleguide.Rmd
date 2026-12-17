@@ -1,0 +1,1954 @@
+---
+title: "The 2017 Economist chart style"
+---
+
+```{r, include = FALSE}
+## ragg writes plain sRGB PNGs; the macOS default device embeds a profile that darkens colors.
+knitr::opts_chunk$set(comment = "#>", dpi = 192, dev = "ragg_png")
+## Fold each chunk's code behind a "Code" toggle; output stays visible.
+local({
+  source_hook <- knitr::knit_hooks$get("source")
+  knitr::knit_hooks$set(source = function(x, options) {
+    paste0("\n\n<details><summary>Code</summary>\n\n", source_hook(x, options), "\n\n</details>\n\n")
+  })
+})
+```
+
+In May 2017 The Economist's data team wrote down its new chart style in [*The Economist visual
+styleguide*](https://archive.org/details/chartstyleguide-20170505) (version 1.2, 4 May 2017, by Matt McLean). This
+article goes through the guide's conventions in order, from chart sizes to timelines, and shows how to draw each one
+with ggthemes:
+
+* `theme_economist_2017()`, the theme, for print or web;
+* `economist_2017_chart()`, which adds what a theme cannot: the red tab, the web chart's red rule, panel markers,
+  footnotes and number boxes;
+* `guide_axis_economist_2017()`, which sets each value-axis label above its gridline;
+* `economist_2017_pal()`, `economist_2017_gradient_pal()` and the `scale_*_economist_2017()` scales, for the guide's
+  palettes;
+* `economist_2017_size()`, `economist_2017_font()`, `economist_2017_footnote()` and `economist_2017_year()`, for its
+  sizes, typefaces, footnote symbols and year labels;
+* `geom_label_economist_2017()`, `geom_scale_break_economist_2017()` and the timeline layers
+  (`geom_event_economist_2017()`, `geom_span_economist_2017()`, `geom_period_economist_2017()`,
+  `geom_year_band_economist_2017()`).
+
+Each section gives the guide's rule, with its page, and one chart drawn with the package. Most charts redraw an
+example from the guide, with its data read off the page. Block quotes are the guide's own words, with its British
+spelling and its typos.
+
+The guide replaced the style that The Economist had used since 2001, described in the [classic style
+guide](economist-classic-styleguide.html). [The Economist's charts, 2001 to 2024](economist-styles.html) compares the
+eras, including the [2024 style](economist-2024-styleguide.html), and links the data team's own account of the change,
+["Mistakes, we've drawn a few"](https://www.reddit.com/r/dataisbeautiful/comments/b6g2v8/economist_mistakes_weve_drawn_a_few/).
+
+```{r setup, message = FALSE}
+library(ggthemes)
+library(ggplot2)
+library(grid)
+
+## The guide's colors, as shipped with the package (pp.11-12).
+print_pal <- ggthemes_data$economist_2017$print
+web_pal <- ggthemes_data$economist_2017$web
+swatch <- function(name) print_pal$swatches$value[print_pal$swatches$name == name]
+
+econ_red <- print_pal$accent
+print_bg <- print_pal$ground
+print_highlight <- print_pal$highlight
+grid_col <- print_pal$grid
+## Labels in a series' color use the guide's darker "text" variant of cyan (p.11).
+cyan_text <- swatch("blue2 text")
+## Grays for "other" categories, secondary rules and notes. The guide draws these in grays that are not among its
+## swatches; the nearest package colors stand in: steps of the gray equal-lightness ramp (p.12) and the
+## "grey box" and "grey text" neutrals (p.11).
+gray_ramp <- print_pal$sequential$grey
+other_gray <- gray_ramp[2]
+note_gray <- swatch("grey box")
+label_gray <- swatch("grey text")
+## Blob heads and text blocks: the number-box blue (c22.5 k15) printed over the background, so multiplied into it.
+blob_fill <- grDevices::rgb(
+  t(grDevices::col2rgb(print_pal$number_box) * grDevices::col2rgb(print_bg) / 255),
+  maxColorValue = 255
+)
+## A tint: `amount` of `col` over white, as a printer screens a color.
+tint <- function(col, amount) grDevices::colorRampPalette(c("white", col))(101)[round(100 * amount) + 1]
+
+## The color order of each chart type (pp.13-20).
+pal_bar <- economist_2017_pal("print", type = "bar_side")
+pal_stack <- economist_2017_pal("print", type = "stacked")
+pal_line <- economist_2017_pal("print", type = "line_side")
+pal_dot <- economist_2017_pal("print", type = "dot")
+pal_pie <- economist_2017_pal("print", type = "pie")
+
+## A text size and a line width given in points.
+pt_text <- function(pt) pt / ggplot2::.pt
+pt_line <- function(pt) pt / 0.75 / ggplot2::.pt
+
+## The aesthetics of the helper functions below are columns of their data.
+.data <- rlang::.data
+
+## Each chunk names a size (`econ_size`, `econ_height`); the hook sets the figure size.
+knitr::opts_chunk$set(econ_size = "one_column")
+knitr::opts_hooks$set(econ_size = function(options) {
+  ## Chunks that draw no figure name no height, and keep knitr's defaults.
+  size <- tryCatch(economist_2017_size(options$econ_size, options$econ_height), error = function(e) NULL)
+  if (is.null(size)) {
+    return(options)
+  }
+  options$fig.width <- size[["width"]]
+  options$fig.height <- size[["height"]]
+  options$out.width <- paste0(round(size[["width"]] * 96), "px")
+  options
+})
+
+## Set the labels of some categories in bold.
+bold_label <- function(which) {
+  function(x) as.expression(lapply(x, function(l) if (l %in% which) bquote(bold(.(l))) else l))
+}
+
+## Charts labelled on the marks have no value axis.
+no_value_axis <- function() {
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    axis.line.x = element_blank(),
+    panel.grid.major = element_blank()
+  )
+}
+```
+
+## Sizes and layout {#chart-sizes}
+
+Print charts come in fixed widths, in points; only the leader block and the Espresso lead image also have a fixed
+height (p.4). Web charts have their own widths in pixels. `ggthemes_data$economist_2017$sizes` lists them all.
+
+```{r sizes-table}
+options(knitr.kable.NA = "")
+sizes <- ggthemes_data$economist_2017$sizes
+knitr::kable(
+  data.frame(
+    Size = sizes$label,
+    Name = paste0("`", sizes$size, "`"),
+    `Width (pt)` = sizes$width,
+    `Height (pt)` = sizes$height,
+    `Web width (px)` = sizes$web_width,
+    `Web height (px)` = sizes$web_height,
+    check.names = FALSE
+  )
+)
+```
+
+`economist_2017_size()` returns a size as `c(width =, height =)`, in inches by default or in points, ready for
+`ggsave()` or knitr's `fig.width` and `fig.height`. Every figure in this article is drawn at its print size and shown
+at actual size: a one-column chart, 160pt, is 213px wide.
+
+```{r size-example}
+economist_2017_size("one_column", height = 165)
+economist_2017_size("leader", units = "pt")
+```
+
+### Type scale and margins {#type-scale-and-margins}
+
+`theme_economist_2017()` sets the guide's type sizes (pp.6-7) relative to `base_size`, the size of the axis labels.
+The guide's sizes are at `base_size = 7`, which every chart here uses.
+
+| Element | Size / leading | Theme element |
+|---|---:|---|
+| Headline | 9.5 / 11pt | `plot.title` |
+| Subtitle | 8 / 9.5pt | `plot.subtitle` |
+| Legend and panel heading | 7.5 / 9pt | `legend.text`, `strip.text` |
+| Axis numbers | 7 / 9pt | `axis.text` |
+| Axis title | 7 / 7.5pt | `axis.title` |
+| Source | 6.5pt | `plot.caption` |
+
+Print charts have 6pt outer margins and web charts none. Panels sit 24pt apart side by side and 15pt apart stacked
+(p.10). The theme sets both margins and spacings.
+
+### Leader block
+
+Leader blocks are 117pt by 83.5pt and use smaller type: 8pt headlines, 7pt subtitles and 6pt axis text (p.8). Scale
+the theme's elements down with `rel()`, and give `economist_2017_chart()` the smaller tab.
+
+```{r dimensions-leader, econ_size = "leader"}
+## Monthly, January 2011 to mid-2015.
+leader_data <- data.frame(
+  year = c(2011.02, 2011 + (1:55) / 12),
+  change = c(
+    1.47, 1.56, 1.85, 2.19, 2.58, 2.69, 2.72, 2.81, 2.88, 2.84, 2.73, 2.61, 2.54, 2.54, 2.45, 2.19,
+    1.85, 1.62, 1.52, 1.49, 1.63, 1.82, 1.82, 1.67, 1.59, 1.61, 1.52, 1.25, 1.22, 1.42, 1.57, 1.51,
+    1.31, 1.12, 1.13, 1.3, 1.4, 1.25, 1.24, 1.51, 1.71, 1.73, 1.7, 1.64, 1.53, 1.45, 1.28, 0.98,
+    0.51, 0.21, 0.27, 0.22, 0.2, 0.29, 0.32, 0.33
+  )
+)
+leader <- ggplot(leader_data, aes(year, change)) +
+  geom_line(colour = pal_line(1), linewidth = 0.5) +
+  geom_hline(yintercept = 2, colour = econ_red, linewidth = 0.2) +
+  annotate("text", x = 2015.95, y = 2.08, label = "Fed target  2", hjust = 1, vjust = 0,
+           colour = econ_red, size = pt_text(6)) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(0, 3), breaks = c(0, 1, 3), expand = c(0, 0)
+  ) +
+  ## A tick at each year, with the last marking the end of the data.
+  scale_x_continuous(
+    limits = c(2011, 2016), breaks = c(2011:2015, 2015.57), labels = c(economist_2017_year(2011:2015), ""),
+    expand = c(0, 0)
+  ) +
+  labs(title = "US consumer prices", subtitle = "% increase on a year earlier", x = NULL, y = NULL) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(
+    plot.title = element_text(size = rel(0.8), lineheight = 1),
+    plot.subtitle = element_text(size = rel(0.7), lineheight = 1),
+    axis.text = element_text(size = rel(0.6), lineheight = 1),
+    axis.text.x = element_text(hjust = 0),
+    plot.margin = margin(6, 6, 5, 6, "pt")
+  )
+
+economist_2017_chart(leader, media = "print", tab = c(15, 4))
+```
+
+### Espresso lead image
+
+The Espresso lead image is 160pt square: 120pt of chart over 40pt left blank, with 8pt headlines and subtitles and
+7.5pt detail text (p.9).
+
+```{r dimensions-espresso, econ_size = "espresso"}
+espresso_data <- data.frame(year = 2007:2015, change = c(4, 2, -5.7, 4.4, 6.8, 4.1, 2.9, 3, 0.9))
+espresso <- ggplot(espresso_data, aes(year, change)) +
+  geom_col(fill = pal_bar(1), width = 0.67) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(-8, 8), breaks = seq(-8, 8, 4), expand = c(0, 0)
+  ) +
+  scale_x_continuous(breaks = 2007:2015, labels = economist_2017_year_format()) +
+  labs(
+    title = "US retail sales", subtitle = "Excluding motor vehicles and parts,\n% change on a year earlier",
+    x = NULL, y = NULL, caption = "Source: US Department of Commerce"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(
+    plot.title = element_text(size = rel(0.8), lineheight = 1),
+    plot.subtitle = element_text(size = rel(0.8), lineheight = 1),
+    axis.text = element_text(size = rel(0.75), lineheight = 9 / 7.5),
+    plot.caption = element_text(size = rel(0.75)),
+    ## The bottom margin keeps the background under the 40pt spacer.
+    plot.margin = margin(6, 6, 6 + 40, 6, "pt")
+  )
+
+economist_2017_chart(espresso, media = "print")
+```
+
+### Panel charts {#panel-chart}
+
+Landscape panel charts are two columns wide with the panels side by side; portrait panel charts are one column wide
+with the panels stacked (p.10). Each panel heading sits under a red marker, 10pt by 1pt, which
+`economist_2017_chart()` draws above every strip. Facet as usual; the theme supplies the spacing.
+
+```{r panel-data}
+trade <- data.frame(
+  year = rep(1995:2016, 4),
+  country = rep(c("China, as % of GDP", "United States, as % of GDP"), each = 44),
+  flow = factor(rep(rep(c("Exports", "Imports"), each = 22), 2), levels = c("Exports", "Imports")),
+  pct = c(
+    6.2, 5.9, 6.5, 6.9, 7.5, 8.2, 7.6, 8.5, 9.1, 10.0, 10.5, 10.4, 9.0, 7.3, 5.8, 6.0, 5.3, 5.0, 4.7, 4.4, 4.3, 4.1,
+    -1.5, -1.4, -1.2, -1.3, -1.2, -1.3, -1.4, -1.5, -1.7, -1.8, -1.7, -1.9, -1.8, -1.4, -1.4, -1.4, -1.3, -1.2, -1.2,
+    -1.1, -0.95, -0.95,
+    0.1, 0.1, 0.1, 0.15, 0.15, 0.2, 0.2, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.55, 0.5, 0.6, 0.7, 0.7, 0.75, 0.75, 0.7, 0.7,
+    -0.7, -0.75, -0.8, -0.9, -0.9, -1.1, -1.1, -1.2, -1.4, -1.6, -1.9, -2.1, -2.2, -2.3, -2.1, -2.5, -2.7, -2.7,
+    -2.7, -2.75, -2.8, -2.6
+  )
+)
+
+## Imports are drawn in red1, lighter than the palette's maroon, as in the guide.
+trader_woes <- ggplot(trade, aes(year, pct, fill = flow)) +
+  geom_col(width = 0.68) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", breaks = seq(-4, 12, 4)) +
+  scale_x_continuous(
+    breaks = c(1995, 2000, 2005, 2010, 2016), labels = c("1995", "2000", "05", "10", "16*"),
+    minor_breaks = 1995:2016, guide = guide_axis(minor.ticks = TRUE)
+  ) +
+  scale_fill_manual(values = c(Exports = pal_bar(1), Imports = swatch("red1"))) +
+  labs(
+    title = "Trader woes", subtitle = "China-United States trade in goods",
+    x = NULL, y = NULL, fill = NULL, caption = "Sources: Census Bureau; IMF"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(strip.text = element_text(hjust = 0))
+```
+
+```{r panel-landscape, econ_size = "two_column", econ_height = 160}
+economist_2017_chart(trader_woes + facet_wrap(~country, nrow = 1), footnote = "*Jan-Nov annualised")
+```
+
+```{r panel-portrait, econ_height = 250}
+economist_2017_chart(
+  trader_woes + facet_wrap(~country, ncol = 1, scales = "free_y", axes = "all"),
+  footnote = "*Jan-Nov annualised"
+)
+```
+
+## Type {#typefaces}
+
+The guide sets every chart in Econ Sans and its condensed cut, Econ Sans Cnd, in four weights (p.5). Neither is
+public, so `economist_2017_font()` returns the closest installed substitute for `base_family`: Fira Sans Condensed,
+then Roboto Condensed, then `"sans"`. `ggthemes_data$economist_2017$typefaces` records what each weight is for and how
+the theme draws it.
+
+```{r typefaces-table}
+typefaces <- ggthemes_data$economist_2017$typefaces
+knitr::kable(
+  data.frame(
+    Typeface = typefaces$typeface,
+    Weight = typefaces$weight,
+    Use = typefaces$use,
+    `Drawn as` = typefaces$face,
+    `Theme elements` = ifelse(
+      is.na(typefaces$elements) | typefaces$elements == "",
+      "",
+      paste0("`", gsub(", ", "`, `", typefaces$elements), "`")
+    ),
+    check.names = FALSE
+  )
+)
+```
+
+Footnotes are marked with a fixed sequence of symbols (p.6). `economist_2017_footnote()` returns them in order of use.
+
+```{r footnote-symbols}
+economist_2017_footnote(1:8)
+```
+
+## Anatomy of a chart {#anatomy-of-a-chart}
+
+The value axis is on the right, and each label sits just above its gridline at the right-hand end (p.6). A theme can
+place a label beside its tick but not above it, so pair `scale_y_continuous(position = "right")` with
+`guide_axis_economist_2017()`. The theme sets the type and rules: the bold headline, the subtitle, 0.5pt gridlines,
+the source line (`labs(caption = )`) and ticks that hang below the category axis.
+
+```{r anatomy-bare, econ_height = 165}
+## Monthly yields, in years since the start.
+tokyo_x <- c(1, seq(1.25, 13.5, by = 0.25), 13.7)
+bonds <- data.frame(
+  year = rep(tokyo_x, 2),
+  yield = c(
+    4.7, 5.0, 5.2, 5.1, 5.6, 6.6, 6.7, 7.9, 6.8, 6.5, 6.7, 6.2, 5.7, 5.5, 5.4, 4.9, 4.6, 4.2, 4.5, 4.0,
+    3.4, 3.9, 4.1, 4.5, 4.5, 3.9, 3.0, 3.0, 2.9, 3.2, 3.2, 2.9, 2.5, 2.5, 2.6, 2.1, 1.9, 1.8, 1.6, 1.1,
+    1.5, 1.8, 1.6, 1.8, 1.8, 1.8, 1.7, 1.9, 1.6, 1.2, 1.2, 1.25,
+    4.7, 5.2, 5.8, 5.9, 6.3, 6.2, 6.2, 5.8, 5.4, 5.0, 5.3, 4.7, 4.9, 5.2, 4.8, 4.0, 4.0, 3.8, 3.6, 4.3,
+    4.2, 4.2, 4.6, 4.1, 4.2, 4.4, 4.1, 4.3, 4.4, 4.8, 5.1, 4.7, 4.6, 4.6, 5.0, 4.5, 4.0, 3.6, 4.0, 3.7,
+    2.7, 2.8, 3.6, 3.4, 3.6, 3.7, 3.2, 2.6, 3.1, 3.4, 3.0, 2.3
+  ),
+  period = rep(c("January 1989 (Japan)", "January 1999 (US)"), each = length(tokyo_x))
+)
+
+tokyo <- ggplot(bonds, aes(year, yield, colour = period)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(0, 8), breaks = seq(0, 8, 2), expand = c(0, 0)
+  ) +
+  scale_x_continuous(
+    limits = c(1, 13.7), breaks = 1:13, labels = ifelse(1:13 %in% c(1, 5, 10, 13), 1:13, ""), expand = c(0, 0)
+  ) +
+  scale_colour_economist_2017("print", type = "line_side") +
+  labs(
+    title = "Where Tokyo leads", subtitle = "Ten-year government-bond yields, %",
+    x = "Years since start", y = NULL, colour = "Period beginning:", caption = "Source: Thomson Reuters"
+  ) +
+  ## The substitute font is wider than Econ Sans Cnd, so the keys take two rows.
+  guides(colour = guide_legend(nrow = 2)) +
+  theme_economist_2017("print", base_size = 7)
+
+tokyo
+```
+
+The rest of the chart's furniture is outside the plot: the red tab, 15pt by 5pt, above the headline; the red marker
+over each panel heading; and, on the web, a red rule across the top. `economist_2017_chart()` adds them to a finished
+plot and returns a grob to print or save.
+
+```{r anatomy-chart, econ_height = 165}
+economist_2017_chart(tokyo, media = "print")
+```
+
+### Source, footnote and number box {#source-footnote-and-number-box}
+
+The source line runs along the bottom left. Footnotes are ranged right on the same line, keyed with the symbols from
+`economist_2017_footnote()`: pass the text as `footnote`.
+
+[]{#number-boxes}
+
+> Use where multiple charts are referenced in text
+
+A number box (p.25) is a bold numeral on the number-box blue at the top right; pass `number`.
+
+```{r anatomy-footnote, econ_height = 165}
+fn <- economist_2017_footnote(1)
+economist_2017_chart(
+  tokyo + labs(subtitle = paste0("Ten-year government-bond yields", fn, ", %")),
+  media = "print",
+  footnote = paste0(fn, "Annualised"),
+  number = 1
+)
+```
+
+## Color {#color}
+
+The guide gives the print palette in CMYK and the web palette in hex (pp.11-12). Both are in
+`ggthemes_data$economist_2017`, with the CMYK values kept beside the converted hex. The guide does not pair print colors
+with web colors one to one, and it draws its web examples in the print hues, so the package's palette functions return
+the same hues for either `media`.
+
+```{r swatches, econ_size = "two_column", econ_height = 260}
+## The palettes, grouped as the guide groups them.
+qual <- print_pal$qualitative
+by_name <- function(set, nm) setNames(set$value, set$name)[nm]
+web_group <- function(g) with(web_pal$swatches[web_pal$swatches$group == g, ], setNames(value, name))
+swatch_rows <- list(
+  list("MAIN", c(
+    "Econ red" = print_pal$accent, "Red1" = swatch("red1"), "Red text" = swatch("red text"),
+    by_name(qual$bar_side, "blue1"), by_name(qual$bar_side, "blue2"), "Blue2 text" = cyan_text
+  )),
+  list("SECONDARY", c(by_name(qual$bar_side, c("gold", "maroon", "mauve", "teal")), by_name(qual$stacked, "mint"))),
+  list("BRIGHT, DARK", c(
+    setNames(qual$bright$value, qual$bright$name), setNames(qual$dark$value, c("navy", "dk teal", "olive"))
+  )),
+  list("BACKGROUND", c("Print bkgd" = print_bg, "Highlight" = print_highlight, "Number box" = print_pal$number_box)),
+  list("NEUTRAL", c(
+    "Grid lines" = grid_col, "Grey box" = note_gray, "Grey text" = label_gray,
+    "Black 25" = swatch("black 25"), "Black 50" = swatch("black 50"), "Black 75" = swatch("black 75"),
+    "Black" = swatch("black 100")
+  )),
+  list("WEB MAIN", web_group("main")),
+  list("WEB NEUTRAL", web_group("neutral"))
+)
+swatch_data <- do.call(rbind, lapply(seq_along(swatch_rows), function(r) {
+  hex <- swatch_rows[[r]][[2]]
+  data.frame(group = swatch_rows[[r]][[1]], row = r, col = seq_along(hex), name = toupper(names(hex)), hex = hex)
+}))
+
+ggplot(swatch_data, aes(col, -row)) +
+  geom_tile(aes(fill = hex), width = 0.94, height = 0.42) +
+  geom_text(aes(y = -row + 0.36, label = name), size = pt_text(4), vjust = 0) +
+  geom_text(aes(y = -row - 0.32, label = hex), size = pt_text(4), vjust = 1) +
+  geom_text(
+    data = unique(swatch_data[c("group", "row")]), aes(x = -1.5, y = -row, label = group),
+    size = pt_text(6), fontface = "bold", hjust = 0, inherit.aes = FALSE
+  ) +
+  scale_fill_identity() +
+  scale_x_continuous(limits = c(-1.5, 10.5), expand = c(0, 0)) +
+  labs(title = "Chart palette, print and web", x = NULL, y = NULL) +
+  theme_economist_2017("web", base_size = 7) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank(), axis.line = element_blank(), panel.grid = element_blank())
+```
+
+### Color order by chart type {#color-order}
+
+The guide orders the six main colors differently for each chart type (pp.13-20), so that the first few series of a
+bar chart, a line chart or a scatter get colors that read well in that form. Choose the order with the `type`
+argument of `economist_2017_pal()` and the discrete scales. `set = "bright"` and `set = "dark"` give the supporting
+colors, "for multi-category charts where high contrast is needed" (p.11).
+
+```{r color-orders}
+types <- c("bar_side", "stacked", "line_side", "dot", "pie")
+knitr::kable(data.frame(
+  type = paste0("`", types, "`"),
+  colors = vapply(types, function(t) paste(qual[[t]]$name, collapse = ", "), "")
+), row.names = FALSE)
+```
+
+### Equal-lightness scales {#equal-lightness-scales}
+
+For continuous data the guide gives nine "equal lightness colour scales" of six steps each (p.12).
+`economist_2017_gradient_pal(hue)` interpolates one, and `scale_fill_economist_2017_c()` and
+`scale_colour_economist_2017_c()` use it.
+
+```{r gradients, econ_size = "two_column", econ_height = 170}
+## One column per hue, one row per step, darkest at the top.
+hues <- names(web_pal$sequential)
+steps <- do.call(rbind, lapply(seq_along(hues), function(i) {
+  hex <- rev(web_pal$sequential[[hues[i]]])
+  data.frame(col = i, hue = hues[i], step = seq_along(hex), hex = hex)
+}))
+
+ggplot(steps, aes(col, -step, fill = hex)) +
+  geom_tile(width = 0.94, height = 0.58) +
+  geom_text(aes(y = -step - 0.4, label = hex), size = pt_text(4.3), vjust = 1) +
+  geom_text(data = unique(steps[c("col", "hue")]), aes(col, -0.62, label = hue), vjust = 0, size = pt_text(6),
+            fontface = "bold", inherit.aes = FALSE) +
+  scale_fill_identity() +
+  scale_x_continuous(expand = c(0.01, 0)) +
+  scale_y_continuous(expand = c(0, 0), limits = c(-6.9, -0.25)) +
+  labs(title = "Equal lightness colour scales", x = NULL, y = NULL) +
+  theme_economist_2017("web", base_size = 7) +
+  theme(
+    axis.text = element_blank(), axis.ticks = element_blank(), axis.line = element_blank(), panel.grid = element_blank(),
+    plot.margin = margin(0, 6, 3.5, 6)
+  )
+```
+
+## Bars and columns {#bar-column-side-by-side}
+
+Bars and columns use the `bar_side` order. Bars run along a black baseline at zero, or a red one where the axis has
+negative values (p.13).
+
+### One series {#one-trace}
+
+```{r african-lion, econ_height = 165}
+ethiopia <- data.frame(year = 2004:2015, growth = c(11.7, 12.7, 11.5, 11.8, 11.2, 10.0, 10.6, 11.4, 8.7, 9.8, 10.3, 8.7))
+
+lion <- ggplot(ethiopia, aes(year, growth)) +
+  geom_col(fill = pal_bar(1), width = 0.6) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(0, 14), breaks = seq(0, 14, 2),
+    expand = expansion(0)
+  ) +
+  ## Labels every other year, then the estimate; a tick for every year.
+  scale_x_continuous(
+    breaks = c(seq(2004, 2014, 2), 2015), labels = c("2004", "06", "08", "10", "12", "14", "15*"),
+    minor_breaks = 2004:2015, guide = guide_axis(minor.ticks = TRUE)
+  ) +
+  labs(
+    title = "African lion", subtitle = "Ethiopia’s GDP, % change on a year earlier",
+    x = NULL, y = NULL, caption = "Source: IMF"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(lion, media = "print", footnote = "*Estimate")
+```
+
+### One series with a highlight {#one-trace-with-highlight}
+
+The highlighted bar takes the second color, and its label is set in bold. Horizontal bars need
+`theme_economist_2017(horizontal = FALSE)`, which turns the gridlines to run up the chart.
+
+```{r salud, econ_height = 165}
+doctors <- data.frame(
+  country = c("Sweden", "Denmark", "Britain", "Portugal", "Luxembourg", "France", "Austria", "Spain", "Germany"),
+  visits = c(2.9, 4.6, 5.0, 5.7, 6.3, 6.9, 6.9, 7.5, 8.2)
+)
+doctors$country <- factor(doctors$country, levels = doctors$country)
+
+salud <- ggplot(doctors, aes(country, visits, fill = country == "Spain")) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_hline(yintercept = 0, colour = print_pal$baseline, linewidth = 0.3) +
+  coord_flip() +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", expand = expansion(mult = c(0, 0.02))) +
+  scale_x_discrete(labels = bold_label("Spain")) +
+  scale_fill_manual(values = c(`FALSE` = pal_bar(1), `TRUE` = pal_bar(2)[2])) +
+  labs(
+    title = "Salud", subtitle = "Doctors’ consultations per person\nSelected countries, 2009",
+    x = NULL, y = NULL, caption = "Source: OECD"
+  ) +
+  theme_economist_2017("print", horizontal = FALSE, base_size = 7)
+
+economist_2017_chart(salud, media = "print")
+```
+
+### Two series {#two-traces}
+
+```{r defenders, econ_height = 235}
+elections <- data.frame(
+  country = rep(c("Chile", "Brazil", "Mexico", "Malaysia", "South Africa", "Poland", "India", "Egypt", "Russia"),
+                each = 2),
+  income = factor(rep(c("Middle class", "Low income"), 9), levels = c("Middle class", "Low income")),
+  pct = c(80, 66, 69, 62, 64, 55, 61, 52, 59, 49, 54, 44, 53, 51, 51, 48, 51, 37)
+)
+elections$country <- factor(elections$country, levels = rev(unique(elections$country)))
+
+democracy <- ggplot(elections, aes(country, pct, fill = income)) +
+  geom_col(position = position_dodge(width = 0.74, reverse = TRUE), width = 0.74) +
+  geom_hline(yintercept = 0, colour = print_pal$baseline, linewidth = 0.3) +
+  coord_flip() +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(0, 80), breaks = seq(0, 80, 20),
+    expand = expansion(0)
+  ) +
+  scale_fill_economist_2017("print", type = "bar_side") +
+  labs(
+    title = "Defenders of democracy",
+    subtitle = paste(
+      "Respondents saying that honest elections", "held regularly with a choice of at least two",
+      "political parties are very important,", "2007, %",
+      sep = "\n"
+    ),
+    x = NULL, y = NULL, fill = NULL, caption = "Source: Pew Global Attitudes Survey"
+  ) +
+  theme_economist_2017("print", horizontal = FALSE, base_size = 7)
+
+economist_2017_chart(democracy, media = "print")
+```
+
+### Sub-categories {#two-traces-with-sub-categories}
+
+Groups of bars are named at their top left, with a thin rule between groups. Facet the groups and move the strips
+outside the axis.
+
+```{r autumn-fall, econ_height = 185}
+forecasts <- data.frame(
+  country = rep(c("Germany", "France", "Euro area", "Spain", "Italy"), each = 4),
+  vintage = factor(rep(rep(c("2011", "2012"), each = 2), 5), levels = c("2012", "2011")),
+  made_in = factor(rep(c("June", "September"), 10), levels = c("June", "September")),
+  gdp = c(3.2, 2.7, 2.0, 1.3, 2.1, 1.7, 1.9, 1.4, 2.0, 1.6, 1.7, 1.1, 0.8, 0.8, 1.6, 1.1, 1.0, 0.6, 1.3, 0.3)
+)
+forecasts$country <- factor(forecasts$country, levels = unique(forecasts$country))
+## A rule above every group but the first.
+autumn_rules <- data.frame(country = factor(levels(forecasts$country)[-1], levels = levels(forecasts$country)))
+
+autumn <- ggplot(forecasts, aes(vintage, gdp, fill = made_in)) +
+  geom_col(position = position_dodge(width = 0.7, reverse = TRUE), width = 0.7) +
+  geom_vline(data = autumn_rules, aes(xintercept = 2.5), colour = grid_col, linewidth = 0.3) +
+  geom_hline(yintercept = 0, colour = print_pal$baseline, linewidth = 0.3) +
+  coord_flip() +
+  facet_grid(rows = vars(.data$country), scales = "free_y", space = "free", switch = "y") +
+  scale_x_discrete(expand = expansion(add = 0.5)) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", breaks = 0:3, expand = expansion(mult = c(0, 0.02))
+  ) +
+  scale_fill_economist_2017("print", type = "bar_side") +
+  labs(
+    title = "Autumn fall", subtitle = "GDP, % increase on previous year",
+    x = NULL, y = NULL, fill = "Forecasts made in:", caption = "Source: IMF"
+  ) +
+  theme_economist_2017("print", horizontal = FALSE, base_size = 7) +
+  theme(
+    strip.placement = "outside",
+    strip.text.y.left = element_text(angle = 0, hjust = 0, vjust = 1),
+    panel.spacing.y = unit(0, "pt")
+  ) +
+  guides(fill = guide_legend(title.position = "left"))
+
+## The groups are labels here, not panels, so they get no red markers.
+economist_2017_chart(autumn, media = "print")
+```
+
+### Positive and negative values {#one-trace-with-a---axis}
+
+Where the axis crosses zero, the zero line is red. A summary row such as "Total" is set in bold.
+
+```{r dotcom, econ_height = 195}
+capex <- data.frame(
+  sector = c("Internet", "Software", "Tech hardware", "IT services", "Health care", "Total", "Leisure", "Chemicals",
+             "Oil, gas and fuels", "Metals and mining", "Property", "Energy equipment"),
+  change = c(52, 36, 26, 22, 9, -17, -19, -23, -32, -34, -35, -53)
+)
+capex$sector <- factor(capex$sector, levels = rev(capex$sector))
+
+dotcom <- ggplot(capex, aes(sector, change)) +
+  geom_col(fill = pal_bar(1), width = 0.6) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  coord_flip() +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(-60, 60),
+                     breaks = seq(-60, 60, 20), expand = expansion(0)) +
+  scale_x_discrete(labels = bold_label("Total")) +
+  labs(
+    title = "Another dotcom boom", subtitle = "Change in worldwide capital spending*, %\n2014-17 forecast",
+    x = NULL, y = NULL, caption = "Source: Goldman Sachs"
+  ) +
+  theme_economist_2017("print", horizontal = FALSE, base_size = 7)
+
+economist_2017_chart(dotcom, media = "print", footnote = "*In dollar terms")
+```
+
+> Differentiate positive/negative values by colour only where there is a
+> meaningful difference i.e. imports / exports
+
+Here inflows and outflows are different things, so the sign gets a color.
+
+```{r money-drain, econ_height = 155}
+## 2005 is missing from the guide's chart.
+capital <- data.frame(
+  year = c(1994:2004, 2006:2011),
+  flow = c(-14, -4, -24, -18.5, -22, -21, -25, -15, -8, -1.5, -8, 42, 82, -134, -57, -34, -31.5)
+)
+
+drain <- ggplot(capital, aes(year, flow, fill = flow > 0)) +
+  geom_col(width = 0.68, show.legend = FALSE) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(-150, 100),
+                     breaks = seq(-150, 100, 50), expand = expansion(0)) +
+  scale_x_continuous(
+    breaks = c(seq(1994, 2008, 2), 2011), labels = c("1994", "96", "98", "2000", "02", "04", "06", "08", "11*")
+  ) +
+  scale_fill_manual(values = c(`TRUE` = pal_bar(1), `FALSE` = pal_bar(2)[2])) +
+  labs(
+    title = "The money drain", subtitle = "Net private capital inflows/outflows, $bn",
+    x = NULL, y = NULL, caption = "Source: Central Bank of Russia"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(drain, media = "print", footnote = "*To June 30th")
+```
+
+### Color overrides {#color-overrides}
+
+The guide departs from the standard order in two cases (p.13):
+
+> Where categories are chronological, use light-to-dark scale
+
+```{r growth-asia, econ_height = 225}
+asia <- data.frame(
+  country = rep(c("India", "Cambodia", "Laos", "China", "Malaysia", "Thailand", "Singapore", "Brunei"), each = 3),
+  period = factor(rep(c("2015", "2016", "2016-20*"), 8), levels = c("2015", "2016", "2016-20*")),
+  growth = c(7.2, 7.3, 7.3, 7.0, 7.1, 7.3, 6.9, 7.0, 7.3, 6.8, 6.5, 6.0, 4.6, 4.6, 5.0, 2.7, 3.1, 3.6, 2.1, 2.4, 2.6,
+             -1.4, 0.5, 1.8)
+)
+asia$country <- factor(asia$country, levels = rev(unique(asia$country)))
+
+growth <- ggplot(asia, aes(country, growth, fill = period)) +
+  geom_col(position = position_dodge(width = 0.76, reverse = TRUE), width = 0.76) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  coord_flip() +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(-2, 8),
+                     breaks = seq(-2, 8, 2), expand = expansion(0)) +
+  ## Light to dark: blue2, teal, navy.
+  scale_fill_manual(values = c(swatch("blue2"), swatch("teal"), swatch("navy"))) +
+  labs(
+    title = "Growth in Asia", subtitle = "GDP forecasts, % change on a year earlier",
+    x = NULL, y = NULL, fill = NULL, caption = "Source: OECD"
+  ) +
+  theme_economist_2017("print", horizontal = FALSE, base_size = 7)
+
+economist_2017_chart(growth, media = "print", footnote = "*Annual average")
+```
+
+> If categories form meaningful groups, use colour to reinforce that
+
+The guide's example draws two London areas in reds and two groups of other cities in blues:
+`scale_fill_manual(values = pal_bar(6)[c(5, 6, 1, 2)])`.
+
+## Stacked bars {#bar-column-stacked}
+
+Stacked bars use the `stacked` order. Use `position_stack(reverse = TRUE)` so the stack reads in color order from
+the baseline.
+
+> For stacked bars with few categories or labelling issues, consider
+> removing tick marks and labelling each segment value.
+
+```{r fed-nuptials, econ_height = 149}
+carriers <- data.frame(
+  band = factor(rep(c("All mobiles", "Smartphones"), each = 5), levels = c("Smartphones", "All mobiles")),
+  carrier = rep(c("AT&T", "T-Mobile", "Sprint Nextel", "Verizon", "Other"), 2),
+  share = c(30.4, 10.0, 31.4, 11.1, 16.8, 44.1, 9.6, 30.5, 12.9, 8.0),
+  ## The guide draws the segments wider or narrower than their shares, so that every label fits and both bars
+  ## end at 100.
+  width = c(26.5, 10.1, 31.5, 11.0, 20.9, 35.1, 12.2, 29.6, 14.8, 8.3)
+)
+carriers$carrier <- factor(carriers$carrier, levels = unique(carriers$carrier))
+## Each bar is named above its left end, in place of axis labels.
+bands <- data.frame(band = levels(carriers$band), row = 1:2)
+
+fed <- ggplot(carriers, aes(band, width, fill = carrier)) +
+  geom_col(width = 0.55, position = position_stack(reverse = TRUE)) +
+  ## Segment values start at the segment's left edge.
+  geom_text(
+    aes(label = sprintf("%.1f", share)), position = position_stack(vjust = 0, reverse = TRUE),
+    hjust = -0.12, colour = "white", fontface = "bold", size = pt_text(6.8)
+  ) +
+  geom_text(
+    data = bands, aes(x = row + 0.29, y = 0, label = band), inherit.aes = FALSE,
+    hjust = 0, vjust = 0, fontface = "bold", size = pt_text(6.5)
+  ) +
+  coord_flip(clip = "off") +
+  scale_x_discrete(expand = expansion(add = c(0.3, 0.45))) +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(0)) +
+  scale_fill_economist_2017("print", type = "stacked") +
+  labs(
+    title = "The Fed says no to nuptials", subtitle = "Mobile operators' US market share\nJuly 2011, %",
+    x = NULL, y = NULL, fill = NULL, caption = "Source: comScore"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  no_value_axis() +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) +
+  guides(fill = guide_legend(nrow = 2, byrow = FALSE))
+
+economist_2017_chart(fed, media = "print")
+```
+
+### Color overrides {#color-overrides-1}
+
+> You may need to swap in other colours for charts with more than 4 categories
+>
+> Use grey for ‘other’ / ‘dont know’ etc
+
+```{r movers-shakers, econ_height = 179}
+## Origins in stack order; a bar skips origins it lacks.
+origins <- c("Romania", "Poland", "Italy", "Portugal", "Germany", "Britain")
+shares <- rbind(
+  `EU-28` = c(20, 15, 9, 7.5, 5, 0),
+  Switzerland = c(0, 0, 20.5, 21, 24, 0),
+  Germany = c(5.5, 17.5, 18.5, 0, 0, 0),
+  Spain = c(46.5, 0, 9.5, 6, 0, 8),
+  France = c(0, 0, 7.5, 42, 0, 8),
+  Italy = c(76, 7.5, 0, 0, 0, 0),
+  Britain = c(5.5, 29.5, 0, 5.5, 0, 0)
+)
+migrants <- data.frame(
+  destination = factor(rep(rownames(shares), times = ncol(shares) + 1), levels = rev(rownames(shares))),
+  origin = factor(rep(c(origins, "Other"), each = nrow(shares)), levels = c(origins, "Other")),
+  pct = c(shares, 100 - rowSums(shares))
+)
+
+## The stacked order's first four, then red and navy swapped in, and gray for "Other".
+movers_cols <- setNames(c(pal_stack(6)[1:4], pal_bar(6)[5], pal_stack(6)[6], other_gray), c(origins, "Other"))
+
+movers <- ggplot(migrants, aes(destination, pct, fill = origin)) +
+  geom_col(width = 0.75, position = position_stack(reverse = TRUE)) +
+  geom_hline(yintercept = 0, colour = print_pal$text, linewidth = 0.2) +
+  annotate("text", x = 7, y = 78, label = "Other", size = pt_text(7)) +
+  coord_flip() +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(0, 100),
+                     breaks = seq(0, 100, 20), expand = expansion(0)) +
+  scale_fill_manual(values = movers_cols, breaks = origins) +
+  labs(
+    title = "Movers and shakers",
+    subtitle = "Intra-European* migrants living elsewhere\n2014, % of total by destination country",
+    x = NULL, y = NULL, fill = NULL, caption = "Source: European Commission"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(panel.grid.major = element_blank()) +
+  guides(fill = guide_legend(nrow = 2, byrow = TRUE))
+
+economist_2017_chart(movers, media = "print", footnote = "*Including EFTA")
+```
+
+## Blob heads and text blocks {#blob-heads}
+
+> A secondary data variable added as area-sized bubbles or number boxes. Can be used with column or thermometer
+> charts.
+
+The guide puts the number inside the bubble where bubbles are large enough, and otherwise (p.22):
+
+> To avoid awkward alignment, if most numbers won’t fit, put them
+> outside bubble and align text right
+
+The bubbles are the number-box blue. The "$bn" key is a text block, drawn with `geom_label_economist_2017()`, or
+`annotate("label_economist_2017", ...)` for a single one.
+
+```{r up-in-air, econ_height = 254}
+travel <- data.frame(
+  country = c("China", "India", "Germany", "Spain", "United States", "Britain", "South Korea", "Canada", "Brazil",
+              "France", "Italy", "Australia", "Japan", "Netherlands", "Russia"),
+  change = c(16.5, 9.7, 7.6, 6.7, 5.4, 5.4, 3.9, 3.8, 3.7, 2.0, 1.3, 1.3, 1.1, -1.7, -6.6),
+  bn = c(261, 26, 58, 18, 288, 44, 32, 23, 32, 36, 31, 21, 62, 18, 21)
+)
+travel$country <- factor(travel$country, levels = rev(travel$country))
+
+air <- ggplot(travel, aes(country, change)) +
+  geom_col(aes(fill = change < 0), width = 0.65, show.legend = FALSE) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  ## Bubbles sized by area, with the value ranged right beside them.
+  geom_point(aes(y = 22.2, size = bn), colour = blob_fill, stroke = 0, show.legend = FALSE) +
+  geom_text(aes(y = 31.5, label = bn), size = pt_text(7), hjust = 1) +
+  annotate("label_economist_2017", x = 15.7, y = 25.1, label = "$bn", pointer = "bottom", fill = blob_fill) +
+  ## Fixed limits keep the key, above the top bar, outside the data range.
+  coord_flip(xlim = c(0.45, 15.5), ylim = c(-10.5, 31.7), expand = FALSE, clip = "off") +
+  scale_fill_manual(values = c(`FALSE` = pal_bar(2)[1], `TRUE` = pal_bar(2)[2])) +
+  scale_size_area(max_size = 7.3) +
+  ## "-10" and "-5" run together in the substitute font, so -5 goes unlabelled.
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right",
+                     breaks = seq(-10, 15, 5), labels = c("-10", "", "0", "5", "10", "15")) +
+  labs(
+    title = "Up in the air", subtitle = "Business travel spending, 2014\n% change on a year earlier",
+    x = NULL, y = NULL, caption = "Source: GBTA"
+  ) +
+  theme_economist_2017("print", horizontal = FALSE, base_size = 7)
+
+economist_2017_chart(air, media = "print")
+```
+
+> If number range or positive / negative values rule out bubbles, revert to
+> equal-sized number blocks
+
+Text blocks (p.22) are 7.5pt text in a box 12pt tall for one line and 23pt for two, with a pointer centered on one
+side, or moved along it but kept 6pt from the corners. `pointer` picks the side; `hjust` or `vjust` moves the pointer.
+The point at `x` and `y` is the pointer's tip.
+
+```{r text-blocks, econ_size = "two_column", econ_height = 95}
+blocks <- data.frame(
+  x = c(0.9, 2.2, 1.6, 2.6, 3),
+  y = c(1.9, 1.6, 0.7, 1, 2),
+  label = c("ECB announces QE", "ECB announces\nQE beginning", "ECB announces QE", "ECB announces QE",
+            "ECB announces QE"),
+  pointer = c("bottom", "bottom", "right", "top", "left"),
+  hjust = c(0.5, 0.5, 0.5, 0.15, 0.5)
+)
+ggplot(blocks, aes(x, y)) +
+  ## One layer per pointer side.
+  lapply(split(blocks, blocks$pointer), function(d) {
+    geom_label_economist_2017(aes(label = label, hjust = hjust), data = d, pointer = d$pointer[1], fill = blob_fill)
+  }) +
+  geom_point(colour = econ_red, size = 0.6) +
+  coord_cartesian(xlim = c(0.4, 4.4), ylim = c(-0.2, 3), expand = FALSE) +
+  theme_void() +
+  theme(plot.background = element_rect(fill = print_bg, colour = NA))
+```
+
+## Lines {#lines-side-by-side}
+
+Lines use the `line_side` order. In the guide's line charts, where a label stands for a whole year, it sits centered
+between the ticks at the year's ends (p.15). Draw the year boundaries as minor ticks, put the labels at mid-year, and
+hide the labels' own ticks.
+
+```{r penumbral, econ_height = 165}
+tick_col <- theme_economist_2017("print", base_size = 7)$axis.ticks$colour
+## Year-boundary ticks are minor ticks drawn full length; the label's own tick is hidden.
+span_axis <- guide_axis(
+  minor.ticks = TRUE,
+  theme = theme(
+    axis.ticks.x.bottom = element_line(colour = "transparent"),
+    axis.minor.ticks.x.bottom = element_line(colour = tick_col),
+    axis.minor.ticks.length.x.bottom = unit(5, "pt")
+  )
+)
+
+shadow <- data.frame(
+  year = 2006 + 0.125 * (0:42),
+  units = c(
+    0.4, 0.39, 0.38, 0.39, 0.42, 0.43, 0.46, 0.5, 0.54, 0.55, 0.59, 0.65, 0.71, 0.79, 0.88, 0.98, 1.09, 1.14, 1.19,
+    1.24, 1.3, 1.35, 1.39, 1.47, 1.55, 1.56, 1.54, 1.6, 1.64, 1.75, 1.88, 1.96, 2.02, 1.99, 1.95, 1.91, 1.86, 1.87,
+    1.9, 1.86, 1.79, 1.73, 1.68
+  )
+)
+
+penumbral <- ggplot(shadow, aes(year, units)) +
+  geom_line(colour = pal_line(1), linewidth = 0.9) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(0, 2.05),
+    breaks = seq(0, 2, 0.5), labels = c("0", "0.5", "1.0", "1.5", "2.0")
+  ) +
+  scale_x_continuous(
+    limits = c(2006, 2012.05), expand = c(0, 0), guide = span_axis,
+    breaks = 2006:2011 + 0.5, minor_breaks = 2006:2011, labels = economist_2017_year(2006:2011)
+  ) +
+  labs(
+    title = "Penumbral", subtitle = "US shadow housing inventory*\nUnits, m",
+    x = NULL, y = NULL, caption = "Source: CoreLogic"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(penumbral, media = "print", footnote = "*Foreclosed and delinquent\nhomes not yet on the market")
+```
+
+### Standard color order {#standard-color-order}
+
+The `line_side` order fixes one run of hues, so a series keeps its color as others are added. The series here are
+made up.
+
+```{r line-order, econ_size = "three_column", econ_height = 300}
+line_demo <- do.call(rbind, lapply(1:6, function(n) {
+  do.call(rbind, lapply(seq_len(n), function(k) {
+    data.frame(
+      panel = paste(n, if (n == 1) "line" else "lines"),
+      series = factor(k, levels = 1:6),
+      x = 1:24,
+      y = 4 - 0.6 * k + 0.35 * sin((1:24) / 4 + 1.7 * k)
+    )
+  }))
+}))
+line_demo$panel <- factor(line_demo$panel, levels = unique(line_demo$panel))
+
+ggplot(line_demo, aes(x, y, colour = series)) +
+  geom_line(linewidth = 1.4, show.legend = FALSE) +
+  facet_wrap(~panel, nrow = 2) +
+  scale_y_continuous(limits = c(0, 4.5), breaks = 0:4) +
+  scale_colour_economist_2017("print", type = "line_side") +
+  labs(title = "Standard colour order", x = NULL, y = NULL) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank(), axis.line = element_blank())
+```
+
+### High-contrast alternatives {#high-contrast-alternatives}
+
+With more than six lines, the guide mixes in the bright set (p.15).
+
+```{r exodus, econ_height = 185}
+## The guide spaces its four dates by eye; here they sit at their years.
+dates <- c(1910, 1970, 2010, 2025)
+countries <- c("Egypt", "Syria", "Palestine", "Israel", "Iraq", "U.A.E", "Saudi Arabia")
+mideast <- data.frame(
+  date = rep(dates, 7),
+  country = factor(rep(countries, each = 4), levels = countries),
+  pct = c(
+    18.7, 15.9, 10.2, 8.6, 15.6, 9.7, 5.2, 2.6, 11.6, 4.7, 1.9, 1.1, 8.1, 2.8, 2.5, 1.8,
+    6.3, 3.7, 1.4, 0.7, 0.1, 5.9, 12.7, 12.7, 0, 0.4, 4.4, 4.5
+  )
+)
+bright <- economist_2017_pal("print", set = "bright")(4)
+## Cyan, teal, purple, blue, mint, red1 and orange, as in the guide.
+exodus_cols <- c(pal_line(2)[2], pal_line(5)[5], bright[1], pal_line(1), pal_stack(6)[5], swatch("red1"), bright[3])
+
+exodus <- ggplot(mideast, aes(date, pct, colour = country)) +
+  geom_line(linewidth = 0.7, key_glyph = "rect") +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(0, 20)) +
+  scale_x_continuous(limits = c(1910, 2035), expand = c(0, 0), breaks = dates, labels = c("1910", "70", "2010", "25*")) +
+  scale_colour_manual(values = exodus_cols, labels = c(countries[-7], "Saudi\nArabia")) +
+  guides(colour = guide_legend(ncol = 1)) +
+  labs(
+    title = "Exodus", subtitle = "Christians, as % of population",
+    x = "Available years", y = NULL, colour = NULL,
+    caption = "Source: “Ongoing Exodus: Tracking the\nEmigration of Christians from the Middle\nEast” by T. Johnson and G. Zurlo, 2015"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(legend.position = "left", legend.direction = "vertical", legend.justification = "top",
+        legend.key.spacing.y = unit(6, "pt"))
+
+economist_2017_chart(exodus, media = "print", footnote = "*Forecast")
+```
+
+### Index charts {#index-charts}
+
+> 0.5pt red line on index line
+
+> 5pt diameter black circle on index point
+
+"Who will fill the jobs?", under [Highlight panels](#highlight-panels), is an index chart drawn this way.
+
+## Stacked areas {#lines-stacked}
+
+Stacked areas use the `stacked` order, with a white rule along the top of every band but the last, and labels inside
+the bands where they fit (p.16). `geom_area(outline.type = "upper")` draws the rules.
+
+```{r foreign-hoards, econ_height = 154}
+reserves <- data.frame(
+  year = rep(2002:2011, 2),
+  trn = c(0.26, 0.36, 0.56, 0.77, 1.02, 1.49, 1.91, 2.3, 2.64, 2.96,
+          0.77, 0.98, 1.23, 1.51, 2.03, 2.86, 3.02, 3.19, 3.54, 3.77),
+  region = factor(rep(c("China", "Other developing countries"), each = 10),
+                  levels = c("China", "Other developing countries"))
+)
+
+hoards <- ggplot(reserves, aes(year, trn, fill = region, colour = region)) +
+  geom_area(position = position_stack(reverse = TRUE), outline.type = "upper", linewidth = 0.3) +
+  annotate("text", x = c(2010, 2009.4), y = c(1.18, 4.3), label = c("China", "Other\ndeveloping\ncountries"),
+           colour = "white", size = pt_text(8), fontface = "bold", lineheight = 0.95) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(0, 6.8),
+                     breaks = seq(0, 6, 2), expand = expansion(0)) +
+  scale_x_continuous(expand = c(0, 0), limits = c(2001.52, 2012), breaks = c(2002, 2004, 2006, 2008, 2010, 2011),
+                     labels = c("2002", "04", "06", "08", "10*", "11*")) +
+  scale_fill_economist_2017("print", type = "stacked", guide = "none") +
+  scale_colour_manual(values = c("white", NA), guide = "none") +
+  labs(
+    title = "Foreign hoards", subtitle = "Developing-country currency reserves\n$trn",
+    x = NULL, y = NULL, caption = "Source: IMF"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(hoards, media = "print", footnote = "*Forecast")
+```
+
+### Color overrides {#color-overrides-2}
+
+> Alternative colour scheme for use where categories are chronological or
+> where primary colour scheme doesn’t work
+
+The alternative runs blue, cyan, teal, mauve, maroon.
+
+```{r in-limbo, econ_height = 185}
+tenure_bands <- list(
+  `Private rental` = c(6.4, 4.8, 7.3, 5.8, 8.6, 9.2, 8.9, 10.2, 9.8, 10.2, 11.4, 8.3, 6.1, 6.1, 7, 9.2, 13, 17.7),
+  `Private leased by LA/HA*` = c(
+    12.5, 15.9, 16.9, 21.9, 20.6, 27.5, 40.9, 46.6, 49.7, 47.2, 40.9, 38.1, 31.6, 27.5, 25.9, 26.2, 25.3, 23.4
+  ),
+  `LA/HA*` = c(14.1, 18.4, 21.2, 25.3, 27.2, 27.8, 27.8, 26.9, 23.1, 18.1, 15.3, 10.9, 8.1, 7.2, 8.1, 9.1, 9.7, 10.3),
+  Hostel = c(9.7, 10, 10, 10.6, 10, 10, 10.6, 10.3, 9.1, 7.8, 6.6, 5.3, 4.1, 4.4, 4.4, 4.4, 4.7, 5),
+  `Bed & breakfast` = c(5.3, 7.2, 9.1, 11.2, 12.8, 13.4, 8.1, 6.9, 5.6, 4.7, 4.4, 3.1, 2.5, 2.8, 3.8, 4.1, 4.4, 5)
+)
+limbo <- data.frame(
+  year = rep(1998:2015, length(tenure_bands)),
+  tenure = factor(rep(names(tenure_bands), each = 18), levels = names(tenure_bands)),
+  n = unlist(tenure_bands, use.names = FALSE)
+)
+
+alt_stack <- c(pal_stack(6)[c(1, 2, 4)], pal_bar(6)[c(6, 5)])
+
+limbo_plot <- ggplot(limbo, aes(year, n, fill = tenure, colour = tenure)) +
+  geom_area(position = position_stack(reverse = TRUE), outline.type = "upper", linewidth = 0.3) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(0, 102),
+                     breaks = seq(0, 100, 20), expand = expansion(0)) +
+  scale_x_continuous(expand = c(0, 0), limits = c(1997.56, 2017.1),
+                     breaks = c(1998, 2002, 2004, 2006, 2008, 2010, 2012, 2015), minor_breaks = 1998:2015,
+                     labels = c("1998", "2002", "04", "06", "08", "10", "12", "15"),
+                     guide = guide_axis(minor.ticks = TRUE)) +
+  scale_fill_manual(values = alt_stack) +
+  scale_colour_manual(values = c(rep("white", 4), NA), guide = "none") +
+  labs(
+    title = "In limbo", subtitle = "Households in temporary homes\nEngland, ’000",
+    x = NULL, y = NULL, fill = NULL, caption = "Source: DCLG"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(legend.text = element_text(size = rel(0.7))) +
+  guides(fill = guide_legend(ncol = 2, byrow = TRUE))
+
+economist_2017_chart(limbo_plot, media = "print", footnote = "*Local authorities and\nhousing associations")
+```
+
+## Dots and scatters {#dots-and-scatters}
+
+Dot charts and scatters use the `dot` order, which starts with cyan and maroon.
+
+### Thermometers {#thermometer}
+
+[]{#standard-color-order-1}
+
+A thermometer chart marks each value with a short vertical rule, joined by a gray line from zero to the highest
+value (p.17).
+
+> Ilex will plot up to 6 colours but any more than 4 categories is probably
+> too many and you should have a rethink
+
+```{r thermometer, econ_height = 185}
+fields <- c("Mathematics", "Economics", "Computer Science", "Business", "Biology",
+            "Philosophy", "English", "Psychology", "History", "Communication")
+thermo_series <- function(values) {
+  data.frame(
+    field = factor(rep(fields, length(values)), levels = rev(fields)),
+    series = factor(rep(c("one", "two", "three")[seq_along(values)], each = length(fields)),
+                    levels = c("one", "two", "three")),
+    value = unlist(values)
+  )
+}
+thermo <- thermo_series(list(
+  c(31, 40, 72, 36, 39, 43, 35, 15, 20, 33),
+  c(418, 398, 382, 316, 308, 275, 290, 239, 283, 251),
+  c(395, 316, 292, 266, 257, 215, 201, 199, 197, 187)
+))
+
+## The connecting line runs from zero to the highest value; `marks` draws the terminals.
+thermo_plot <- function(d, marks, connector) {
+  spans <- aggregate(value ~ field, d, max)
+  ggplot(d, aes(y = .data$field)) +
+    geom_segment(data = spans, aes(x = 0, xend = .data$value, yend = .data$field), colour = connector,
+                 linewidth = 0.47) +
+    marks +
+    scale_x_continuous(position = "top", limits = c(0, 425), breaks = seq(0, 400, 100), expand = expansion(0)) +
+    scale_colour_economist_2017("print", type = "dot") +
+    labs(
+      title = "The horrible science",
+      subtitle = "Use of “horrible” per million words\nin student reviews on\nRateMyProfessors.com",
+      x = NULL, y = NULL, colour = NULL, caption = "Source: Ben Schmidt, Northeastern University"
+    ) +
+    theme_economist_2017("print", horizontal = FALSE, base_size = 7) +
+    theme(axis.line.y = element_line(colour = "black", linewidth = 0.25))
+}
+
+rules <- geom_linerange(
+  aes(x = .data$value, ymin = as.numeric(.data$field) - 0.41, ymax = as.numeric(.data$field) + 0.41,
+      colour = .data$series),
+  linewidth = 1, key_glyph = "vline"
+)
+economist_2017_chart(thermo_plot(thermo, rules, connector = gray_ramp[3]), media = "print")
+```
+
+### Dot terminals {#dot-terminals}
+
+> Use as alternative when lines are unclear
+
+```{r thermometer-dots, econ_height = 185}
+dots <- geom_point(aes(x = .data$value, colour = .data$series), size = 1.6)
+economist_2017_chart(thermo_plot(thermo, dots, connector = note_gray), media = "print")
+```
+
+### Scatter elements {#chart-elements}
+
+The guide specifies four marks for scatters (p.18):
+
+| Mark | Specification | Use | In ggplot2 |
+|---|---|---|---|
+| Standard dot | 4px, 50% opacity | "use where general trend is more important than individual point" | `geom_point(alpha = 0.5)` |
+| Highlight dot | 4px, 100% opacity | "use to label outliers / important data points" | `geom_point()` |
+| Category dot | 0.3px stroke, 50% opacity fill | "use for bubble charts to differential colours" | `geom_point(shape = 21)`, fill at `alpha = 0.5` |
+| Trend line | 1px stroke, dashed 3px, 1px | | `geom_segment(linetype = "31")` |
+
+### Standard scatter {#standard-scatter}
+
+The value axis stays on the right, with its title above it; the x axis keeps vertical gridlines and drops its axis
+line.
+
+```{r divergent, econ_height = 195}
+set.seed(2017)
+## Made-up points in the shape of the guide's chart: the 1990-2007 cloud is tight and steep, with five outliers
+## to the right; the 2012-16 cloud is wide and flat.
+metro_old <- data.frame(employment = c(rnorm(240, 1.6, 1.1), 4.4, 4.8, 5.1, 5.9, 8.2))
+metro_old$house_prices <- c(1.3 + 2.2 * metro_old$employment[1:240] + rnorm(240, 0, 1.8), 2.8, 8.2, 7.9, 7.6, 6.6)
+metro_new <- data.frame(employment = rnorm(210, 2.1, 1.6))
+metro_new$house_prices <- 3.5 + 0.67 * metro_new$employment + rnorm(210, 0, 3.9)
+
+periods <- c("Q1 1990 - Q1 2007", "Q1 2012 - Q1 2016")
+metro <- rbind(cbind(period = periods[2], metro_new), cbind(period = periods[1], metro_old))
+metro$period <- factor(metro$period, levels = periods)
+trends <- data.frame(
+  period = factor(periods, levels = periods),
+  x = c(-1.5, -0.7), xend = c(5.8, 8.2), y = c(-2, 3), yend = c(14.2, 9)
+)
+
+divergent <- ggplot(metro, aes(employment, house_prices, colour = period)) +
+  geom_point(size = 1.4, alpha = 0.5) +
+  ## Each trend line: the series color under a black 3-1 dash.
+  geom_segment(data = trends, aes(x = x, xend = xend, y = y, yend = yend), linewidth = 0.5) +
+  geom_segment(data = trends, aes(x = x, xend = xend, y = y, yend = yend), colour = "black",
+               linewidth = 0.3, linetype = "31") +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  geom_vline(xintercept = 0, colour = econ_red, linewidth = 0.2) +
+  coord_cartesian(xlim = c(-2.4, 8.8), ylim = c(-5, 20), expand = FALSE) +
+  scale_x_continuous(breaks = seq(-2, 8, 2)) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", breaks = seq(-5, 20, 5)) +
+  scale_colour_manual(values = setNames(pal_dot(2)[2:1], periods)) +
+  guides(colour = guide_legend(ncol = 1, override.aes = list(size = 2.2, alpha = 1))) +
+  labs(
+    title = "Divergent", subtitle = "United States, housing and employment\nMetro areas*, average annual change, %",
+    x = "Employment", y = "House prices", colour = NULL,
+    caption = "Sources: Freddie Mac;\nUS Bureau of Labour Statistics"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(panel.grid.major.x = element_line(colour = grid_col), axis.line.x = element_blank(),
+        axis.ticks.x = element_blank())
+
+economist_2017_chart(divergent, media = "print", footnote = "*At least\n100,000 population")
+```
+
+> sub title should summarise chart, save specific units for axis labels
+
+> Same weight/colour for x and y ticks use black for zero baseline only
+
+### Connected scatter {#connected-scatter}
+
+A connected scatter joins each country's two dates with a thin gray line, colors the dates in the `dot` order, and
+keeps the other countries as faint dots behind.
+
+```{r right-nation, econ_size = "two_column", econ_height = 234}
+oecd <- data.frame(
+  country = rep(c("Japan", "France", "Britain", "Germany", "Chile", "Turkey", "United States"), 2),
+  year = factor(rep(c("2003", "2013*"), each = 7), levels = c("2003", "2013*")),
+  spend = c(2.2, 2.83, 2.35, 3.06, 0.78, 0.44, 5.76, 3.7, 4.11, 3.35, 4.78, 1.6, 0.94, 8.72),
+  life = c(81.3, 78.7, 77.9, 78.1, 76.7, 71.8, 76.6, 83.0, 81.8, 80.6, 80.4, 78.3, 76.0, 78.3)
+)
+others <- data.frame(
+  year = factor(rep(c("2003", "2013*"), c(24, 25)), levels = levels(oecd$year)),
+  spend = c(3.19, 3.78, 2.55, 2.8, 2.23, 1.66, 1.85, 1.95, 2.92, 3.59, 2.84, 2.84, 2.16, 3.36, 1.76, 2.78, 1.0, 1.69,
+            1.29, 0.68, 0.76, 0.78, 1.27, 0.65,
+            2.9, 6.26, 3.06, 3.86, 2.39, 3.67, 4.9, 4.37, 5.86, 2.36, 4.35, 2.35, 3.32, 5.13, 4.55, 3.68, 2.51, 4.25,
+            4.55, 2.03, 1.55, 2.01, 1.72, 1.05, 2.33),
+  life = c(80.5, 80.1, 80.0, 80.0, 79.6, 79.2, 79.3, 78.7, 79.2, 79.1, 78.2, 77.6, 78.0, 77.3, 77.0, 76.9, 76.8, 75.9,
+           74.8, 74.2, 74.1, 73.3, 72.1, 71.3,
+           82.7, 82.4, 82.4, 81.7, 81.7, 81.6, 81.5, 81.4, 81.3, 81.3, 81.0, 80.9, 81.0, 80.9, 80.7, 80.5, 80.3, 80.2,
+           79.8, 77.8, 76.9, 76.0, 75.2, 74.1, 73.6)
+)
+nation_labels <- data.frame(
+  country = c("Japan", "France", "Britain", "Germany", "Chile", "Turkey", "United States"),
+  x = c(2.05, 4.48, 2.31, 5.2, 0.65, 0.38, 5.63),
+  y = c(81.4, 82.3, 77.05, 79.1, 76.5, 72.4, 76.5),
+  hjust = c(1, 0.5, 0.5, 0.5, 1, 1, 1)
+)
+
+right_nation <- ggplot(oecd, aes(spend, life, colour = year)) +
+  geom_point(data = others, size = 1.6, alpha = 0.5) +
+  geom_line(aes(group = country), colour = gray_ramp[4], linewidth = 0.3) +
+  geom_point(size = 1.6) +
+  geom_text(data = nation_labels, aes(x = x, y = y, label = country, hjust = hjust), size = pt_text(6.5),
+            colour = label_gray, inherit.aes = FALSE) +
+  coord_cartesian(xlim = c(-0.8, 10), ylim = c(68, 84), expand = FALSE) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", breaks = seq(68, 84, 2)) +
+  scale_x_continuous(breaks = 0:9) +
+  scale_colour_economist_2017("print", type = "dot") +
+  labs(
+    title = "Right nation", subtitle = "Health spending and life expectancy at birth\nOECD countries",
+    x = "Health expenditures per person\nat purchasing-power parity, current prices, $'000",
+    y = "Life expectancy,\nyears", colour = NULL, caption = "Source: OECD"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(axis.title.x = element_text(hjust = 0.5), panel.grid.major.x = element_line(colour = grid_col),
+        axis.line.x = element_blank(), axis.ticks.x = element_blank())
+
+economist_2017_chart(right_nation, media = "print", footnote = "*Or latest")
+```
+
+### Bubble chart {#bubble-chart}
+
+Bubble charts use category dots, sized by a second variable.
+
+> Where colour categories become difficult to distinguish, consider
+> highlighting the most significant part of the story
+
+> On larger / complicated scatters, use explanatory labels to make the
+> correlation clear
+
+```{r vitality, econ_size = "two_column", econ_height = 275}
+set.seed(4)
+## Made-up counties in the shape of the guide's chart. Per region: the number of counties, the mean and spread of
+## the health index and of the swing, and the log-mean voting-eligible population.
+regions <- c("Northeast", "Midwest", "West", "South")
+region_spec <- data.frame(
+  region = regions, n = c(150, 700, 70, 450),
+  health_mean = c(42, 37.5, 50, 47), health_sd = c(6, 5, 8, 9),
+  swing_mean = c(12, 15, -2, 5), swing_sd = c(7, 9, 11, 8), size_mean = c(1.2, 0.2, 1.6, 0.8)
+)
+counties <- do.call(rbind, lapply(seq_len(nrow(region_spec)), function(i) {
+  r <- region_spec[i, ]
+  health <- pmin(66, pmax(22, rnorm(r$n, r$health_mean, r$health_sd)))
+  data.frame(
+    region = factor(r$region, levels = regions),
+    health = health,
+    swing = r$swing_mean - (health - r$health_mean) + rnorm(r$n, 0, r$swing_sd),
+    pop = rlnorm(r$n, r$size_mean, 0.75)
+  )
+}))
+## Drawn from the southern cloud up, so the Midwest and Northeast lie on top.
+counties <- counties[order(-as.numeric(counties$region)), ]
+
+vitality <- ggplot(counties, aes(health, swing, colour = region, fill = region, size = pop)) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  ## Category dots: a 50% fill and a thin stroke in the full color.
+  geom_point(shape = 21, stroke = 0.3) +
+  annotate("text", x = 21, y = c(45, -45), label = c("MORE REPUBLICAN", "LESS REPUBLICAN"), hjust = 0,
+           size = pt_text(5.5), colour = note_gray) +
+  scale_size_area(max_size = 6.6, guide = "none") +
+  scale_colour_manual(values = setNames(pal_dot(4)[c(4, 2, 3, 1)], regions)) +
+  scale_fill_manual(values = setNames(alpha(pal_dot(4)[c(4, 2, 3, 1)], 0.5), regions)) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(-50.5, 50),
+                     breaks = seq(-50, 50, 25), expand = c(0, 0)) +
+  scale_x_continuous(limits = c(20, 73), breaks = seq(20, 70, 10), expand = c(0, 0)) +
+  guides(colour = guide_legend(override.aes = list(size = 3))) +
+  labs(
+    title = "Vitality and the vote",
+    subtitle = "United States, health metrics against swing to Donald Trump\nBy county",
+    x = "Index of county health metrics*",
+    y = "Change in Republican margin\nover Democrats, 2012-16, % points",
+    colour = "Region", fill = "Region",
+    caption = "Sources: Atlas of US Presidential Elections; Census Bureau; IPUMS,\nUniversity of Minnesota; IHME; The Economist"
+  ) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(axis.title.x = element_text(hjust = 0.5), panel.grid.major.x = element_line(colour = grid_col),
+        axis.line.x = element_blank(), axis.ticks.x = element_blank())
+
+economist_2017_chart(
+  vitality,
+  media = "print",
+  footnote = "*Weighted index of obesity, diabetes,\nheavy drinking, physical exercise and\nlife expectancy, 2010-12"
+)
+```
+
+## Pie and doughnut charts {#pie-doughnut}
+
+> **NOTE: Use with caution.**
+> Should probably be abandoned
+> in favour of stacked bar
+> if over 4 categories
+
+When one is drawn, segments take the `pie` order clockwise from 12 o'clock, with a pale gray for the remainder
+(p.20). `coord_polar()` draws them.
+
+```{r pie-order, econ_size = "two_column", econ_height = 150}
+## Segment shares (%), clockwise from 12 o'clock; "O" is the remainder.
+pie_shares <- list(
+  c(`1` = 55.6, O = 44.4),
+  c(`1` = 55.6, `2` = 44.4),
+  c(`1` = 38.9, `2` = 16.7, `3` = 44.4),
+  c(`1` = 22.2, `2` = 20.3, `4` = 13.1, `3` = 44.4),
+  c(`1` = 22.2, `2` = 20.3, `5` = 7.4, `4` = 5.7, `3` = 44.4),
+  c(`1` = 15.6, `2` = 13.3, `5` = 10.2, `3` = 11.2, `4` = 5.3, `6` = 44.4)
+)
+pie_demo <- do.call(rbind, lapply(seq_along(pie_shares), function(i) {
+  hi <- cumsum(pie_shares[[i]])
+  data.frame(panel = as.character(i), key = names(hi), lo = hi - pie_shares[[i]], hi = unname(hi))
+}))
+
+ggplot(pie_demo, aes(xmin = 0.52, xmax = 1, ymin = .data$lo, ymax = .data$hi, fill = .data$key)) +
+  geom_rect() +
+  coord_polar(theta = "y") +
+  scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 100), expand = c(0, 0)) +
+  facet_wrap(~panel, nrow = 1) +
+  scale_fill_manual(values = c(setNames(pal_pie(6), 1:6), O = gray_ramp[1]), guide = "none") +
+  labs(title = "Standard colour order", x = NULL, y = NULL) +
+  theme_economist_2017("print", base_size = 7) +
+  theme(
+    axis.text = element_blank(), axis.ticks = element_blank(), axis.line = element_blank(),
+    panel.grid.major = element_blank(), strip.text = element_text(face = "bold", size = rel(1.2), hjust = 0.5),
+    panel.spacing.x = unit(8, "pt")
+  )
+```
+
+## Highlights and labels {#highlights}
+
+### Highlight panels {#highlight-panels}
+
+The guide shades a span of time in one of two ways (p.25).
+
+> For secondary information, like forecast or estimate, use neutral style
+
+The neutral style is the highlight blue with a gray rule along its top. This chart is also an index chart: a 0.5pt
+red line at 100 and a 5pt black circle on the index point (p.25).
+
+```{r highlight-neutral, econ_height = 165}
+## Five-year intervals; every country is 100 in 2015.
+jobs <- data.frame(
+  year = rep(seq(1950, 2100, by = 5), 4),
+  place = factor(rep(c("Japan", "United States", "European Union", "China"), each = 31),
+                 levels = c("China", "European Union", "Japan", "United States")),
+  index = c(
+    65, 71, 77, 86, 93, 98, 102, 106, 111, 112, 111, 109, 105, 100, 96, 93, 89, 85, 79, 75, 72, 69, 67, 65, 63, 62, 60,
+    59, 58, 56, 56,
+    48, 50, 53, 56, 61, 66, 71, 75, 78, 83, 89, 94, 97, 100, 101, 102, 102, 104, 106, 108, 110, 111, 112, 113, 115, 116,
+    117, 118, 119, 119, 119,
+    76, 78, 80, 83, 85, 88, 91, 95, 97, 98, 99, 101, 102, 100, 98, 96, 94, 91, 89, 87, 85, 83, 82, 81, 81, 80, 79, 78,
+    77, 76, 76,
+    34, 35, 36, 39, 45, 51, 58, 67, 75, 81, 86, 94, 99, 100, 100, 98, 96, 90, 86, 83, 79, 73, 69, 67, 65, 63, 59, 57,
+    55, 54, 53
+  )
+)
+## The guide names the lines in the panel, in place of a key.
+job_labels <- data.frame(
+  year = c(1971, 2029, 2095, 1989), index = c(112, 115, 91, 49),
+  label = c("Japan", "United\nStates", "European\nUnion", "China")
+)
+
+fill_jobs <- ggplot(jobs, aes(year, index, colour = place)) +
+  annotate("rect", xmin = 2015, xmax = 2100, ymin = -Inf, ymax = 137, fill = print_highlight) +
+  annotate("segment", x = 2015, xend = 2100, y = 137, yend = 137, colour = note_gray, linewidth = pt_line(1)) +
+  annotate("text", x = 2058, y = 130.5, label = "FORECAST", size = pt_text(6.5), colour = note_gray) +
+  geom_hline(yintercept = 100, colour = econ_red, linewidth = pt_line(0.5)) +
+  geom_line(linewidth = 0.6) +
+  geom_text(data = job_labels, aes(year, index, label = label), size = pt_text(7), lineheight = 0.9,
+            inherit.aes = FALSE) +
+  annotate("point", x = 2015, y = 100, colour = "black", size = 5 / 0.75 / ggplot2::.pt, stroke = 0) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(20, 137),
+                     breaks = seq(20, 120, 20), expand = c(0, 0)) +
+  scale_x_continuous(limits = c(1933, 2141), expand = c(0, 0), breaks = seq(1950, 2100, 25),
+                     minor_breaks = seq(1950, 2100, 5), labels = economist_2017_year_format(),
+                     guide = guide_axis(minor.ticks = TRUE)) +
+  scale_colour_economist_2017("print", type = "line_side", guide = "none") +
+  labs(
+    title = "Who will fill the jobs?", subtitle = "Working-age population*, 2015=100",
+    x = NULL, y = NULL, caption = "Source: United Nations\nPopulation Division"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(fill_jobs, media = "print", footnote = "*Aged 15-64")
+```
+
+> For highlights that are central to the message of the chart, use colour
+
+The colored style is a 30% tint of red1 with a red1 rule along its top.
+
+```{r highlight-colour, econ_height = 155}
+## Half-monthly approval, as read off the guide's chart.
+merkel <- data.frame(
+  t = seq(2005, 2016.25, by = 1 / 24),
+  approval = c(
+    61, 61, 60, 62, 65, 67, 71, 73, 79, 76, 74, 72, 71, 70, 69, 67, 65, 63, 60, 58, 56, 55, 55, 55, 53, 51, 51,
+    48, 53, 54, 56, 58, 60, 61, 61, 62, 65, 65, 65, 68, 70, 70, 71, 72, 72, 73, 75, 75, 76, 76, 76, 75, 74, 72,
+    70, 70, 68, 67, 69, 69, 68, 67, 68, 69, 69, 69, 70, 69, 70, 67, 70, 68, 67, 65, 64, 66, 66, 67, 68, 70, 66,
+    70, 67, 66, 67, 68, 66, 66, 66, 64, 65, 66, 66, 67, 69, 69, 70, 71, 71, 71, 71, 71, 71, 71, 71, 70, 70, 68,
+    65, 65, 64, 61, 60, 61, 60, 56, 61, 57, 54, 53, 52, 49, 46, 45, 42, 44, 44, 47, 44, 44, 43, 42, 42, 45, 47,
+    48, 49, 51, 52, 52, 52, 49, 52, 49, 49, 50, 51, 50, 50, 48, 47, 47, 46, 46, 47, 50, 52, 52, 53, 56, 58, 59,
+    59, 62, 63, 63, 63, 63, 62, 62, 61, 60, 59, 61, 62, 63, 65, 67, 62, 67, 62, 64, 65, 67, 64, 61, 67, 61, 65,
+    67, 67, 69, 70, 69, 67, 67, 66, 67, 69, 66, 69, 68, 67, 68, 68, 68, 69, 69, 68, 68, 68, 68, 68, 69, 68, 69,
+    69, 70, 70, 71, 71, 69, 68, 68, 66, 67, 69, 70, 71, 72, 73, 74, 73, 72, 71, 70, 69, 68, 68, 70, 68, 69, 70,
+    71, 71, 72, 72, 74, 72, 71, 69, 68, 67, 67, 67, 66, 65, 63, 61, 59, 56, 53, 52, 50, 53, 55, 58, 55, 50, 49,
+    46
+  )
+)
+crises <- data.frame(xmin = c(2009.56, 2015.48), xmax = c(2012.27, 2016.24))
+
+## The y axis starts at 24, so the chart carries a scale break (see "Broken scales" below).
+malaise_plot <- function(media, panel_fill) {
+  ggplot(merkel, aes(.data$t, .data$approval)) +
+    geom_rect(data = crises, aes(xmin = .data$xmin, xmax = .data$xmax, ymin = -Inf, ymax = 80),
+              inherit.aes = FALSE, fill = panel_fill) +
+    geom_segment(data = crises, aes(x = .data$xmin, xend = .data$xmax, y = 80, yend = 80),
+                 inherit.aes = FALSE, colour = swatch("red1"), linewidth = pt_line(1)) +
+    annotate("text", x = c(2010.9, 2015.83), y = c(74.5, 35), label = c("Euro\nCrisis", "Migrant\nCrisis"),
+             size = pt_text(7.5), colour = swatch("red1"), lineheight = 0.9) +
+    geom_hline(yintercept = 50, colour = "black", linewidth = 0.2) +
+    geom_line(colour = pal_line(1), linewidth = 0.6) +
+    geom_scale_break_economist_2017() +
+    scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(24, 80),
+                       breaks = seq(30, 80, 10), expand = c(0, 0)) +
+    scale_x_continuous(limits = c(2003.8, 2018.3), expand = c(0, 0),
+                       breaks = c(2005, 2007, 2009, 2011, 2013, 2015, 2016), minor_breaks = 2005:2016,
+                       labels = economist_2017_year_format(), guide = guide_axis(minor.ticks = TRUE, cap = "upper")) +
+    labs(
+      title = "Mutti's malaise", subtitle = "German approval of Angela\nMerkel, % polled",
+      x = NULL, y = NULL, caption = "Source: ARD DeutschlandTREND/infratest dimap"
+    ) +
+    theme_economist_2017(media, base_size = 7)
+}
+
+economist_2017_chart(malaise_plot("print", tint(swatch("red1"), 0.3)), media = "print")
+```
+
+### Highlight labels {#highlight-labels}
+
+> Use to mark specific dates and points on axis
+
+Each event is a 0.5pt red rule from the axis up to the point, with its label beside the rule's top.
+
+> If there are only 1 or 2 points, and they are key to the chart meaning,
+> use colour/medium font
+
+```{r highlight-labels, econ_height = 155}
+## Weekly share prices, as read off the guide's chart.
+toshiba <- data.frame(
+  t = seq(2015, by = 1 / 60, length.out = 122),
+  price = c(
+    510, 505, 495, 485, 475, 470, 475, 480, 485, 490, 490, 485, 480, 500, 510, 515, 500, 490, 490, 490, 485,
+    460, 450, 425, 420, 430, 440, 440, 435, 430, 415, 400, 385, 380, 380, 380, 375, 375, 380, 375, 365, 345,
+    335, 320, 315, 315, 320, 330, 340, 340, 340, 330, 315, 300, 290, 295, 300, 290, 260, 255, 235, 240, 230,
+    220, 210, 200, 185, 180, 170, 180, 190, 195, 200, 195, 205, 210, 210, 220, 235, 240, 230, 225, 225, 230,
+    245, 260, 275, 290, 285, 285, 280, 285, 290, 295, 285, 275, 265, 280, 285, 305, 320, 330, 320, 320, 330,
+    340, 355, 360, 370, 380, 375, 380, 385, 395, 410, 430, 445, 460, 425, 360, 335, 270
+  )
+)
+events <- data.frame(
+  t = c(2015.396, 2015.542, 2015.983, 2016.31, 2016.967),
+  top = c(653, 518, 431, 245, 624),
+  label = c("Accounting\nscandal", "CEO resigns", "$4.6bn\nrecord loss", "Westinghouse\nWrite-down",
+            "CB&I Stone\n& Webster\nwrite-down"),
+  ## Labels right of their rules, except the fourth (below) and the last (centered).
+  lx = c(2015.436, 2015.582, 2016.023, 2016.12, 2016.86),
+  ly = c(653, 518, 431, 150, 712),
+  hjust = c(0, 0, 0, 0, 0.5),
+  vjust = c(1, 1, 1, 0.5, 0.5)
+)
+
+westinghouse <- ggplot(toshiba, aes(t, price)) +
+  geom_segment(data = events, aes(x = t, xend = t, y = 0, yend = top), colour = swatch("red1"),
+               linewidth = pt_line(0.5), inherit.aes = FALSE) +
+  geom_point(data = events, aes(t, top), colour = swatch("red1"), size = 0.9, stroke = 0, inherit.aes = FALSE) +
+  geom_label(data = events, aes(lx, ly, label = label, hjust = hjust, vjust = vjust), fill = print_bg,
+             size = pt_text(7), linewidth = 0, label.padding = unit(0.1, "lines"), lineheight = 0.9,
+             inherit.aes = FALSE) +
+  geom_line(colour = pal_line(1), linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 650), clip = "off") +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", breaks = seq(0, 600, 100),
+                     expand = c(0, 0)) +
+  scale_x_continuous(limits = c(2014.89, 2017.46), expand = c(0, 0), breaks = c(2015.5, 2016.5, 2017.06),
+                     minor_breaks = seq(2015, 2017, by = 1 / 12), labels = c("2015", "16", "17"),
+                     guide = guide_axis(minor.ticks = TRUE)) +
+  labs(
+    title = "Westinghouse woes", subtitle = "Toshiba, share price, yen",
+    x = NULL, y = NULL, caption = "Source: Thomson Reuters"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(westinghouse, media = "print")
+```
+
+## Timelines {#timelines}
+
+Timelines put dated events and periods on a year axis (pp.23-24). ggthemes has a layer for each part:
+
+* `geom_event_economist_2017()`: a dated event, a rule from the axis with an arrowhead pointing to its label;
+* `geom_span_economist_2017()`: a period inside the panel, shaded, with its label over a rule along the top;
+* `geom_period_economist_2017()`: thin bars of alternating color for successive periods, such as terms of office;
+* `geom_year_band_economist_2017()`: the band of year cells that takes the place of the x axis.
+
+All four take positions in data units and sizes in points. Since the band and the period bars stand in for the axis,
+the charts below blank the axis elements.
+
+```{r timeline-setup}
+timeline_theme <- function() {
+  theme(axis.text = element_blank(), axis.ticks = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank())
+}
+## Gridlines cut back to short stubs at either side, with their values above them.
+gridline_stubs <- function(y, left, right, width, labels = y) {
+  list(
+    annotate("segment", x = left, xend = left + width, y = y, yend = y, colour = grid_col, linewidth = 0.2),
+    annotate("segment", x = right - width, xend = right, y = y, yend = y, colour = grid_col, linewidth = 0.2),
+    annotate("text", x = right, y = y, label = labels, hjust = 1, vjust = -0.3, size = pt_text(6.5))
+  )
+}
+tl_blue1 <- swatch("blue1")
+tl_maroon <- swatch("maroon")
+```
+
+### Non-data timeline {#non-data-timeline}
+
+> Use thin alternating-colour bars to mark out time periods. Key repeated
+> events, like coup attempts, to avoid duplicating text labels
+
+```{r philippines, econ_size = "two_column", econ_height = 192}
+## Heights are in points above the year band.
+philippines_events <- data.frame(
+  year = c(1965.89, 1983.58, 1986.22, 1987.20, 1988.46, 1997.45, 2001.10, 2007.63, 2009.44, 2011.76),
+  from = c(2, 27.8, 27.8, 2, 2, 2, 2, 2, 2, 2),
+  to = c(39.7, 56, 64.7, 48.4, 36.4, 17.8, 69.1, 31.4, 46.6, 26.8),
+  label = c(
+    "Ferdinand\nMarcos\nelected", "Benigno Aquino Jr.\nassassinated on\nreturn from US exile", "Marcos ousted",
+    "New constitution", "Duterte first\nelected mayor\nof Davao", "Asian\nfinancial\ncrisis\nstarts",
+    "Joseph Estrada resigns\nduring impeachment\nproceedings", "Estrada\nconvicted of\ncorruption",
+    "Corazon Aquino\ndies", "Ms Arroyo\narrested"
+  ),
+  hjust = c(0, 1, 0, 0, 0, 0.5, 0, 1, 0, 0)
+)
+presidents <- data.frame(
+  start = c(1965.96, 1985.68, 1991.91, 1997.83, 2000.46, 2009.66, 2016.32),
+  end = c(1985.53, 1991.76, 1997.68, 2000.31, 2009.51, 2016.23, 2016.89),
+  ## Gloria Arroyo's name starts a line down, clear of Estrada's.
+  label = c("Marcos", "Corazon\nAquino", "Ramos", "Estrada", "\nGloria\nMacapagal\nArroyo", "Benigno\nAquino III", "")
+)
+coups <- c(1986.62, 1987.06, 1987.58, 1989.75, 1990.23, 1990.76, 2003.50, 2006.24, 2007.80)
+coup_dot <- function(x, y) {
+  annotate("point", x = x, y = y, shape = 21, size = 4.5 / ggplot2::.pt, stroke = 0.3, fill = label_gray,
+           colour = print_bg)
+}
+reelected <- function(x, y) {
+  annotate("point", x = x, y = y, shape = 25, size = 4.8 / ggplot2::.pt, fill = tl_maroon, colour = tl_maroon,
+           stroke = 0)
+}
+
+philippines <- ggplot() +
+  annotate(
+    "span_economist_2017", xmin = c(1972.46, 1983.50), xmax = c(1981.19, 1986.26), ymin = 1.6, ymax = 2.6,
+    label = c("Marcos imposes\nmartial law", "“People\nPower”\nrevolution"),
+    fill = tl_blue1, colour = tl_blue1, text_colour = tl_blue1, linewidth = 0
+  ) +
+  geom_event_economist_2017(
+    aes(x = year, y = from, yend = to, label = label, hjust = hjust), data = philippines_events, colour = tl_blue1
+  ) +
+  geom_year_band_economist_2017(from = 1965, to = 2016, height = 15) +
+  ## Coup attempts are keyed, not labeled: a dot on the band for each.
+  coup_dot(coups, -15) +
+  geom_period_economist_2017(aes(xmin = start, xmax = end, y = -18.7, label = label), data = presidents,
+                             fontface = "bold") +
+  reelected(c(1969.60, 1981.30, 2004.51), -22.4) +
+  annotate(
+    "event_economist_2017", x = 2016.57, y = -21.6, yend = -62, label = "Duterte President Elect", hjust = 1,
+    colour = tl_maroon, text_colour = tl_maroon, fontface = "bold", arrow = FALSE
+  ) +
+  ## The key.
+  annotate("text", x = 1966, y = -33.8, label = "PRESIDENTS", hjust = 0, vjust = 1, colour = tl_maroon,
+           fontface = "bold", size = pt_text(6.5)) +
+  reelected(1966.38, -47.7) +
+  annotate("text", x = 1967.37, y = -43, label = "Re-elected", hjust = 0, vjust = 1, colour = tl_maroon,
+           size = pt_text(6.5)) +
+  coup_dot(1974.25, -38.1) +
+  annotate("text", x = 1974.84, y = -33.5, label = "Coup attempts", hjust = 0, vjust = 1, size = pt_text(6.5)) +
+  coord_cartesian(xlim = c(1964.9, 2017.04), ylim = c(-64, 74), expand = FALSE, clip = "off") +
+  labs(title = "The Philippines", subtitle = "Selected events", x = NULL, y = NULL, caption = "Source: The Economist") +
+  theme_economist_2017("print", base_size = 7) +
+  timeline_theme()
+
+economist_2017_chart(philippines)
+```
+
+### Data timeline {#data-timeline}
+
+> For timelines tied to a dataset, break the y-axis lines to avoid chart
+> area becoming too crowded
+
+> Where colour is being used to categorise data, use grey for timeline
+> labels
+
+The events here are gray, the default of `geom_event_economist_2017()`, because blue and maroon belong to the data.
+
+```{r iran-data}
+iran <- data.frame(
+  year = 1965:2014,
+  production = c(
+    1.90, 2.12, 2.59, 2.83, 3.37, 3.84, 4.57, 5.06, 5.91, 6.06, 5.38, 5.92, 5.71, 5.30, 3.21, 1.46, 1.31, 2.39,
+    2.44, 2.03, 2.19, 2.04, 2.33, 2.34, 2.88, 3.26, 3.49, 3.52, 3.71, 3.72, 3.74, 3.75, 3.77, 3.85, 3.60, 3.85,
+    3.82, 3.57, 4.00, 4.20, 4.18, 4.25, 4.30, 4.39, 4.24, 4.35, 4.37, 3.74, 3.52, 3.61
+  ),
+  gdp = c(
+    34, 38, 42, 47, 53, 59, 66, 77, 82, 89, 94, 111, 110, 102, 94, 82, 77, 88, 99, 97, 99, 90, 89, 83,
+    88, 101, 113, 118, 116, 116, 119, 127, 132, 135, 138, 146, 152, 163, 175, 184, 192, 203, 216, 220, 225, 239,
+    249, 233, 228, 231
+  )
+)
+iran_events <- data.frame(
+  year = c(1968.78, 1979.89, 1988.54, 2001.59, 2002.58, 2003.64, 2009.58, 2012.45, 2014.56),
+  top = c(4.13, 7.12, 1.27, 4.13, 6.05, 2.60, 6.93, 7.78, 1.78),
+  label = c(
+    "Iran signs\nNon-proliferation\nTreaty", "Iranian revolution.\nShah overthrown",
+    "USS Vincennes shoots\ndown Iranian civil airliner", "US invades Afghanistan",
+    "Iran branded part\nof “axis of evil”", "US\ninvades\nIraq",
+    "Obama offers to “extend a hand” to Iran", "US/EU oil sanctions", "IS takes\nMosul"
+  ),
+  hjust = c(0.5, 0, 0, 1, 1, 0, 1, 1, 0.5)
+)
+iran_leaders <- data.frame(
+  start = c(1964.98, 1979.88, 1989.97),
+  end = c(1979.70, 1989.77, 2016.49),
+  label = c("Reza Shah Pahlavi", "Ruhollah Khomeini", "Ali Khamenei"),
+  fill = c(note_gray, swatch("teal"), swatch("mint"))
+)
+iran_presidents <- data.frame(
+  start = c(1979.88, 1981.32, 1981.87, 1989.56, 1997.37, 2005.36, 2013.25),
+  end = c(1981.15, 1981.69, 1989.38, 1997.19, 2005.18, 2013.10, 2016.49),
+  label = c("", "", "Khamenei", "Rafsanjani", "Khatami", "Ahmadinejad", "Rouhani")
+)
+```
+
+```{r iran-oil, econ_size = "two_column", econ_height = 222}
+iran_oil <- ggplot(iran) +
+  annotate("span_economist_2017", xmin = 1980.72, xmax = 1988.98, ymin = 0, ymax = 4.06, label = "Iran/Iraq war",
+           fontface = "bold") +
+  gridline_stubs(seq(0, 6, 2), 1962.34, 2018.82, 2.1, labels = c("0", "100", "200", "300")) +
+  ## GDP is drawn on the production scale: $50bn to one million barrels a day.
+  geom_line(aes(year + 0.5, gdp / 50), colour = tl_maroon, linewidth = pt_line(1.75)) +
+  geom_line(aes(year + 0.5, production), colour = swatch("blue2"), linewidth = pt_line(1.75)) +
+  geom_event_economist_2017(aes(x = year, y = 0, yend = top, label = label, hjust = hjust), data = iran_events) +
+  geom_year_band_economist_2017(from = 1965, to = 2015) +
+  geom_period_economist_2017(aes(xmin = start, xmax = end, y = -1.54, label = label, fill = I(fill)),
+                             data = iran_leaders) +
+  geom_period_economist_2017(aes(xmin = start, xmax = end, y = -2.56, label = label), data = iran_presidents) +
+  annotate("text", x = 1962.45, y = 7.42, label = "Oil production, m bpd", hjust = 0, vjust = 1,
+           colour = cyan_text, size = pt_text(6.5)) +
+  annotate("text", x = 2018.97, y = 8.07, label = "GDP, $bn\n2005 prices", hjust = 1, vjust = 1,
+           colour = tl_maroon, size = pt_text(6.5), lineheight = 0.9) +
+  annotate("text", x = 1979.92, y = -0.87, label = "Supreme leaders", hjust = 0, vjust = 1,
+           colour = swatch("teal"), fontface = "italic", size = pt_text(6)) +
+  annotate("text", x = c(1980.27, 1979.98), y = c(-2.87, -3.4), label = c("* †", "Presidents"),
+           hjust = 0, vjust = 1, colour = tl_maroon, fontface = c("plain", "bold.italic"), size = pt_text(6)) +
+  annotate("text", x = 2018.97, y = -3.5, label = "*Banisadr   †Ali Rajai", hjust = 1, vjust = 1, size = pt_text(5.5)) +
+  coord_cartesian(xlim = c(1962.3, 2018.97), ylim = c(-3.9, 8.3), expand = FALSE, clip = "off") +
+  labs(title = "More than an oil giant", subtitle = "Iran", x = NULL, y = NULL,
+       caption = "Sources: World Bank; Thomson Reuters") +
+  theme_economist_2017("print", base_size = 7) +
+  timeline_theme()
+
+economist_2017_chart(iran_oil)
+```
+
+### Bar chart timeline {#bar-chart-timeline}
+
+[]{#data-timeline-with-periods-above}
+
+> To distinguish from plotted data, use dotted lines for labels on bar
+> charts
+
+Pass `linetype` and `arrow = FALSE` to `geom_event_economist_2017()`. The period bars can also sit above the data
+rather than under the year band; give `geom_period_economist_2017()` a `y` above the panel's top. This version of the
+Iran chart draws oil production as columns and puts the supreme leaders across the top.
+
+```{r iran-bars, econ_size = "two_column", econ_height = 200}
+## Fewer events than the line chart, each standing above the columns.
+bar_events <- data.frame(
+  year = c(1968.78, 1979.89, 2003.64, 2012.45),
+  top = c(6.7, 8.2, 6.7, 8.2),
+  label = c("Iran signs\nNon-proliferation\nTreaty", "Iranian revolution.\nShah overthrown", "US invades Iraq",
+            "US/EU oil sanctions"),
+  hjust = c(0.5, 0, 1, 1)
+)
+
+iran_bars <- ggplot(iran) +
+  gridline_stubs(seq(0, 6, 2), 1962.34, 2018.82, 2.1) +
+  geom_rect(aes(xmin = year + 0.12, xmax = year + 0.88, ymin = 0, ymax = production), fill = tl_blue1) +
+  geom_event_economist_2017(aes(x = year, y = 0, yend = top, label = label, hjust = hjust),
+                            data = bar_events, colour = tl_maroon, linetype = "22", arrow = FALSE) +
+  geom_year_band_economist_2017(from = 1965, to = 2015) +
+  geom_period_economist_2017(aes(xmin = start, xmax = end, y = 10.6, label = label, fill = I(fill)),
+                             data = iran_leaders) +
+  coord_cartesian(xlim = c(1962.3, 2018.97), ylim = c(-1.1, 11.4), expand = FALSE, clip = "off") +
+  labs(title = "More than an oil giant", subtitle = "Iran, oil production, m barrels per day", x = NULL, y = NULL,
+       caption = "Sources: World Bank; Thomson Reuters") +
+  theme_economist_2017("print", base_size = 7) +
+  timeline_theme()
+
+economist_2017_chart(iran_bars)
+```
+
+### Mobile versions {#mobile-versions}
+
+> With often-lengthly \[sic\] text labels in fixed positions on the chart,
+> timelines present a unique challenge for condensing to mobile.
+
+The guide offers two ways to fit a phone (p.24): rotate the timeline to run down the screen, or
+
+> Compress horizontally, number labels on chart and list below.
+
+Below is the second, at one web column: numbered badges on the chart and the list under it, in plain HTML.
+
+```{r iran-mobile, econ_height = 175}
+## Six events at least five years apart, so the badges do not touch at this width.
+iran_numbered <- iran_events[c(1, 2, 3, 5, 7, 9), ]
+iran_numbered$key <- seq_len(nrow(iran_numbered))
+badge_top <- 8.4
+
+iran_mobile <- ggplot(iran) +
+  geom_line(aes(year + 0.5, production), colour = swatch("blue2"), linewidth = pt_line(1.5)) +
+  annotate("segment", x = iran_numbered$year, y = 0, yend = badge_top, colour = note_gray, linewidth = 0.18) +
+  annotate("point", x = iran_numbered$year, y = badge_top, colour = tl_maroon, size = 7 / ggplot2::.pt) +
+  annotate("text", x = iran_numbered$year, y = badge_top, label = iran_numbered$key, colour = "white",
+           fontface = "bold", size = pt_text(5)) +
+  scale_x_continuous(breaks = c(1965, 1980, 1990, 2000, 2014), labels = economist_2017_year_format()) +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", breaks = seq(0, 6, 2)) +
+  coord_cartesian(xlim = c(1964, 2016), ylim = c(0, 9), expand = FALSE, clip = "off") +
+  labs(title = "More than an oil giant", subtitle = "Iran, oil production, m barrels per day", x = NULL, y = NULL) +
+  theme_economist_2017("web", base_size = 7)
+
+economist_2017_chart(iran_mobile, "web")
+```
+
+```{r iran-mobile-key}
+source("economist-event-key.R")
+key_badge <- function(n) {
+  sprintf(
+    paste0(
+      '<span style="display:inline-block;width:9pt;height:9pt;border-radius:50%%;background:%s;',
+      'color:white;font-weight:700;font-size:6pt;line-height:9pt;text-align:center">%d</span>'
+    ),
+    tl_maroon, n
+  )
+}
+event_key(
+  iran_numbered$key,
+  gsub("\n", " ", iran_numbered$label),
+  key_badge,
+  note = event_key_source("Sources: World Bank; Thomson Reuters")
+)
+```
+
+## Year labels and scale breaks {#year-labels-and-scale-breaks}
+
+### Truncated year labels {#truncated-year-labels}
+
+Year axes shorten years to two digits, keeping the first label and each new century in full: `1948 52 56 ... 96 2000
+04`. `economist_2017_year()` formats a vector of years, and `economist_2017_year_format()` returns the same as a
+labels function for `scale_x_continuous(labels = )`.
+
+```{r year-labels}
+economist_2017_year(seq(1948, 2016, 4))
+```
+
+### Broken scales {#broken-scales}
+
+> Use when breaking y-axis on line, thermometer and scatter charts
+> not needed on indexed, negative scale or inverted scales
+
+> DON’T BREAK SCALE ON BAR/COLUMN CHARTS - USE THERMOMETER INSTEAD
+
+The break mark is black, 0.4pt, 6pt wide, between the baseline and the lowest tick (p.25). Set the axis `limits` to
+start above zero, then add `geom_scale_break_economist_2017()`.
+
+```{r broken-scale, econ_height = 155}
+broken <- ggplot(merkel, aes(t, approval)) +
+  geom_line(colour = pal_line(1), linewidth = 0.8) +
+  geom_scale_break_economist_2017() +
+  scale_y_continuous(guide = guide_axis_economist_2017(), position = "right", limits = c(24, 80),
+                     breaks = seq(30, 80, 10), expand = c(0, 0)) +
+  scale_x_continuous(limits = c(2003.8, 2018.3), expand = c(0, 0),
+                     breaks = c(2005, 2007, 2009, 2011, 2013, 2015, 2016), minor_breaks = 2005:2016,
+                     labels = economist_2017_year_format(), guide = guide_axis(minor.ticks = TRUE, cap = "upper")) +
+  labs(
+    title = "Mutti's malaise", subtitle = "German approval of Angela\nMerkel, % polled",
+    x = NULL, y = NULL, caption = "Source: ARD DeutschlandTREND/infratest dimap"
+  ) +
+  theme_economist_2017("print", base_size = 7)
+
+economist_2017_chart(broken, media = "print")
+```
+
+## Double-scale charts {#double-scale-charts}
+
+> Double scales can be good at showing correlations and are economical with space. **But they can also be
+> confusing/misleading.**
+
+On a double-scale chart each axis's labels and title take the color of the series it measures (p.21), set in a
+heavier weight than plain axis labels. Draw the second series rescaled onto the first axis, describe the rescaling
+with `sec_axis()`, and give both axes `guide_axis_economist_2017()` so each title sits above its axis.
+
+### Line and column {#line-and-column}
+
+> Always choose the axis colour order that will visually associate the
+> labels best with the corresponding line
+
+Here the left axis and the columns are cyan, with the labels in the darker cyan the guide gives for text, and the
+right axis and the line are maroon.
+
+```{r chavismo, econ_height = 175}
+venezuela <- data.frame(
+  year = 2004:2016,
+  gdp = c(18.3, 10.3, 9.9, 8.8, 5.3, -3.2, -1.5, 4.2, 5.6, 1.3, -3.9, -5.7, -18.6),
+  prices = c(22, 16, 14, 19, 31, 27, 29, 26, 21, 41, 70, 180, 800)
+)
+left_col <- pal_dot(2)[1]
+right_col <- pal_dot(2)[2]
+
+chavismo <- ggplot(venezuela, aes(year)) +
+  geom_col(aes(y = gdp), fill = left_col, width = 0.78) +
+  ## Prices run to 800 on a scale whose top is 20.
+  geom_line(aes(y = prices * 20 / 800), colour = right_col, linewidth = 0.9) +
+  geom_hline(yintercept = 0, colour = econ_red, linewidth = 0.2) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(),
+    name = "GDP", limits = c(-20, 20), breaks = seq(-20, 20, 5), expand = c(0, 0),
+    sec.axis = sec_axis(~ . * 800 / 20, name = "Consumer prices, year-end", breaks = seq(-800, 800, 200),
+                        guide = guide_axis_economist_2017())
+  ) +
+  scale_x_continuous(
+    breaks = seq(2004, 2016, 2), labels = c("2004", "06", "08", "10", "12", "14", "16*"),
+    limits = c(2001.6, 2018.8), expand = c(0, 0)
+  ) +
+  labs(title = "Chavismo in action", subtitle = "Venezuela, % change on a year earlier", x = NULL,
+       caption = "Sources: IMF; Reuters") +
+  theme_economist_2017("print", base_size = 7) +
+  theme(
+    axis.title.y.left = element_text(colour = cyan_text, hjust = 0),
+    axis.title.y.right = element_text(colour = right_col, hjust = 1),
+    axis.text.y.left = element_text(colour = cyan_text),
+    axis.text.y.right = element_text(colour = right_col)
+  )
+
+economist_2017_chart(chavismo, media = "print", footnote = "*Preliminary estimate")
+```
+
+### What to avoid {#what-to-avoid}
+
+The guide lists three things to avoid, each with a bad example (p.21):
+
+* "Avoid breaking the scales without good reason": a broken scale distorts the data.
+* "If you are plotting above and below a zero line make the zero lines align": misaligned baselines suggest a
+  relationship that is not there.
+* "Avoid mixing disparate measures to force visual correlation": an index against an inverted currency scale, say.
+
+> **If you cannot conform to the above rules try splitting the chart into panels or indexing the variables.**
+
+## Web and print {#web-and-print}
+
+Web charts are built at the standard print sizes and exported at the web sizes in the table above (p.7). They sit on
+white rather than the print background, with a red rule across the full width in place of the tab, and the key
+beside the headline. Pass `media = "web"` to both `theme_economist_2017()` and `economist_2017_chart()`.
+
+```{r anatomy-web, econ_size = "two_column", econ_height = 190}
+## Olympic medal sweeps; the 1996 games had none.
+sweeps <- data.frame(
+  year = c(1948, 1952, 1956, 1960, 1964, 1968, 1972, 1976, 1980, 1984, 1988, 1992, 2000, 2004, 2008, 2012, 2016),
+  us = c(5, 6, 6, 4, 4, 6, 2, 4, 0, 1, 2, 1, 0, 2, 3, 0, 1),
+  ussr = c(0, 4, 1, 4, 0, 0, 2, 3, 5, 0, 3, 1, 0, 0, 0, 0, 0),
+  eg = c(0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0),
+  other = c(2, 0, 3, 0, 0, 1, 4, 2, 0, 0, 3, 3, 2, 2, 4, 2, 0)
+)
+countries <- c("United States", "Soviet Union", "East Germany", "Other")
+sweeps <- data.frame(
+  year = rep(sweeps$year, 4),
+  count = c(sweeps$us, sweeps$ussr, sweeps$eg, sweeps$other),
+  country = factor(rep(countries, each = nrow(sweeps)), levels = countries)
+)
+
+anthem <- ggplot(sweeps, aes(year, count, fill = country)) +
+  geom_col(width = 2.7, position = position_stack(reverse = TRUE)) +
+  annotate("text", x = 1992, y = 1.55, label = "*", colour = "white", size = pt_text(7)) +
+  ## Blue1, red1 and blue2, with the lightest gray step for "Other".
+  scale_fill_manual(values = setNames(c(swatch("blue1"), swatch("red1"), swatch("blue2"), gray_ramp[1]), countries)) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(0, 12), breaks = seq(0, 12, 2), expand = c(0, 0)
+  ) +
+  scale_x_continuous(breaks = seq(1948, 2016, 4), labels = economist_2017_year_format(), expand = c(0.01, 0)) +
+  guides(fill = guide_legend(ncol = 2)) +
+  labs(
+    title = "National anthem monopolies", subtitle = "Number of “medal sweeps” by country",
+    x = NULL, y = NULL, fill = NULL,
+    caption = "Sources: International Olympic Committee;\nSports Reference; The Economist"
+  ) +
+  theme_economist_2017("web", base_size = 7)
+
+economist_2017_chart(anthem, media = "web", footnote = "*Unified team of ex-Soviet republics")
+```
+
+> For web-only charts, use print bkgd colour for highlights
+
+On white, the highlight panel takes the print background blue in place of the tint.
+
+```{r highlight-web, econ_height = 155}
+economist_2017_chart(malaise_plot("web", print_bg), media = "web")
+```

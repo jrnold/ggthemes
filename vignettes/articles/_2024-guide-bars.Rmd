@@ -1,0 +1,171 @@
+## Bars and columns
+
+```{r g24-bars-setup, include = FALSE}
+## Horizontal bars: the value axis along the top, vertical gridlines, no ticks and no rule on the category axis.
+g24b_bars_theme <- function() {
+  list(
+    g24_theme(horizontal = FALSE),
+    theme(axis.ticks.y = element_blank(), axis.line.y = element_blank(), axis.text.y.right = element_blank())
+  )
+}
+## The black rule at zero, as heavy as the baseline.
+g24b_zero <- function() geom_vline(xintercept = 0, colour = g24_ink, linewidth = g24_rule)
+```
+
+### Columns
+
+Seen on `20240504_USC067`: a single series in the brighter single-series red, the value axis on the right, a black baseline, ticks under the labeled years only, and bars about 0.7 of their spacing.
+
+```{r g24-bars-making-history, econ_height = 185}
+## Read from `20240504_USC067`.
+g24b_landmarks <- data.frame(
+  year = 2001:2023,
+  n = c(27, 16, 17, 15, 16, 20, 28, 30, 40, 40, 40, 36, 20, 11, 15, 20, 30, 21, 24, 11, 10, 3, 12)
+)
+
+g24b_history <- ggplot(g24b_landmarks, aes(year, n)) +
+  geom_col(fill = single24, width = 0.7) +
+  g24_value_axis(limits = c(0, 41), breaks = seq(0, 40, 10), expand = c(0, 0)) +
+  scale_x_continuous(
+    breaks = c(2001, 2005, 2010, 2015, 2020, 2023), labels = economist_2017_year_format(),
+    expand = expansion(add = c(0.8, 3))
+  ) +
+  labs(
+    title = "Making history",
+    subtitle = "New York City, newly designated\nlandmarks and historic districts",
+    x = "Fiscal years ending June 30th", y = NULL, caption = "Source: NYC Mayor’s Office of Operations"
+  ) +
+  g24_theme() +
+  theme(axis.text.y = element_blank(), axis.title.x = element_text(hjust = 0.5))
+
+g24_chart(g24b_history)
+```
+
+### Horizontal bars and highlights
+
+On the horizontal bar charts cited, the value axis runs along the top, with vertical gridlines, a black rule at zero and no ticks.
+Seen on `20241005_EPC263`: the bars picked out are the emphasis red with bold names, the rest salmon; on another chart a single category is picked out by a bold name alone (`20250524_STC444`).
+
+```{r g24-bars-textual, econ_height = 250}
+## Read from `20241005_EPC263`.
+g24b_gpt <- data.frame(
+  language = c(
+    "English", "Italian", "Afrikaans", "Spanish", "German", "French", "Indonesian", "Mandarin", "Arabic", "Swahili",
+    "Welsh", "Icelandic", "Bengali", "Urdu", "Punjabi", "Marathi", "Telugu"
+  ),
+  score = c(85.4, 84, 84, 84, 83.8, 83.7, 83, 80, 80, 78.5, 77.5, 76.6, 73, 72.4, 71.3, 66.8, 62)
+)
+g24b_gpt$language <- factor(g24b_gpt$language, levels = rev(g24b_gpt$language))
+g24b_low <- c("Bengali", "Urdu", "Punjabi", "Marathi", "Telugu")
+
+g24b_textual <- ggplot(g24b_gpt, aes(score, language, fill = language %in% g24b_low)) +
+  geom_col(width = 0.7, show.legend = FALSE) +
+  g24b_zero() +
+  scale_x_continuous(position = "top", limits = c(0, 92), breaks = seq(0, 90, 10), expand = c(0, 0)) +
+  scale_y_discrete(labels = g24_bold_label(g24b_low)) +
+  scale_fill_manual(values = c(`FALSE` = p24[["salmon"]], `TRUE` = accent24)) +
+  labs(
+    title = "Textual dysfunction",
+    subtitle = "GPT-4, accuracy score in question-\nand-answer test, selected languages,\n2023, %",
+    x = NULL, y = NULL, caption = "Source: OpenAI"
+  ) +
+  g24b_bars_theme()
+
+g24_chart(g24b_textual)
+```
+
+### A bar too long for the scale
+
+Seen on `20250809_EUC046`: rather than break the bars, the scale is set for the other bars and the long one runs off the edge, its value in white with an arrow inside its end; a bar too short to see has its value beside the zero rule, in red.
+
+```{r g24-bars-golden-ratio, econ_height = 255}
+## Read from `20250809_EUC046`.
+g24b_swiss <- data.frame(
+  good = c(
+    "Precious metals,\npearls & jewellery", "All exports", "Pharmaceutical\nproducts", "Coffee, tea & spices",
+    "Clocks & watches", "Optical & medical\ntechnology", "Electrical machinery", "Mechanical\nmachinery",
+    "Aircraft & parts", "Organic chemicals"
+  ),
+  change = c(672, 172, 41, 14, 14, 8, -1, -11, -18, -52)
+)
+g24b_swiss$good <- factor(g24b_swiss$good, levels = rev(g24b_swiss$good))
+## The panel ends a little past the last gridline; the long bar is clipped there, not squeezed in.
+g24b_swiss_lim <- c(-55, 228)
+
+g24b_golden <- ggplot(g24b_swiss, aes(change, good)) +
+  geom_col(fill = single24, width = 0.7) +
+  g24b_zero() +
+  annotate(
+    "text", y = "Precious metals,\npearls & jewellery", x = g24b_swiss_lim[2] - 4, label = "672 →",
+    hjust = 1, colour = "white", size = g24_text
+  ) +
+  annotate("text", y = "Electrical machinery", x = -3, label = "-1", hjust = 1, colour = accent24, size = g24_text) +
+  coord_cartesian(xlim = g24b_swiss_lim, expand = FALSE) +
+  scale_x_continuous(position = "top", breaks = seq(-50, 200, 50)) +
+  scale_y_discrete(labels = g24_bold_label("All exports")) +
+  labs(
+    title = "Golden ratio",
+    subtitle = "Switzerland, % change in export value to US,\n2024-25*, forecast, selected goods",
+    x = NULL, y = NULL, caption = "Source: US Census\nBureau"
+  ) +
+  g24b_bars_theme()
+
+g24_chart(g24b_golden, footnote = "*Jan-May 2025 annualised")
+```
+
+### Two series and panels
+
+Seen on `20250118_FBC388`: two series in party colors (see [Party colors](#party-colors)), keyed above the plot with square swatches; each panel with a bold heading and a plain-weight qualifier under a short black rule, and its own scale; and the bar picked out for the story with a black outline and a bold name.
+
+```{r g24-bars-no-room, econ_height = 300}
+## Read from `20250118_FBC388`. Each bar takes the color of the majority party; ties (the 2001 and 2021 Senates) have
+## no bar, and a dagger in the color of the party with the vice-president's vote.
+g24b_presidents <- c(
+  "1989 G.H.W. Bush", "1993 Clinton", "2001 G.W. Bush", "2009 Obama", "2017 Trump", "2021 Biden", "2025 Trump"
+)
+g24b_chambers <- c('bold("House")~"435 total seats"', 'bold("Senate")~"100 total seats"')
+g24b_majority <- data.frame(
+  chamber = factor(rep(g24b_chambers, each = 7), levels = g24b_chambers),
+  president = factor(rep(g24b_presidents, 2), levels = rev(g24b_presidents)),
+  party = factor(
+    paste(c("Democratic", "Democratic", "Republican", "Democratic", "Republican", "Democratic", "Republican",
+            "Democratic", "Democratic", "Republican", "Democratic", "Republican", "Democratic", "Republican"), "majority"),
+    levels = c("Democratic majority", "Republican majority")
+  ),
+  seats = c(43, 42, 5, 40, 24, 5, 3, 5, 7, 0, 9, 2, 0, 3)
+)
+g24b_majority$latest <- g24b_majority$president == "2025 Trump"
+g24b_ties <- g24b_majority[g24b_majority$seats == 0, ]
+## Each panel's own scale: 0-50 seats for the House, 0-10 for the Senate.
+g24b_scale <- data.frame(chamber = factor(g24b_chambers, levels = g24b_chambers), seats = c(51.5, 10.3))
+g24b_party_cols <- c(`Democratic majority` = p24[["blue"]], `Republican majority` = single24)
+
+g24b_no_room <- ggplot(g24b_majority, aes(seats, president, fill = party)) +
+  geom_blank(data = g24b_scale, aes(seats), inherit.aes = FALSE) +
+  geom_col(aes(colour = latest), width = 0.7, linewidth = g24_lw(0.75)) +
+  geom_text(data = g24b_ties, aes(label = "†", colour = party), x = 0.15, hjust = 0, size = g24_text) +
+  g24b_zero() +
+  facet_wrap(~chamber, ncol = 1, scales = "free_x", labeller = label_parsed) +
+  scale_x_continuous(position = "top", breaks = scales::breaks_pretty(5), expand = c(0, 0)) +
+  scale_y_discrete(labels = g24_bold_label("2025 Trump")) +
+  scale_fill_manual(values = g24b_party_cols) +
+  scale_colour_manual(values = c(`TRUE` = g24_ink, `FALSE` = NA, g24b_party_cols), guide = "none") +
+  labs(
+    title = "No room for argument",
+    subtitle = "United States Congress, size of majority,\nby incoming president, number of seats*",
+    x = NULL, y = NULL, fill = NULL,
+    caption = paste0(
+      "*Number of seats over 217 in the House and over 50\nin the Senate. Based on election-day results.\n",
+      "Includes independents who caucus with majority\nparty   †Chamber evenly divided leaving vice-\n",
+      "president with the tie-breaking vote\nSources: House.gov; Senate.gov"
+    )
+  ) +
+  g24b_bars_theme()
+
+g24_chart(g24b_no_room)
+```
+
+### Stacked bars
+
+Seen on `20260829_FNC025`: segments stack from the baseline in palette order, red first, with no rule between them, keyed inside the plot, and a total runs over the stack as a heavy black line named in bold.
+Seen on `20250524_STC444`: a segment added to a bar for the story is a paler tint of the bar's color, named on a leader ending in a dot.

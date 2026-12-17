@@ -1,0 +1,124 @@
+## All measured conventions
+
+The shares read chart by chart come from `economist-classic/evidence.csv`, and the guide computes them from it, so correcting a reading there corrects the text.
+The shares by half-year come from `periods.csv`, those by year from `years.csv`, the counts on titles from `words.csv` and those on time axes from `time-axes.csv`, all in the same folder.
+The table lists the claims of the sections this guide covers; the corpus also measured tables, pies, blob heads and rarer chart types, which the guide leaves out.
+
+<details><summary>The table</summary>
+
+```{r cg-method-conventions, echo = FALSE}
+knitr::kable(conventions_table(), row.names = FALSE, align = "llrll")
+```
+
+</details>
+
+## How this guide was made
+
+The evidence is a corpus of the print edition's charts, archived by the [Wayback Machine](https://web.archive.org/): every chart of the weekly issues from January 2012 to December 2016 that the archive holds.
+
+- **Every chart was measured from its pixels**: size, ground, the red tab, panel fills and the colors of its marks. These measurements cover 2012 to 2016 and give the shares by half-year.
+- **A stratified sample of 800 charts**, 200 a year from 2012 to 2015, spread over quarters and sections, **was read chart by chart**: chart type, axes, gridlines, keys, labels and annotations, panel by panel. These readings give every share of a convention. No 2016 charts were read this way.
+- **Every chart cited as an example was checked by eye**, and charts that did not show what was claimed were dropped.
+
+Composite charts, maps, diagrams and one-off designs are left out (`r share("scope.excluded")` of the sample), as are web-only charts and the white-ground charts of the special reports.
+
+**Readings.** The chart-by-chart readings were made by Claude, in a first pass over every field and a second, narrower pass with defined values for the fields the first left open.
+The thin white gridlines are invisible to the model, so they were measured from the pixels instead.
+Readings were not coded twice, so there is no agreement score for each field.
+What was checked instead is the charts each claim cites: every chart the reading put under a claim and offered as an example was marked on a review page as showing the claim cleanly, showing it but not cleanly, or not showing it, and charts that did not show it were replaced.
+
+```{r cg-method-verification, echo = FALSE}
+in_guide <- verification$section %in% names(section_names)
+v <- verification[in_guide, ]
+v <- v[order(match(v$section, names(section_names))), ]
+knitr::kable(
+  data.frame(
+    Section = unname(section_names[v$section]), Checked = v$checked, `Shows it` = v$good + v$ok + v$poor,
+    `Does not` = v$wrong, `Share wrong` = sprintf("%s%%", round(100 * v$wrong / v$checked)), check.names = FALSE
+  ),
+  row.names = FALSE
+)
+```
+
+Of the `r sum(v$checked)` charts checked for the claims of this guide's sections, `r sum(v$wrong)` did not show the claim.
+This is a check on the examples, not on the shares: examples were chosen among clean, standard charts, so the reading's error rate over all charts may differ.
+One field proved unreliable: whether the value axis has a title, which the reading missed on many of the colored axis titles of 2012-13.
+
+**What was not done.**
+No share was checked on a held-out part of the sample, and no chart was redrawn from this guide alone by someone who had not seen the original.
+The typeface and the sizes of text were not measured.
+The archive does not hold every chart, and holds fewer from some months than others; the sample is stratified by year, quarter and section, so a share is a share of the sample, not of every chart.
+
+**Regenerating the numbers.** The corpus pipeline (measure, sample, read, verify, derive) writes `evidence.csv` and `charts.csv`; `verification.csv` counts the marks of the review page by section.
+Re-knitting the guide updates every share in the text.
+
+**Sizes.** Widths were converted from the archived images back to points: a one-column chart is 290 pixels wide, or 580 at twice the resolution, for 160pt.
+
+**Titles.** The corpus reading recorded the title and subtitle of each of the `r words$of[words$measure == "subtitle.empty"]` charts in the sample, and the counts in [Titles, subtitles and units](#titles-subtitles-and-units) come from that text.
+The kind of each title (a plain label, a verdict, or a kind of wordplay) was classified by Claude from the title and its subtitle; the boundaries between an idiom used straight, a verdict and a pun are soft, so treat those shares as approximate.
+
+**The title prompt.** An earlier version of the [prompt for classic titles](#a-prompt-for-classic-titles) was tested blind on ten charts from the sample that it does not quote.
+Each chart's title was painted out of its image, and the model (Claude Sonnet) was given the image, the section and the words of the article's web address.
+Two of its titles were the paper's own and two more played on the same word; the other six were different titles, most of them sound:
+
+| Original | The prompt's title | |
+|:--|:--|:--|
+| `r cite_codes("20130112_ASC753")` | The lucky country | the same |
+| `r cite_codes("20121215_INC644")` | Patent applications | the same, a plain label on an indicators page |
+| `r cite_codes("20121215_STC646")` | Scoring goals | a different pun on the same word, the Millennium Development Goals |
+| `r cite_codes("20120225_FNC628")` | Temping fate | a different pun on the same word, temporary workers |
+| `r cite_codes("20130330_BBC053")` | Changing planes | different: transfers between flights, where the original plays on hubs |
+| `r cite_codes("20130126_BRC845")` | Work in regress | different: an altered idiom where the original uses one straight |
+| `r cite_codes("20140913_USC660")` | Not so golden | different: on the Golden State, where the original reads like a school report |
+| `r cite_codes("20141018_BRC006")` | Up the property ladder | different: an idiom where the original alludes to a song |
+| `r cite_codes("20150905_AMC613")` | Real trouble | different: a double meaning on the currency, the real |
+| `r cite_codes("20130323_EUC289")` | Going Dutch | different, and a pun on a national stereotype that the revised prompt rules out |
+
+The published prompt was revised from the tester's notes and has not been tested again.
+
+**Colors.** No primary source for the classic CMYK specs has been found.
+Each CMYK in the [color table](#colors) is the simplest spec whose rendering through US Web Coated SWOP matches the charts of the SWOP periods.
+"High" confidence fits those periods within half a unit of color difference and is confirmed on charts of 2010-11; "medium" fits within one unit; "low" fits but is not confirmed; "known" is the paper's own spec.
+
+```{r cg-method-confidence, echo = FALSE}
+knitr::kable(data.frame(Color = classic_palette$name, CMYK = classic_palette$cmyk, Confidence = classic_palette$confidence),
+             row.names = FALSE)
+```
+
+The colors of the archived images also depend on how each image was exported, so the measured hex values are not the inks.
+The measured shade of each series color moves from one period to the next by up to 4 or 5 units of color difference (blue was `#01A1CE` from mid-2013 to the end of 2014, against `#00A4DC` in 2015).
+The red tab, always Economist red, dates the exports: an unidentified export from 28 May 2011 to 6 October 2012; US Web Coated SWOP from 13 October 2012 to 2 March 2013; a coated profile (FOGRA39 or GRACoL) from 9 March 2013 to 17 January 2015; and SWOP again from 24 January 2015.
+The two SWOP periods show the same series colors (median difference 0.4), so the specs did not change.
+From 19 October 2013 the images were also exported at twice the resolution, with no change of design.
+
+```{r cg-method-shades, econ_size = "two_column", econ_height = 190}
+## The modal shade of each series color in each half-year, from the measured claims, after the package's own value.
+pal <- ev[startsWith(ev$claim_id, "palette.") & !startsWith(ev$claim_id, "palette.new"), ]
+shade <- do.call(rbind, lapply(seq_len(nrow(pal)), function(i) {
+  m <- regmatches(pal$statement[i], gregexpr("\\d{4}H\\d #[0-9A-F]{6}", pal$statement[i]))[[1]]
+  if (!length(m)) {
+    return(NULL)
+  }
+  data.frame(name = sub("palette.", "", pal$claim_id[i], fixed = TRUE), half = substr(m, 1, 6), hex = substr(m, 8, 14),
+             charts = pal$n[i])
+}))
+## "Red" (13 charts, all in 2014) is the red of the tab and the rules, not a series color.
+shade <- shade[shade$name != "red", ]
+shade <- rbind(
+  data.frame(name = unique(shade$name), half = "ggthemes", hex = unname(fg[unique(shade$name)]), charts = NA),
+  shade
+)
+shade$name <- factor(shade$name, levels = names(sort(tapply(shade$charts, shade$name, max, na.rm = TRUE))))
+shade$half <- factor(shade$half, levels = c("ggthemes", sort(setdiff(unique(shade$half), "ggthemes"))))
+p <- ggplot(shade, aes(half, name, fill = hex)) +
+  geom_tile(colour = ground, linewidth = 1) +
+  scale_fill_identity() +
+  scale_x_discrete(position = "top", labels = function(x) sub("H", " H", x)) +
+  labs(title = "Steady shades", subtitle = "Modal shade of each series color by half-year, most used at top",
+       x = NULL, y = NULL, caption = "Blank: too few charts. Source: chart corpus, print sample 2012-15") +
+  theme_economist(base_size = classic_size) +
+  theme(panel.grid = element_blank(), axis.ticks = element_blank(), axis.line = element_blank())
+economist_chart(p)
+```
+
+The coated export of 2013 and 2014 gives duller shades; the 2015 columns, exported through SWOP again, match the package's colors in the first column.

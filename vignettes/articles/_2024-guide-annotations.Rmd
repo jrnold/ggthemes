@@ -1,0 +1,81 @@
+## Timelines and annotations
+
+ggthemes has no 2024 layers for events and periods; the figures draw them with ggplot2 annotations.
+
+### Events
+
+On two charts, a date is marked by a thin gray rule from the baseline up to a dot, named in gray beside the dot, behind the lines (`20240727_AMC511`, `20260829_FNC021`).
+On `20260829_EPC023`, where the events are shared by two panels, the rules run up to numbers in black rings and the events are listed under the chart, each number in its ring.
+
+```{r g24-annotations-via-dollarosa, econ_height = 165}
+## Approximate quarterly values read to follow `20240727_AMC511`, 2020Q1 to 2024Q1.
+g24a_dollar <- data.frame(
+  quarter = rep(2020.125 + 0.25 * (0:16), 3),
+  exports = c(
+    -2, -51, -6, 3, 10, 120, 22, 13, 16, 11, 9, -4, -4, -10, -14, -8, -14,
+    3, -27, -8, 5, 8, 57, 33, 31, 37, 31, 13, -8, -12, -11, 3, -1, 8,
+    3, -26, -6, 3, 9, 52, 24, 20, 22, 18, 14, 6, 0, -6, -4, 0, 2
+  ),
+  series = factor(
+    rep(c("El Salvador", "Ecuador", "Latin American average"), each = 17),
+    levels = c("El Salvador", "Ecuador", "Latin American average")
+  )
+)
+## Each event: a gray rule from the foot of the panel to a dot, named beside the dot, its first line level with it.
+g24a_events <- data.frame(
+  x = c(2021.45, 2022.69), yend = c(122, 73),
+  label = c("US dollar starts\nto consistently\nappreciate", "Peak dollar\nindex rate\nsince 2002")
+)
+
+g24a_via_dollarosa <- ggplot(g24a_dollar, aes(quarter, exports, colour = series)) +
+  geom_segment(aes(x, -62, xend = x, yend = yend), data = g24a_events, colour = g24_note, linewidth = g24_lw(0.5),
+               inherit.aes = FALSE) +
+  geom_point(aes(x, yend), data = g24a_events, colour = g24_note, size = g24_pt(2.5), stroke = 0,
+             inherit.aes = FALSE) +
+  geom_text(aes(x + 0.07, yend + 5, label = label), data = g24a_events, colour = g24_note, hjust = 0, vjust = 1,
+            size = g24_text, lineheight = 0.9, inherit.aes = FALSE) +
+  geom_hline(yintercept = 0, colour = g24_ink, linewidth = g24_rule) +
+  geom_line(data = subset(g24a_dollar, series != "El Salvador"), linewidth = g24_line) +
+  geom_line(data = subset(g24a_dollar, series == "El Salvador"), linewidth = 1.4 * g24_line) +
+  ## The average's name has no room beside its line: a black leader runs down to it.
+  annotate("segment", x = 2023.375, xend = 2023.375, y = -5, yend = -24, colour = g24_ink, linewidth = g24_lw(0.75)) +
+  annotate("point", x = 2023.375, y = -5, colour = g24_ink, size = g24_pt(2.5), stroke = 0) +
+  g24_labels(g24_lab(c(2020.19, 2023.55), c(73, 17), c("El Salvador", "Ecuador"))) +
+  annotate(
+    "text", x = 2022.8, y = -38, label = "Latin American\naverage", hjust = 0, size = g24_text, lineheight = 0.95,
+    fontface = "italic", colour = g24_ink
+  ) +
+  g24_value_axis(limits = c(-62, 130), breaks = seq(-60, 120, 30), expand = c(0, 0)) +
+  scale_x_continuous(
+    limits = c(2020, 2024.4), expand = c(0, 0), guide = g24_span_axis,
+    breaks = c(2020:2023 + 0.5, 2024.2), minor_breaks = 2020:2024, labels = c("2020", "21", "22", "23", "24")
+  ) +
+  scale_colour_manual(
+    values = c("El Salvador" = p24[["red"]], Ecuador = p24[["salmon"]], "Latin American average" = p24[["blue"]]),
+    guide = "none"
+  ) +
+  labs(
+    title = "Via Dollarosa", subtitle = "Goods exports, % change on a year earlier",
+    x = NULL, y = NULL, caption = "Source: Haver Analytics"
+  ) +
+  g24_theme()
+
+g24_chart(g24a_via_dollarosa)
+```
+
+### Periods and forecasts
+
+On the charts cited, a period, such as the years of a forecast, is a gray block the full height of the panel, a step darker than the ground, named in gray at its top (`20240427_ASC408`, `20260829_FNC025`; drawn in [Many lines: a key](#many-lines-a-key)).
+The block lies behind lines, bars, areas and dots alike (`20240427_ASC408`, `20260829_FNC025`, `20240921_WBC092`, `20250906_WBC303`).
+One chart adds a dark rule along the block's top and sets the name above the panel (`20240921_WBC092`); the others have neither.
+A line that carries on into a forecast can be dotted instead (see [Forecasts](#forecasts)).
+
+### Highlighted labels
+
+On the charts cited the subject is named in bold: a bar's category (`20241005_EPC263`, `20250524_STC444`), a line's name (`20250927_BRC540`, `20240406_BRC149`), a dot's name (`20240706_ASC302`) or the focus in a key (`20240427_ASC408`).
+On these charts the bold name is black, whatever the color of its mark.
+
+### Broken scales
+
+On the five charts cited, a value axis that does not reach zero gets a small black zigzag under its lowest label, at the right-hand end of the baseline (`20240720_BRC433`, `20241019_FNC437`, `20240420_LDC380`, `20260829_FNC021`, `20260829_EPC023`); `geom_scale_break_economist_2017()` draws it.
+No bar chart cited has one (see [A bar too long for the scale](#a-bar-too-long-for-the-scale)).

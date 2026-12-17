@@ -1,0 +1,894 @@
+---
+title: "The Economist's charts, 2001 to 2024"
+---
+
+```{r, include = FALSE}
+## ragg writes plain sRGB PNGs; the macOS default device embeds a profile that darkens colors.
+knitr::opts_chunk$set(comment = "#>", dpi = 192, dev = "ragg_png")
+## Fold each chunk's code behind a "Code" toggle; output stays visible.
+local({
+  source_hook <- knitr::knit_hooks$get("source")
+  knitr::knit_hooks$set(source = function(x, options) {
+    paste0("\n\n<details><summary>Code</summary>\n\n", source_hook(x, options), "\n\n</details>\n\n")
+  })
+})
+```
+
+ggthemes draws *The Economist*'s charts in three styles, one for each period of the paper's chart design since 2001:
+
+| Style | Function | What it is based on | Guide |
+|:--|:--|:--|:--|
+| Classic | `theme_economist()` | Print charts of 2012 to 2016, measured | [The classic Economist chart style](economist-classic-styleguide.html) |
+| 2017 | `theme_economist_2017()` | *The Economist visual styleguide* (v1.2, 4 May 2017) | [The 2017 style guide](economist-2017-styleguide.html) |
+| 2024 | `theme_economist_2024()` | Print and web charts since the redesign of March 2024 | [The 2024 style](economist-2024-styleguide.html) |
+
+Each guide covers one style in depth.
+This article sets them next to each other: when each style was in use, what each theme sets, the three palettes, the same charts drawn in all three, and the before-and-after charts that *The Economist* published itself.
+
+```{r setup, message = FALSE}
+## The colours of the three styles, the side-by-side layout and the example charts.
+source("economist-styles.R")
+```
+
+## Three designs
+
+- **May 2001.** The paper's first redesign since 1987 brought full color to every editorial page (["Our new design"](https://www.economist.com/leaders/2001/05/10/our-new-design), 10 May 2001).
+- **June 2009.** The light blue-gray chart ground of the classic style appears from the issue of 27 June 2009; before then the charts mostly stood on white. If the ground was used earlier, it was used less often.
+- **Mid-2015.** Until then the panels of a chart with several panels could be a shade darker than the ground; afterwards the ground deepened and the panels were paler than it (`theme_economist(dkpanel = TRUE)` and `theme_economist(lightpanel = TRUE)`).
+- **May 2017.** *The Economist visual styleguide*, version 1.2, is dated 4 May 2017 ([archived copy](https://archive.org/details/chartstyleguide-20170505)). It sets out a new chart design and lists what changed from the old one (see [below](#whats-changed-the-guides-own-comparison)).
+- **October 2018.** The print edition was redesigned ([García Media](https://garciamedia.com/blog/the-economist-first-redesign-in-17-years/); [It's Nice That](https://www.itsnicethat.com/news/the-economist-rebrand-phil-kenny-graphic-design-221018)).
+- **March 2024.** The charts were redesigned again, with a warm gray print ground, red-first palettes and a new typeface (["Why has *The Economist* changed its typeface?"](https://www.economist.com/the-economist-explains/2024/02/07/why-has-the-economist-changed-its-typeface), 7 February 2024).
+
+The classic style was measured on print charts of 2012 to 2016 because those are the years the chart corpus covers; the style itself is older.
+
+## What each theme sets
+
+Each element below is read from the theme as a plot draws it, at the default `base_size` of 10, so a difference in type size or rule weight shows here whatever the guides say. Sizes are in points; a rule's weight is the width it is drawn at.
+
+```{r theme-table}
+## A theme leaves some elements unset, and a plot fills them from ggplot2's defaults. Read each theme as a plot uses
+## it, or an unset element (the classic caption, say) would show the wrong value.
+as_drawn <- function(theme) {
+  built <- ggplot_build(ggplot() + theme)
+  if (isS4(built$plot)) built$plot@theme else built$plot$theme
+}
+themes <- list(
+  Classic = as_drawn(theme_economist()),
+  `2017 (print)` = as_drawn(theme_economist_2017("print", base_family = "sans")),
+  `2024 (print)` = as_drawn(theme_economist_2024("print", base_family = "sans"))
+)
+
+## ggplot2 draws `linewidth` mm as `lwd = linewidth * .pt`, and grid draws a `lwd` of 1 at 0.75pt.
+drawn_pt <- function(linewidth) linewidth * .pt * 0.75
+
+describe <- function(theme, name) {
+  e <- calc_element(name, theme)
+  if (inherits(e, "element_blank")) {
+    return("none")
+  }
+  parts <- c(
+    if (inherits(e, "element_text") && !is.null(e$size)) paste0(format(round(e$size, 1)), "pt"),
+    if (inherits(e, "element_line") && !is.null(e$linewidth) && !is.na(e$linewidth)) {
+      paste0(format(round(drawn_pt(e$linewidth), 2)), "pt")
+    },
+    if (!is.null(e$face) && e$face != "plain") e$face,
+    if (inherits(e, "element_text") && !is.null(e$hjust)) paste0("hjust ", e$hjust),
+    if (!is.null(e$colour) && !is.na(e$colour)) e$colour,
+    if (inherits(e, "element_rect") && !is.null(e$fill) && !is.na(e$fill)) paste0("fill ", e$fill)
+  )
+  paste(parts, collapse = ", ")
+}
+
+elements <- c(
+  "Title" = "plot.title",
+  "Subtitle" = "plot.subtitle",
+  "Source (caption)" = "plot.caption",
+  "Axis labels, x" = "axis.text.x",
+  "Axis labels, y (right)" = "axis.text.y.right",
+  "Legend labels" = "legend.text",
+  "Panel heading" = "strip.text",
+  "Gridlines" = "panel.grid.major.y",
+  "Baseline" = "axis.line.x",
+  "Ticks" = "axis.ticks.x",
+  "Plot background" = "plot.background",
+  "Panel background" = "panel.background"
+)
+knitr::kable(
+  data.frame(
+    Element = names(elements),
+    lapply(themes, function(t) vapply(elements, function(n) describe(t, n), character(1))),
+    check.names = FALSE,
+    row.names = NULL
+  )
+)
+```
+
+```{r theme-lengths}
+pts <- function(x) round(convertUnit(x, "pt", valueOnly = TRUE), 1)
+lengths_of <- function(t) {
+  c(
+    paste(pts(t$plot.margin), collapse = " / "),
+    pts(t$axis.ticks.length),
+    paste(pts(t$panel.spacing.x %||% t$panel.spacing), "/", pts(t$panel.spacing.y %||% t$panel.spacing)),
+    t$plot.title.position %||% "panel",
+    paste(t$legend.position, "/", paste(t$legend.justification, collapse = " "))
+  )
+}
+knitr::kable(
+  data.frame(
+    Setting = c(
+      "Outer margin, top / right / bottom / left (pt)",
+      "Tick length (pt; negative points into the panel)",
+      "Space between panels, x / y (pt)",
+      "Title and source aligned to",
+      "Legend position / justification"
+    ),
+    lapply(themes, lengths_of),
+    check.names = FALSE
+  )
+)
+```
+
+All three themes set every length relative to `base_size`, the size of the axis labels, so a chart drawn at twice the size is the same chart.
+What no theme can set is drawn by a finishing function: `economist_chart()` adds the classic upright tab and number box, `economist_2017_chart()` the horizontal tab, the red rule of web charts, the panel markers and the footnote, and `economist_2024_chart()` the 2024 tab, panel rules and number box.
+
+## The palettes
+
+```{r palettes, fig.width = 7, fig.height = 3.2}
+rows <- list(
+  "Classic, fills" = economist_pal()(6),
+  "Classic, lines" = economist_pal(fill = FALSE)(6),
+  "2017, bars" = economist_2017_pal("print", type = "bar_side")(6),
+  "2017, stacked" = economist_2017_pal("print", type = "stacked")(6),
+  "2017, lines" = economist_2017_pal("print", type = "line_side")(6),
+  "2024, print" = economist_2024_pal("print")(6),
+  "2024, web" = economist_2024_pal("web")(6)
+)
+swatches <- data.frame(
+  row = factor(rep(names(rows), lengths(rows)), levels = rev(names(rows))),
+  x = unlist(lapply(rows, seq_along)),
+  colour = unlist(rows)
+)
+ggplot(swatches, aes(x, row, fill = colour)) +
+  geom_tile(colour = "white", linewidth = 1, width = 0.95, height = 0.9) +
+  ## White on the dark tiles, black on the light ones, by lightness rather than by name.
+  geom_text(aes(label = toupper(colour), colour = ifelse(farver::decode_colour(colour, to = "lab")[, "l"] < 55,
+                                                         "white", "black")), size = 2.1) +
+  scale_colour_identity() +
+  scale_fill_identity() +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 9) +
+  theme(panel.grid = element_blank(), axis.text.x = element_blank())
+```
+
+The three palettes have little in common.
+The classic one is mostly blues, grays and greens, and it is chosen by the number of colors asked for, so two series get a different pair of colors from three.
+The 2017 palettes start with blue and cyan and run in a fixed order for each type of chart.
+The 2024 palette starts with red and salmon, then two blues and two grays; print and web have their own values of the same six colors.
+
+## The same charts in three styles
+
+The charts below are examples from the 2017 guide, drawn from the same data in each style, as the three guides draw them.
+Each is one function in [`economist-styles.R`](https://github.com/jrnold/ggthemes/blob/main/vignettes/articles/economist-styles.R), such as `draw_yields("classic")`, which returns the finished chart; the data are in `ex_yields` and its siblings.
+The classic charts are drawn at a `base_size` of 6.5, the size of the axis labels on a one-column chart; the 2017 and 2024 charts at 7.
+
+### Two lines: "Where Tokyo leads"
+
+```{r yields, econ_height = 165}
+draw_eras(eras(draw_yields))
+```
+
+The classic tab stands upright at the top left corner; the 2017 tab lies above the title, and the 2024 tab sits on the top edge.
+The classic ground is blue-gray with white gridlines, and the value labels sit outside the panel beside them; the 2017 and 2024 labels sit inside the panel, just above their gridlines.
+The classic chart names its lines beside them, where the 2017 and 2024 charts have a key.
+The 2024 lines are heavier and red first.
+
+### Bars with one highlighted: "Salud"
+
+```{r salud, econ_height = 165}
+draw_eras(eras(draw_salud))
+```
+
+In the highlighted classic bar charts examined, no bar changes color: the highlight is the bold label, or a dashed red reference line named in red italic capitals.
+The 2017 guide colors the highlighted bar a second blue as well as setting its label in bold.
+The 2024 chart turns the other bars salmon and the highlight a deeper red.
+
+### Stacked bars: "The Fed says no to nuptials"
+
+```{r carriers, econ_height = 149}
+draw_eras(eras(draw_carriers))
+```
+
+The classic and 2024 charts center the values in their segments, white on the dark colors and black on the light; the 2017 chart starts them at the segment's left edge, in bold white.
+The 2017 key is alphabetical, the others follow the bars.
+The segments follow the widths drawn in the 2017 guide, which differ from its printed values (the smartphone shares sum to 105.1).
+
+### Many lines: "Coming down everywhere"
+
+```{r suicides, econ_height = 165}
+draw_eras(eras(draw_suicides))
+```
+
+The classic palette for seven series runs from blue-gray through blues to greens and gray, so the names on the chart do the identifying.
+The 2017 chart gives each country a hue of its own and sets Japan, the subject, in bold.
+The 2024 chart draws Japan in red, on top of the others.
+
+### A scatter: "Divergent"
+
+```{r metro, econ_height = 195}
+draw_eras(eras(draw_metro))
+```
+
+The classic chart has opaque dots, solid trend lines in the colors of their groups, a red rule at zero and the +/- axis, with the value axis named in italics above it.
+The 2017 chart draws translucent dots, dashed black trend lines over colored ones, and red rules at zero on both axes.
+The 2024 chart draws its zero rules in black, the recent period in red and the earlier one in gray.
+
+### A timeline: "The Philippines"
+
+```{r philippines, econ_size = "two_column", econ_height = 192, econ_ncol = 1}
+draw_eras(eras(draw_philippines), ncol = 1)
+```
+
+No classic chart like this one was found, so the classic version borrows from several: the dark ruler with white years of "The Geithner record", the bars of "Rust in space" and the pale spans of "Aerial atrocities", with each event on a plain red rule.
+The 2017 chart uses the guide's arrowed rules, a band of year cells and thin bars for the presidents.
+The 2024 chart stands each event on a thin gray rule ending in a dot, hangs the years under a black baseline and names the presidents in a row divided by rules.
+
+### A doughnut: "Naan bigger"
+
+```{r workforce, econ_height = 155, econ_n = 2}
+draw_eras(eras(draw_workforce, c("classic", "2017")))
+```
+
+The geometry is the same in both: only the colors and the frame change.
+Pies were nearly gone from the classic charts after 2012, and the 2024 guide has no pie or doughnut to follow, so there is no 2024 version.
+
+## The Economist's own before and afters
+
+Twice the paper has published its old charts next to new versions of them: on page 3 of the 2017 guide, and in a 2019 article on its own mistakes.
+
+### What's changed: the guide's own comparison
+
+Page 3 of the 2017 guide is headed "What's changed: Web charts". It sets one chart, "The real deal", in the old design beside the same chart in the new, and labels eight changes.
+The guide prints no data, so both series are read off the page: the real interest rate monthly from January 1985 to October 2016, and the eight drivers of its fall in percentage points.
+The line is the median of three pixel columns per month, so it is smoother than the original at its sharpest spikes.
+
+```{r whats-changed-data}
+rate <- data.frame(
+  t = 1985 + (0:381) / 12,
+  v = c(
+    4.16, 4.14, 4.13, 4.13, 4.18, 4.26, 4.28, 4.31, 4.38, 4.38, 4.38, 4.43, 4.47, 4.51, 4.56, 4.61, 4.51, 4.39,
+    4.36, 4.32, 4.24, 4.25, 4.29, 4.38, 4.43, 4.36, 4.27, 4.22, 4.17, 4.15, 4.19, 4.25, 4.39, 4.5, 4.54, 4.48,
+    4.42, 4.33, 4.24, 4.14, 4.08, 4.01, 3.99, 4.04, 4.1, 4.14, 4.17, 4.24, 4.29, 4.26, 4.22, 4.19, 4.17, 4.14,
+    4.14, 4.16, 4.15, 4.08, 4.0, 3.88, 3.82, 3.79, 3.87, 3.92, 3.98, 4.08, 4.08, 4.08, 4.18, 4.2, 4.24, 4.35,
+    4.37, 4.34, 4.3, 4.26, 4.28, 4.3, 4.34, 4.43, 4.51, 4.57, 4.63, 4.73, 4.82, 4.88, 4.9, 4.93, 4.93, 4.91, 4.88,
+    4.8, 4.71, 4.67, 4.64, 4.56, 4.38, 4.18, 4.04, 3.97, 3.87, 3.67, 3.57, 3.6, 3.66, 3.57, 3.48, 3.33, 3.27,
+    3.19, 3.17, 3.28, 3.45, 3.67, 3.75, 3.87, 3.99, 4.09, 4.13, 4.19, 4.21, 4.25, 4.29, 4.33, 4.31, 4.28, 4.25,
+    4.21, 4.17, 4.11, 4.08, 4.03, 4.0, 3.98, 4.01, 4.04, 4.08, 4.15, 4.19, 4.18, 4.12, 4.1, 4.08, 4.02, 3.98,
+    3.99, 4.0, 4.02, 4.05, 4.08, 4.08, 4.04, 3.97, 3.93, 3.89, 3.79, 3.7, 3.63, 3.59, 3.53, 3.49, 3.44, 3.4, 3.33,
+    3.25, 3.22, 3.19, 3.14, 3.13, 3.15, 3.14, 3.12, 3.1, 3.12, 3.14, 3.2, 3.26, 3.3, 3.33, 3.38, 3.4, 3.4, 3.41,
+    3.42, 3.42, 3.43, 3.43, 3.44, 3.45, 3.46, 3.44, 3.39, 3.36, 3.32, 3.29, 3.24, 3.26, 3.29, 3.3, 3.33, 3.36,
+    3.38, 3.38, 3.37, 3.36, 3.34, 3.33, 3.3, 3.26, 3.21, 3.14, 3.02, 2.89, 2.83, 2.78, 2.69, 2.56, 2.47, 2.42,
+    2.37, 2.3, 2.21, 2.16, 2.11, 2.1, 2.11, 2.13, 2.15, 2.17, 2.1, 2.06, 2.03, 1.98, 1.91, 1.88, 1.84, 1.79, 1.78,
+    1.75, 1.69, 1.68, 1.67, 1.63, 1.61, 1.58, 1.54, 1.51, 1.49, 1.47, 1.45, 1.44, 1.43, 1.46, 1.52, 1.56, 1.61,
+    1.69, 1.78, 1.81, 1.86, 1.86, 1.85, 1.83, 1.83, 1.84, 1.87, 1.89, 1.95, 2.01, 2.07, 2.08, 2.12, 2.11, 2.04,
+    1.97, 1.85, 1.77, 1.68, 1.61, 1.53, 1.5, 1.54, 1.6, 1.72, 1.84, 1.94, 2.03, 2.18, 2.28, 2.33, 2.28, 2.23,
+    2.15, 2.03, 1.95, 1.84, 1.75, 1.65, 1.57, 1.45, 1.39, 1.33, 1.34, 1.36, 1.4, 1.46, 1.48, 1.44, 1.4, 1.34,
+    1.29, 1.21, 1.09, 0.93, 0.83, 0.75, 0.7, 0.84, 0.84, 0.92, 1.07, 1.08, 0.98, 0.85, 0.77, 0.64, 0.54, 0.4,
+    0.33, 0.27, 0.21, 0.13, 0.06, 0.03, -0.01, -0.08, -0.14, -0.17, -0.19, -0.17, -0.0, 0.15, 0.16, 0.26, 0.41,
+    0.53, 0.5, 0.43, 0.38, 0.29, 0.22, 0.11, 0.04, -0.02, -0.06, -0.1, -0.13, -0.19, -0.23, -0.28, -0.31, -0.35,
+    -0.38, -0.4, -0.36, -0.32, -0.3, -0.26, -0.22, -0.18, -0.17, -0.18, -0.22, -0.26, -0.29, -0.35, -0.42, -0.5,
+    -0.53, -0.56, -0.59, -0.63
+  )
+)
+driver_names <- c(
+  "Growth", "Demographics", "Spreads", "Relative price of capital", "Inequality", "Global savings glut",
+  "Public investment", "Unexplained"
+)
+## The width of a label in points, to end its leader line where the text ends.
+text_width <- function(label, size, family) {
+  ragg::agg_png(tempfile(fileext = ".png"), width = 4, height = 2, units = "in", res = 100)
+  on.exit(dev.off())
+  convertWidth(grobWidth(textGrob(label, gp = gpar(fontfamily = family, fontsize = size))), "pt", valueOnly = TRUE)
+}
+```
+
+The old chart is a two-column web chart, 332pt across. Its red tab measures 5pt by 15pt on the page, which fixes the scale: one pixel of the guide's PDF at 300 dpi is 0.16pt.
+
+```{r whats-changed-old, econ_size = "two_column", econ_height = 187, econ_n = 1}
+old_chart <- local({
+  px <- function(x) x * 0.16
+  family <- economist_2017_font()
+  ## The page's web ground, band and gridlines, which no classic print chart has.
+  ground <- "#E1E2E3"
+  band_col <- "#D8D9DA"
+  grid_col <- "#BCBEC0"
+  chart_h <- px(1171)
+  left_box <- list(x = px(73), y = px(188), w = px(1145), h = px(847))
+  right_box <- list(x = px(1272), y = px(188), w = px(728), h = px(847))
+
+  ## Each panel is a white box holding its own heading, plot and axis labels; the theme gives the type.
+  panel_theme <- theme_economist(base_size = classic_size, base_family = family) +
+    theme(
+      plot.background = element_rect(fill = "white", colour = NA),
+      panel.background = element_rect(fill = "white", colour = NA),
+      panel.grid = element_blank(),
+      plot.margin = margin(0, 0, 0, 0),
+      axis.title = element_blank(),
+      legend.position = "none"
+    )
+
+  years <- 1985:2016
+  shown <- years %in% c(1985, 1990, 1995, 2000, 2005, 2010, 2016)
+  year_labels <- ifelse(years %in% c(1985, 2000), as.character(years), sprintf("%02d", years %% 100))[shown]
+  left <- ggplot(rate, aes(t, v)) +
+    annotate("rect", xmin = 2014, xmax = 2017.06, ymin = -1, ymax = 5, fill = band_col) +
+    annotate("segment", x = 1984.33, xend = 2018.1, y = 1:5, yend = 1:5, colour = grid_col, linewidth = lw(0.8)) +
+    annotate("segment", x = 1984.33, xend = 2018.1, y = 0, yend = 0, colour = econ_red, linewidth = lw(0.64)) +
+    geom_line(colour = fg[["dark blue"]], linewidth = lw(2), lineend = "butt") +
+    annotate("text", x = 2015.5, y = 4.6, label = "*", family = family, size = pt(7)) +
+    annotate(
+      "text", x = 1984.39, y = 5 + 119 / 108.7, label = "Average ten-year inflation-indexed bond yield, %",
+      hjust = 0, family = family, fontface = "bold", size = pt(6.85)
+    ) +
+    annotate(
+      "text", x = 1984.39, y = 5 + 67 / 108.7, label = "G7 countries, excluding Italy", hjust = 0,
+      family = family, size = pt(6)
+    ) +
+    ## The four-digit labels start left of their ticks, as on the page.
+    annotate(
+      "text", x = years[shown] - ifelse(nchar(year_labels) == 4, 0.125, 0), y = -1.32, label = year_labels,
+      hjust = 0, vjust = 1, family = family, size = pt(6.5)
+    ) +
+    scale_x_continuous(breaks = years, labels = NULL) +
+    coord_cartesian(xlim = c(1984.33, 2018.1), ylim = c(-1, 5 + 134 / 108.7), expand = FALSE, clip = "off") +
+    scale_y_continuous(
+      position = "right",
+      breaks = c(5, 4, 3, 2, 1, 0.5, 0, -0.5, -1),
+      labels = c("5", "4", "3", "2", "1", "+", "0", "−", "1"),
+      expand = c(0, 0)
+    ) +
+    panel_theme +
+    ## This web chart's ticks hang below the axis; the classic theme's, like the print charts', point into the panel.
+    theme(
+      axis.line.x = element_line(colour = "black", linewidth = lw(0.48)),
+      axis.ticks.x = element_line(colour = "black", linewidth = lw(0.48)),
+      axis.ticks.length.x = unit(1.9, "pt"),
+      plot.margin = margin(b = 7.9),
+      axis.text.y.right = element_text(hjust = 0, margin = margin(l = 1.5))
+    )
+
+  drivers <- data.frame(
+    name = driver_names,
+    size = c(0.99, 0.91, 0.67, 0.59, 0.45, 0.24, 0.14, 0.61),
+    ## The classic palette by name; the orange is the page's own, and in none of the classic palettes.
+    fill = c(fg[c("blue-gray", "dark blue", "blue", "gray", "dark red")], "#ECA221", fg[c("dark green", "pink")]),
+    label_px = c(363, 503, 630, 719, 794, 848, 903, 952)
+  )
+  drivers$ymax <- -cumsum(c(0, drivers$size[-8]))
+  drivers$ymin <- -cumsum(drivers$size)
+  unit_px <- 151.2
+  drivers$label_y <- -(drivers$label_px - 281.5) / unit_px
+  bar_x <- c(px(504), px(674))
+  end_x <- vapply(drivers$name, text_width, numeric(1), size = 6.7, family = family) + 1.4
+  ## "Public investment" reaches its thin segment by an elbow.
+  pub <- which(drivers$name == "Public investment")
+  elbow_x <- px(447)
+  seg_mid <- (drivers$ymax[pub] + drivers$ymin[pub]) / 2
+  leaders <- rbind(
+    data.frame(x = end_x, xend = bar_x[1], y = drivers$label_y, yend = drivers$label_y)[-pub, ],
+    data.frame(
+      x = c(end_x[pub], elbow_x, elbow_x), xend = c(elbow_x, elbow_x, bar_x[1]),
+      y = c(drivers$label_y[pub], drivers$label_y[pub], seg_mid), yend = c(drivers$label_y[pub], seg_mid, seg_mid)
+    )
+  )
+  right <- ggplot() +
+    geom_rect(data = drivers, aes(xmin = bar_x[1], xmax = bar_x[2], ymin = ymin, ymax = ymax), fill = drivers$fill) +
+    annotate("segment", x = bar_x[2], xend = px(695), y = -1:-4, yend = -1:-4, colour = grid_col, linewidth = lw(0.8)) +
+    annotate("segment", x = bar_x[1], xend = px(695), y = -5, yend = -5, colour = grid_col, linewidth = lw(0.8)) +
+    annotate("segment", x = bar_x[1], xend = px(695), y = 0, yend = 0, colour = econ_red, linewidth = lw(0.64)) +
+    geom_segment(data = leaders, aes(x = x, xend = xend, y = y, yend = yend), colour = "black", linewidth = lw(0.5)) +
+    geom_point(data = data.frame(y = c(drivers$label_y[-pub], seg_mid)), aes(bar_x[1], y), size = 0.35) +
+    geom_text(data = drivers, aes(x = 0.3, y = label_y, label = name), hjust = 0, family = family, size = pt(6.7)) +
+    annotate(
+      "text", x = 0.3, y = 60.5 / unit_px, label = "Drivers of the change in interest rates", hjust = 0,
+      family = family, fontface = "bold", size = pt(6.8)
+    ) +
+    annotate("text", x = 0.3, y = 3.5 / unit_px, label = "1980-2015, percentage points", hjust = 0, family = family,
+             size = pt(6)) +
+    scale_x_continuous(limits = c(0, px(698)), expand = c(0, 0)) +
+    scale_y_continuous(
+      position = "right",
+      breaks = c(0, -0.5, -1, -2, -3, -4, -5),
+      labels = c("0", "–", "1", "2", "3", "4", "5"),
+      limits = c(-768.5 / unit_px, 78.5 / unit_px),
+      expand = c(0, 0)
+    ) +
+    panel_theme +
+    theme(
+      axis.line.x = element_blank(), axis.ticks.x = element_blank(), axis.text.x = element_blank(),
+      axis.text.y.right = element_text(hjust = 0, margin = margin(l = 1.5), size = 6.8)
+    )
+
+  ## The ground, tab, title block, the two white boxes and the source lines, placed in points from the top left.
+  place <- function(plot, box) {
+    grobTree(
+      ggplotGrob(plot),
+      vp = viewport(
+        x = unit(box$x, "pt"), y = unit(chart_h - box$y, "pt"), width = unit(box$w, "pt"),
+        height = unit(box$h, "pt"), just = c("left", "top")
+      )
+    )
+  }
+  txt <- function(label, x, y, size, face = "plain", hjust = 0) {
+    textGrob(
+      label, x = unit(x, "pt"), y = unit(chart_h - y, "pt"), hjust = hjust, vjust = 1,
+      gp = gpar(fontfamily = family, fontsize = size, fontface = face)
+    )
+  }
+  gTree(children = gList(
+    rectGrob(gp = gpar(fill = ground, col = NA)),
+    rectGrob(
+      x = 0, y = unit(1, "npc"), width = unit(5, "pt"), height = unit(15, "pt"), just = c("left", "top"),
+      gp = gpar(fill = econ_red, col = NA)
+    ),
+    txt("The real deal", 12, 8.8, 8.9, "bold"),
+    txt("“World” real interest rate", 12, 19.7, 6.9),
+    place(left, left_box),
+    place(right, right_box),
+    txt(
+      paste(
+        "Sources: “Measuring the ‘world’ real interest rate”, by M. King and D. Low, NBER working paper, Feb 2014;",
+        "“Secular drivers"
+      ),
+      12, px(1062), 5.2
+    ),
+    txt(
+      expression(paste(
+        "of the global real interest rate” by L. Rachel and T. Smith, Bank of England working paper, Dec 2015; ",
+        italic("The Economist")
+      )),
+      12, px(1106), 5.2
+    ),
+    txt(expression(paste("*", italic("The Economist"), " estimate")), 320, px(1106), 5.2, hjust = 1)
+  ))
+})
+draw_eras(list(`Old design, classic style` = old_chart))
+```
+
+`theme_economist()` gives the type sizes and the right-hand value axis; ggthemes has no web variant of the classic style, so the gray ground, the white panel boxes with their headings inside, the gray gridlines and the outward ticks are drawn by hand.
+
+```{r whats-changed-new, econ_size = "two_column", econ_height = 219, econ_n = 1}
+new_chart <- local({
+  family <- economist_2017_font()
+  ## The page's own band and leader colours, which are not among the guide's swatches.
+  band_col <- "#DCE9F1"
+  leader_col <- "#648696"
+  panels <- c("Average ten-year inflation-indexed bond yield, %", "Drivers of the change in interest rates")
+  in_panel <- function(i) factor(panels[i], levels = panels)
+  rate$panel <- in_panel(1)
+
+  drivers <- data.frame(
+    name = driver_names,
+    size = c(1.01, 0.90, 0.665, 0.593, 0.441, 0.244, 0.171, 0.58),
+    ## The guide's swatches; the last, a light blue, is the page's own value.
+    fill = c(swatch(c("blue1", "blue2", "gold", "teal", "mint", "maroon", "mauve")), "#8FBBD0"),
+    label_px = c(570, 710, 837, 923, 1000, 1055, 1125, 1192),
+    panel = in_panel(2)
+  )
+  drivers$ymax <- -cumsum(c(0, drivers$size[-8]))
+  drivers$ymin <- -cumsum(drivers$size)
+  unit_px <- 151.8
+  drivers$label_y <- -(drivers$label_px - 485.5) / unit_px
+
+  ## The right panel's x is in the same units as the left panel's years, so that free facets give it the width it
+  ## has on the page.
+  xu <- function(px) (px - 1785) / (2521 - 1785) * 21
+  bar_x <- xu(c(2279, 2447))
+  pt_per_x <- (2521 - 1785) / 21 / 6.24
+  end_x <- 0.05 + vapply(driver_names, text_width, numeric(1), size = 7.3, family = family) / pt_per_x + 0.25
+  ## "Public investment" and "Unexplained" reach their segments by elbows.
+  seg_mid <- (drivers$ymax + drivers$ymin) / 2
+  elbow <- function(i, at) {
+    data.frame(
+      x = c(end_x[i], at, at), xend = c(at, at, bar_x[1] - 0.15),
+      y = c(drivers$label_y[i], drivers$label_y[i], seg_mid[i]), yend = c(drivers$label_y[i], seg_mid[i], seg_mid[i])
+    )
+  }
+  leaders <- rbind(
+    data.frame(x = end_x, xend = bar_x[1] - 0.15, y = drivers$label_y, yend = drivers$label_y)[1:6, ],
+    elbow(7, xu(2178)),
+    elbow(8, xu(2212))
+  )
+  leaders$panel <- in_panel(2)
+  dots <- data.frame(y = c(drivers$label_y[1:6], seg_mid[7:8]), panel = in_panel(2))
+
+  blank <- data.frame(
+    panel = rep(in_panel(1:2), each = 2),
+    x = c(1984.0, 2018.4, 0, 21),
+    y = c(-1, 5.97, -684.5 / unit_px, 105.5 / unit_px)
+  )
+  subtitles <- data.frame(
+    panel = in_panel(1:2),
+    x = c(1984.1, 0.05),
+    y = c(5 + 82 / 113.6, 75.5 / unit_px),
+    label = c("G7 countries, excluding Italy", "1980-2015, percentage points")
+  )
+  years <- 1985:2016
+
+  p <- ggplot() +
+    geom_blank(data = blank, aes(x, y)) +
+    geom_rect(data = data.frame(panel = in_panel(1)), aes(xmin = 2014, xmax = 2017.06, ymin = -1, ymax = 5),
+              fill = band_col) +
+    geom_hline(data = data.frame(panel = in_panel(1), y = 1:5), aes(yintercept = y), colour = web_17$grid,
+               linewidth = lw(0.5)) +
+    geom_segment(data = data.frame(panel = in_panel(2), y = -1:-4), aes(x = bar_x[2], xend = 21, y = y, yend = y),
+                 colour = web_17$grid, linewidth = lw(0.5)) +
+    geom_line(data = rate, aes(t, v), colour = swatch("blue1"), linewidth = lw(1.9), lineend = "butt") +
+    geom_hline(data = data.frame(panel = in_panel(1:2)), aes(yintercept = 0), colour = web_17$accent,
+               linewidth = lw(0.5)) +
+    geom_text(data = data.frame(panel = in_panel(1)), aes(2015.5, 4.55, label = "*"), family = family, size = pt(7)) +
+    geom_rect(data = drivers, aes(xmin = bar_x[1], xmax = bar_x[2], ymin = ymin, ymax = ymax), fill = drivers$fill) +
+    geom_segment(data = leaders, aes(x = x, xend = xend, y = y, yend = yend), colour = leader_col,
+                 linewidth = lw(0.5)) +
+    geom_point(data = dots, aes(bar_x[1] - 0.15, y), size = 0.35, colour = leader_col) +
+    geom_text(data = drivers, aes(0.05, label_y, label = name), hjust = 0, family = family, size = pt(7.3)) +
+    geom_text(data = subtitles, aes(x, y, label = label), hjust = 0, family = family, size = pt(6.9)) +
+    facet_wrap(~panel, nrow = 1, scales = "free") +
+    scale_x_continuous(
+      breaks = function(l) if (l[2] > 100) years else numeric(0),
+      labels = function(b) {
+        ifelse(b %in% c(1985, 2000), as.character(b), ifelse(b %in% c(1990, 1995, 2005, 2010, 2016),
+                                                              sprintf("%02d", b %% 100), ""))
+      },
+      expand = c(0, 0)
+    ) +
+    scale_y_continuous(
+      position = "right",
+      guide = guide_axis_economist_2017(),
+      breaks = function(l) if (l[1] < -3) seq(-5, 0) else seq(-1, 5),
+      expand = c(0, 0)
+    ) +
+    labs(
+      title = "The real deal",
+      subtitle = "“World” real interest rate",
+      caption = paste(
+        "Sources: “Measuring the ‘world’ real interest rate”, by M. King and D. Low,",
+        "NBER working paper, Feb 2014; “Secular drivers of the global real interest rate”",
+        "by L. Rachel and T. Smith, Bank of England working paper, Dec 2015; The Economist",
+        sep = "\n"
+      ),
+      x = NULL,
+      y = NULL
+    ) +
+    coord_cartesian(clip = "off") +
+    theme_economist_2017("web", base_size = size_2017) +
+    theme(
+      strip.text = element_text(face = "bold"),
+      axis.line.y = element_blank(),
+      panel.grid.major = element_blank(),
+      axis.ticks.length.x = unit(1.9, "pt"),
+      axis.text.x = element_text(hjust = 0),
+      ## The guide's panels are unequal: 190pt and 118pt.
+      panel.widths = unit(c(190, 118), "pt"),
+      plot.subtitle = element_text(margin = margin(b = 6)),
+      ## Three lines of source at the page's size; the substitute font is wider than Econ Sans.
+      plot.caption = element_text(size = 6.1)
+    )
+  economist_2017_chart(p, media = "web", footnote = "*The Economist estimate")
+})
+draw_eras(list(`New design, 2017 style` = new_chart))
+```
+
+Here `theme_economist_2017("web")` gives the white ground, the type and the 24pt between panels, `guide_axis_economist_2017()` sets each value label above its gridline, and `economist_2017_chart()` adds the red rule, the tab, the panel markers and the footnote. The unequal panel widths, the panel subtitles, the leader lines and the shaded band are drawn by hand.
+
+The guide's eight labels, measured on the two charts of the page:
+
+| The guide's label | Old design | New design |
+|:--|:--|:--|
+| Rotated tag | Upright tab flush with the left edge and the top, 5pt by 15pt | Horizontal tab, 15pt by 5pt, under a red rule across the top |
+| White background | Light gray ground, white panels | White |
+| No margins | 12pt at both sides | None |
+| Source text 75% black | Black | `#636466` on the page; the guide's swatch for 75% black is `r swatch("black 75")` |
+| 24pt spacer between panels | A narrow gap between the white boxes | 24pt |
+| Marker for panels | None | A red marker about 10pt wide and 1pt tall above each panel heading |
+| New colour palette | Blue-gray, dark blue, blue, gray, dark red, orange, dark green, pink | Blue, cyan, gold, teal, mint, maroon, mauve, light blue |
+| New typeface | A narrow sans | Econ Sans and Econ Sans Cnd |
+
+The page's source text is lighter than the theme's: `theme_economist_2017("web")` sets the caption in `r calc_element("plot.caption", ggplot2::complete_theme(theme_economist_2017("web")))$colour`.
+
+### "Mistakes, we've drawn a few"
+
+In March 2019 the data team of *The Economist* published ["Mistakes, we've drawn a few"](https://medium.economist.com/mistakes-weve-drawn-a-few-8cdd8a42d368) (Sarah Leo; [archived copy](https://web.archive.org/web/20191113221119/https://medium.economist.com/mistakes-weve-drawn-a-few-8cdd8a42d368)).
+It set charts the paper had published next to versions redrawn in the 2017 style.
+Three of them are redrawn below: on the left the published chart with `theme_economist()`, on the right the redrawn one with `theme_economist_2017()`.
+The paper did not publish the data, so every value was read off the published images; shapes and orderings are right, but single values are good to a few percent at best.
+Both sides are set in `economist_2017_font()`, the substitute for Econ Sans, so line breaks may not match the originals.
+
+```{r mistakes-setup}
+mistakes_family <- economist_2017_font()
+mistakes_theme <- function() theme_economist(base_size = classic_size, base_family = mistakes_family)
+
+## The classic mark of a broken scale, a small N, at (x, y) in data units.
+classic_break <- function(x, y, dx, dy, colour = "black") {
+  annotate("path", x = x + dx * c(-1, -1, 1, 1), y = y + dy * c(-1, 1, -1, 1), colour = colour, linewidth = 0.3)
+}
+## An axis title set horizontally above its axis, as classic double-scale charts set them, `offset` points outside
+## the panel's edge.
+classic_axis_title <- function(label, side = c("left", "right"), colour = "black", offset = 20) {
+  side <- match.arg(side)
+  annotation_custom(textGrob(
+    label,
+    x = if (side == "left") unit(0, "npc") - unit(offset, "pt") else unit(1, "npc") + unit(offset, "pt"),
+    y = unit(1, "npc") + unit(classic_size * 0.9, "pt"),
+    just = c(side, "bottom"),
+    gp = gpar(fontsize = classic_size, fontfamily = mistakes_family, col = colour)
+  ))
+}
+## A footnote ranged right on the source line, which `theme_economist()` has no element for. The caption must have
+## as many lines as the footnote.
+classic_footnote <- function(chart, text) {
+  grobTree(
+    chart,
+    textGrob(
+      text, x = unit(1, "npc") - unit(10, "pt"), y = unit(12, "pt"), just = c("right", "bottom"),
+      gp = gpar(fontsize = classic_size, fontfamily = mistakes_family, lineheight = 1)
+    )
+  )
+}
+mistake_pair <- function(published, redrawn) {
+  draw_eras(list(`Published (classic)` = published, `Redrawn, 2019 (2017 style)` = redrawn))
+}
+```
+
+#### Fit as a butcher's dog
+
+*What was wrong:* both axes fall by three units (21 to 18kg, 45 to 42cm), which is 14% on one and 7% on the other, so the two lines look perfectly correlated.
+
+```{r mistakes-dogs, econ_height = 164, econ_n = 2}
+dogs <- data.frame(
+  year = 2006:2015,
+  weight = c(20.5, 20.05, 19.42, 19.2, 19.15, 19.05, 18.62, 18.5, 18.38, 18.1),
+  neck = c(44.3, 43.9, 43.4, 43.2, 43.17, 43.07, 42.8, 42.77, 42.68, 42.5)
+)
+dogs_years <- scale_x_continuous(
+  breaks = 2006:2015, labels = c("2006", sprintf("%02d", 7:15)), expand = expansion(add = 0.5)
+)
+dogs_footnote <- "*Where at least 50 are\nregistered per year †Where\nat least 100 are registered per year"
+dogs_labels <- labs(
+  title = "Fit as a butcher's dog",
+  subtitle = "Characteristics of dogs registered with the\nUK's Kennel Club, average when fully grown",
+  x = NULL,
+  caption = "Sources: Kennel Club;\nThe Economist\n "
+)
+
+## Published: both scales on one grid, neck size from 42 to 45 beside weight from 18 to 21.
+dogs_classic <- ggplot(dogs, aes(year)) +
+  geom_line(aes(y = neck - 42 + 18), colour = fg[["dark red"]], linewidth = 1.1) +
+  geom_line(aes(y = weight), colour = fg[["blue"]], linewidth = 1.1) +
+  classic_axis_title(expression(italic("Weight")^"*" * italic(", kg")), "left", colour = fg[["blue"]]) +
+  classic_axis_title(expression(italic("Neck size")^"†" * italic(", cm")), "right", colour = fg[["dark red"]]) +
+  classic_break(2005.35, 17.7, 0.15, 0.12, fg[["blue"]]) +
+  classic_break(2015.65, 17.7, 0.15, 0.12, fg[["dark red"]]) +
+  coord_cartesian(clip = "off") +
+  scale_y_continuous(
+    limits = c(17.42, 21.05), breaks = 18:21, expand = c(0, 0), sec.axis = sec_axis(~ . + 42 - 18, breaks = 42:45)
+  ) +
+  dogs_years +
+  dogs_labels +
+  labs(y = NULL) +
+  mistakes_theme() +
+  theme(
+    axis.text.y.left = element_text(colour = fg[["blue"]]),
+    axis.text.y.right = element_text(colour = fg[["dark red"]], margin = margin(l = classic_size)),
+    plot.subtitle = element_text(margin = margin(b = classic_size * 3)),
+    ## "2006" is wider in the substitute font than in the original, so the years are set smaller.
+    axis.text.x = element_text(size = rel(0.85))
+  )
+
+## Redrawn: neck size on the left from 38 to 44, weight on the right from 18 to 21.
+dogs_2017 <- ggplot(dogs, aes(year)) +
+  geom_line(aes(y = 18 + (neck - 38) / 2), colour = swatch("maroon"), linewidth = 0.8) +
+  geom_line(aes(y = weight), colour = swatch("blue2"), linewidth = 0.8) +
+  geom_scale_break_economist_2017("left", colour = swatch("maroon")) +
+  geom_scale_break_economist_2017("right", colour = swatch("blue2")) +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(),
+    position = "right",
+    limits = c(17.4, 21.3),
+    breaks = 18:21,
+    expand = c(0, 0),
+    name = expression("Weight"^"*" * ", kg"),
+    sec.axis = sec_axis(
+      ~ 38 + (. - 18) * 2,
+      breaks = seq(38, 44, 2),
+      name = expression("Neck size"^"†" * ", cm"),
+      guide = guide_axis_economist_2017()
+    )
+  ) +
+  dogs_years +
+  dogs_labels +
+  theme_economist_2017("print", base_size = size_2017) +
+  theme(
+    axis.title.y.left = element_text(colour = swatch("maroon")),
+    axis.title.y.right = element_text(colour = swatch("blue2")),
+    axis.text.y.left = element_text(colour = swatch("maroon")),
+    axis.text.y.right = element_text(colour = swatch("blue2"))
+  )
+
+mistake_pair(
+  classic_footnote(economist_chart(dogs_classic), dogs_footnote),
+  economist_2017_chart(dogs_2017, media = "print", footnote = dogs_footnote)
+)
+```
+
+The published chart sets the axis titles above their axes in italics, in the colors of their lines, with a break mark at the foot of each; `theme_economist()` has none of these, so the chunk draws them.
+The 2017 functions draw almost all of the redrawn chart: `economist_2017_chart()` lifts the axis titles above the axes and `geom_scale_break_economist_2017()` draws the break marks.
+
+#### Free markets and free workers
+
+*What was wrong:* the deficit is all negative and employment all positive, so one grid carries two unrelated axes with no common baseline: the deficit's is at the top, employment's at the bottom.
+
+```{r mistakes-trade, econ_height = 164, econ_n = 2}
+trade <- data.frame(
+  year = 1995:2016,
+  china = c(34, 40, 50, 57, 68, 83, 83, 103, 124, 162, 202, 234, 258, 268, 227, 273, 295, 315, 318, 343, 367, 322),
+  jobs = c(
+    17.3, 17.3, 17.5, 17.7, 17.4, 17.3, 16.4, 15.9, 14.9, 14.5, 14.3, 14.2, 14.0, 13.6, 12.0, 11.6, 11.9, 12.1,
+    12.2, 12.4, 12.5, 12.4
+  )
+)
+trade_names <- c("Trade deficit with\nChina in goods, $bn", "Manufacturing\nemployment, m")
+trade_labels <- labs(
+  title = "Free markets and free workers",
+  subtitle = "United States",
+  x = NULL,
+  y = NULL,
+  caption = "Sources: US Census Bureau; BLS"
+)
+
+## Published: one grid. Employment is read on the right; the deficit is drawn upside down and read on the left.
+trade_classic <- ggplot(trade, aes(year)) +
+  geom_line(aes(y = 20 - china / 20), colour = fg[["dark red"]], linewidth = 1.1) +
+  geom_line(aes(y = jobs), colour = fg[["blue"]], linewidth = 1.1) +
+  annotate("segment", x = 1995, xend = 2005.7, y = 20, yend = 20, colour = econ_red, linewidth = 0.3) +
+  annotate(
+    "text", x = c(2004.5, 1995.2), y = c(16.8, 6.2), label = rev(trade_names), hjust = 0, fontface = "italic",
+    colour = fg[c("blue", "dark red")], size = pt(classic_size * 1.15), family = mistakes_family, lineheight = 0.95
+  ) +
+  scale_y_continuous(
+    limits = c(0, 20.3),
+    breaks = seq(0, 20, 5),
+    expand = c(0, 0),
+    position = "right",
+    sec.axis = sec_axis(
+      ~ (20 - .) * 20, breaks = c(0, 50, 100, 200, 300, 400), labels = c("0", "–", "100", "200", "300", "400")
+    )
+  ) +
+  scale_x_continuous(
+    breaks = c(1995, 2000, 2005, 2010, 2016),
+    labels = c("1995", "2000", "05", "10", "16"),
+    expand = expansion(add = 1.5),
+    minor_breaks = 1995:2016,
+    guide = guide_axis(minor.ticks = TRUE)
+  ) +
+  trade_labels +
+  mistakes_theme() +
+  theme(
+    axis.text.y.right = element_text(colour = fg[["blue"]], hjust = 0, margin = margin(l = classic_size)),
+    axis.text.y.left = element_text(colour = fg[["dark red"]], hjust = 1, margin = margin(r = classic_size))
+  )
+
+## Redrawn: two panels, each on its own axis from zero, with the deficit's sign restored.
+trade_long <- rbind(
+  data.frame(panel = trade_names[1], year = trade$year, value = -trade$china),
+  data.frame(panel = trade_names[2], year = trade$year, value = trade$jobs)
+)
+trade_long$panel <- factor(trade_long$panel, levels = trade_names)
+trade_2017 <- ggplot(trade_long, aes(year, value)) +
+  geom_col(data = ~ subset(.x, panel == trade_names[1]), fill = pal_bar(1), width = 0.5) +
+  geom_line(data = ~ subset(.x, panel == trade_names[2]), colour = pal_bar(1), linewidth = 0.8) +
+  geom_hline(
+    data = data.frame(panel = factor(trade_names[1], levels = trade_names)), aes(yintercept = 0),
+    colour = print_17$accent, linewidth = 0.3
+  ) +
+  facet_wrap(~panel, nrow = 1, scales = "free_y") +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(),
+    position = "right",
+    expand = c(0, 0),
+    limits = function(l) if (l[1] < -100) c(-420, 0) else c(0, 20.5),
+    breaks = function(l) if (l[1] < -100) seq(-400, 0, 100) else seq(0, 20, 5)
+  ) +
+  ## Widened on the right: the value labels sit inside the panel and would overprint the last bars.
+  scale_x_continuous(
+    breaks = c(1995, 2000, 2005, 2010, 2016), labels = c("1995", "", "2005", "", "16"),
+    expand = expansion(add = c(1, 4))
+  ) +
+  trade_labels +
+  theme_economist_2017("print", base_size = size_2017) +
+  theme(strip.text = element_text(hjust = 0, face = "bold", margin = margin(3.5, 0, 14, 0)))
+
+mistake_pair(economist_chart(trade_classic), economist_2017_chart(trade_2017, media = "print"))
+```
+
+The published chart's flipped left axis is `sec_axis()` with a reversed transformation, and the dash that stands for 50 on it is an axis label.
+The redrawn version is what `facet_wrap(scales = "free_y")` and `economist_2017_chart()` are built for, though each panel's limits and breaks have to be written as functions of its range.
+
+#### Bremorse
+
+*What was wrong:* joining every poll makes the noise look like movement; *The Economist* says a smoothed trend through the polls is the right method, and that the broken scale spread the data wider than it should.
+
+```{r mistakes-bremorse, econ_height = 164, econ_n = 2}
+bremorse <- data.frame(
+  t = rep(seq(2015.75, 2018.55, length.out = 82), 2),
+  pct = c(
+    46, 45, 46, 45, 47, 46, 46, 45, 45, 46, 46, 44, 44, 43, 46, 47, 45, 46, 44, 44, 45, 43, 46, 44, 44, 43, 46, 44,
+    44, 42, 45, 45, 45, 44, 43, 43, 44, 44, 44, 44, 42, 42, 43, 42, 42, 44, 41, 43, 42, 42, 43, 42, 45, 44, 42, 42,
+    42, 43, 43, 41, 43, 42, 42, 40, 42, 43, 43, 42, 40, 43, 42, 41, 42, 42, 42, 42, 41, 43, 42, 42, 41, 41,
+    42, 43, 44, 43, 43, 44, 43, 43, 44, 43, 43, 44, 43, 43, 42, 44, 43, 43, 42, 42, 42, 44, 41, 42, 43, 42, 43, 42,
+    42, 45, 44, 44, 45, 44, 45, 45, 44, 43, 44, 44, 45, 44, 45, 44, 43, 44, 45, 46, 45, 46, 47, 45, 45, 44, 45, 46,
+    44, 45, 46, 45, 46, 46, 47, 47, 46, 45, 46, 45, 47, 46, 47, 46, 46, 46, 47, 46, 47, 46, 47, 47, 46, 48
+  ),
+  answer = rep(c("Right", "Wrong"), each = 82)
+)
+bremorse_x <- function(guide, upper = 2018.6) {
+  scale_x_continuous(
+    limits = c(2015.75, upper),
+    ## Keep the classic break mark, which sits beside the right axis, outside the limits.
+    oob = scales::oob_keep,
+    expand = c(0, 0),
+    breaks = c(2016.3, 2017.3, 2018.3),
+    labels = c("2016", "17", "18"),
+    minor_breaks = seq(2015.8, 2018.5, by = 0.25),
+    guide = guide
+  )
+}
+## Wrapped a word earlier than the original: in the substitute font its first line runs past the chart's edge.
+bremorse_labels <- labs(
+  title = "Bremorse",
+  subtitle = "“In hindsight, do you think Britain was right\nor wrong to vote to leave the EU?”\n% responding",
+  x = NULL,
+  y = NULL,
+  caption = "Source: NatCen Social Research"
+)
+
+## Published: the polls joined as they came. Its mid-blue and coral are not in the classic palette; dark blue and
+## pink are the nearest.
+bremorse_classic <- ggplot(bremorse, aes(t, pct, colour = answer)) +
+  geom_line(linewidth = 1) +
+  annotate(
+    "text", x = c(2017.9, 2017.45), y = c(48.4, 40.5), label = c("Wrong", "Right"), size = pt(classic_size * 1.4),
+    family = mistakes_family
+  ) +
+  classic_break(2018.72, 39.2, 0.04, 0.2) +
+  coord_cartesian(clip = "off") +
+  scale_colour_manual(values = c(Right = fg[["dark blue"]], Wrong = fg[["pink"]]), guide = "none") +
+  scale_y_continuous(limits = c(38.5, 50), breaks = seq(40, 50, 2), expand = c(0, 0), position = "right") +
+  bremorse_x(guide_axis(minor.ticks = TRUE)) +
+  bremorse_labels +
+  mistakes_theme()
+
+## Redrawn: the polls as faint dots, with a smoothed trend through each series. The paper does not say how it
+## smoothed them, so the loess span is a guess.
+bremorse_2017 <- ggplot(bremorse, aes(t, pct, colour = answer)) +
+  geom_point(alpha = 0.4, size = 1.3, shape = 16) +
+  geom_smooth(method = "loess", formula = y ~ x, span = 0.6, se = FALSE, linewidth = 0.9) +
+  annotate(
+    "text", x = c(2017.7, 2017.2), y = c(47.5, 40.4), label = c("Wrong", "Right"), size = pt(9),
+    colour = swatch(c("red1", "blue1")), fontface = "bold"
+  ) +
+  geom_scale_break_economist_2017() +
+  scale_colour_manual(values = c(Right = swatch("blue1"), Wrong = swatch("red1")), guide = "none") +
+  scale_y_continuous(
+    guide = guide_axis_economist_2017(), position = "right", limits = c(36.5, 48.6), breaks = seq(38, 48, 2),
+    expand = c(0, 0)
+  ) +
+  bremorse_x(guide_axis(minor.ticks = TRUE, cap = "upper"), upper = 2018.85) +
+  bremorse_labels +
+  theme_economist_2017("web", base_size = size_2017)
+
+mistake_pair(economist_chart(bremorse_classic), economist_2017_chart(bremorse_2017, media = "web"))
+```
+
+The published chart is a web chart, with a white ground, a red rule across the top and gray gridlines; ggthemes has no classic web variant, so it is drawn here on the print ground.
+The redrawn chart is a 2017 web chart, which has no outer margin: the value labels sit flush with the chart's edge, so the panel is extended to the right to keep the data out from under them.
