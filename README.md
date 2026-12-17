@@ -10,6 +10,9 @@ downloads](https://cranlogs.r-pkg.org/badges/ggthemes)](https://www.r-pkg.org/pk
 [![CRAN
 status](https://www.r-pkg.org/badges/version/ggthemes)](https://CRAN.R-project.org/package=ggthemes)
 [![lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![License: GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue.svg)](LICENSE)
+
+**Status: active.** Maintained and changing.
 
 ggthemes adds themes, scales and geoms to
 [ggplot2](https://ggplot2.tidyverse.org/) that reproduce the look of
@@ -435,3 +438,7 @@ ggplot(mtcars, aes(factor(cyl), mpg)) +
 - For a tutorial that uses ggthemes, see the [add-on packages
   section](http://rafalab.dfci.harvard.edu/dsbook/ggplot2.html#add-on-packages)
   of Rafael Irizarry’s *Introduction to Data Science*.
+
+## License
+
+ggthemes is released under [GPL-2](LICENSE).
