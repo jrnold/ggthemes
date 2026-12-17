@@ -24,12 +24,20 @@ release-check:
 REF ?= $(shell git branch --show-current)
 WHICH ?= most
 
+# REF and WHICH reach the shell only as quoted environment variables, and are
+# checked first: git allows `;`, `$(` and backticks in branch names.
 .PHONY: recheck
+recheck: export REF := $(REF)
+recheck: export WHICH := $(WHICH)
 recheck:
-	@if [ "$$(git rev-parse HEAD)" != "$$(git rev-parse '$(REF)@{upstream}' 2>/dev/null)" ]; then \
-	  echo "$(REF) doesn't match its pushed copy; push it first."; exit 1; fi
-	gh workflow run recheck.yaml --ref $(REF) -f which=$(WHICH)
-	@sleep 5; gh run list --workflow recheck.yaml --branch $(REF) --limit 1
+	@case "$$WHICH" in most|strong) ;; *) echo "WHICH must be most or strong."; exit 1;; esac
+	@if ! printf '%s' "$$REF" | grep -Eq '^[A-Za-z0-9._/-]+$$' || \
+	  ! git check-ref-format --branch "$$REF" >/dev/null 2>&1; then \
+	  echo "Not a usable branch name: $$REF"; exit 1; fi
+	@if [ "$$(git rev-parse HEAD)" != "$$(git rev-parse "$$REF@{upstream}" 2>/dev/null)" ]; then \
+	  echo "$$REF doesn't match its pushed copy; push it first."; exit 1; fi
+	gh workflow run recheck.yaml --ref "$$REF" -f which="$$WHICH"
+	@sleep 5; gh run list --workflow recheck.yaml --branch "$$REF" --limit 1
 	@echo "Follow it with: gh run watch <run-id>; logs: gh run download <run-id>"
 
 .PHONY: docs
