@@ -108,8 +108,8 @@ if (rlang::is_installed(c("systemfonts", "ragg"))) {
   print(p)
   dev.off()
 }
-#> agg_record_1bd6df563b7 
-#>                      2 
+#> agg_record_1b1812d0e98b 
+#>                       2 
 
 # Arrows, signs and pictographs have no base pch, so those palettes need
 # `unicode = TRUE`. The font from `register_shapes_font()` draws the arrows at
@@ -127,6 +127,6 @@ if (rlang::is_installed(c("systemfonts", "ragg"))) {
   print(p, vp = grid::viewport(gp = grid::gpar(fontfamily = family)))
   dev.off()
 }
-#> agg_record_1bd6df563b7 
-#>                      2 
+#> agg_record_1b1812d0e98b 
+#>                       2 
 ```

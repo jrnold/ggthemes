@@ -65,6 +65,6 @@ if (rlang::is_installed(c("systemfonts", "ragg"))) {
   print(p)
   dev.off()
 }
-#> agg_record_1bd6a70ace1 
-#>                      2 
+#> agg_record_1b185d25fbf8 
+#>                       2 
 ```
