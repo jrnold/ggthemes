@@ -133,6 +133,6 @@ png_file <- tempfile(fileext = ".png")
 ragg::agg_png(png_file, width = 480, height = 360)
 print(p, vp = grid::viewport(gp = grid::gpar(fontfamily = family)))
 dev.off()
-#> agg_record_1d1469c11a2 
-#>                      2 
+#> agg_record_1bd66ac978e6 
+#>                       2 
 ```
