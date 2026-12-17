@@ -1,14 +1,15 @@
-# Shared setup of "The Wall Street Journal chart style, 2010-2014" (wsj-styleguide.Rmd). Sourced from the article's
-# setup chunk; nothing here is exported.
+# Shared setup of "The Wall Street Journal chart style, 2010-2014" (wsj-styleguide.Rmd) and its companion, "The
+# evidence for the WSJ chart style" (wsj-styleguide-evidence.Rmd). Sourced from each article's setup chunk; nothing
+# here is exported.
 
 library(ggthemes)
 library(ggplot2)
 
 # ---- The evidence ---------------------------------------------------------------------------------------------------
 # One row per chart: what the readings of each image recorded and what the pixel measurements found
-# (`export.py` of the wsj-styleguide-data repository writes these files). Every chart was measured. The Asia-desk charts
-# were all read, twice; the US-desk charts were read once, in a stratified sample, and `read` marks the charts with a
-# reading.
+# (`export.py` of https://github.com/jrnold/wsj-styleguide-data writes these files). Every chart was measured. The
+# Asia-desk charts were all read, twice; the US-desk charts were read once, in a stratified sample, and `read` marks
+# the charts with a reading.
 # `inks.csv` counts the charts in each period and on each desk that use each measured color.
 # "NA" is a desk, the U.S. news pages, so it must not be read as missing; empty numbers still are.
 charts <- read.csv("wsj-2010-2014/charts.csv", stringsAsFactors = FALSE, na.strings = character(0))

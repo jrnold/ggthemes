@@ -19,66 +19,53 @@ local({
 # nolint start: object_usage_linter
 source("wsj-guide.R")
 set.seed(2012)
-n_all <- nrow(charts)
-n_read <- nrow(read)
-axis_charts <- read[read$y_axis_side != "none", ]
-## The first chart with the credit line on each desk, and the charts after it.
+## The first chart with the credit line on each desk.
 credit_from <- tapply(read$date[read$credit == "True"], read$desks[read$credit == "True"], min)
 # The prose says the credit line arrived on both groups of desks on one day.
 stopifnot(length(unique(credit_from)) == 1)
-after_credit <- read[read$date >= credit_from[[1]], ]
-us_white <- charts$desks == "US" & charts$field == "white" & charts$period %in% c("B", "C")
-## The median darkness of the gray subtitles from September 2013 on, on each group of desks.
-ink_median <- function(desks) {
-  g <- charts[charts$gray_text == "True" & charts$desks == desks & charts$date >= "2013-09-01", ]
-  round(median(as.numeric(g$subtitle_ink), na.rm = TRUE))
-}
 ```
 
 The *Wall Street Journal* published a book on its chart style in 2010, Dona Wong's *The Wall Street Journal Guide to Information Graphics*, but the book teaches judgment and gives no colors or measurements.
 This article describes the charts themselves, as they ran on the paper's website from late 2010 to mid-2014, and shows how to draw them with `theme_wsj()` and the other WSJ tools in ggthemes.
-`theme_wsj()` draws the charts of mid-2012 to mid-2013 by default, and its arguments set the other periods; [With ggthemes](#with-ggthemes) puts the pieces together.
+`theme_wsj()` draws the charts of mid-2012 to mid-2013 by default, and its arguments set the other periods.
 
-The rules come from `r format(n_all, big.mark = ",")` charts, `r nrow(asia)` from the *Journal*'s Asia desks and `r format(sum(charts$desks == "US"), big.mark = ",")` from its U.S. desks.
-Every chart was measured from its pixels, and `r n_read` were also read for what the pixels cannot show; "charts read" below means these.
-Each rule links to example charts in the Internet Archive.
+The rules come from `r format(nrow(charts), big.mark = ",")` charts that the Internet Archive captured from the *Journal*'s Asia and U.S. desks.
+Each rule links to example charts: each link opens the archived image.
 No WSJ images are reproduced here: the figures are *ggplot2* drawings, most of them with made-up data.
-The [methodology](#methodology) at the end explains how the charts were collected and measured.
+A companion article, [The evidence for the WSJ chart style](wsj-styleguide-evidence.html), gives the counts behind each rule, explains how the charts were collected, measured, and read, and documents the data.
+
+## With ggthemes
+
+```{r recipe, eval = FALSE, echo = TRUE}
+ggplot(data, aes(date, value)) +
+  geom_wsj_bands() +                                     # 2011-12 only, with rules = "none"
+  geom_col(fill = wsj_pal()(1), width = 25) +
+  geom_hline(yintercept = 0) +                           # the solid zero line
+  scale_x_date(labels = wsj_year_label()) +              # 2011 '12 '13
+  scale_y_continuous(labels = wsj_label(suffix = "%")) + # the unit on the top label only
+  labs(
+    title = "Two Words",
+    subtitle = "What is measured, in what unit",
+    caption = "Source: Who\nThe Wall Street Journal"
+  ) +
+  theme_wsj(
+    paper = "ivory",                                     # "gray", with gray type, from August 2013
+    subtitle_face = "plain",                             # "bold" until June 2012
+    rules = "dotted"                                     # "none" with geom_wsj_bands()
+  ) +
+  theme(axis.text.x = element_text(hjust = 0))           # labels just after the tick
+```
+
+Number callouts are `geom_wsj_callout()`. What the package does not do: the title and text faces (see [Type](#type)), leader-line labels, and the pointer labels, rings, direction arrows, and event markers, which the figures below draw with `annotate()`.
 
 ## Four periods
 
 The style changed three times in four years, so this guide splits the charts into four periods.
+The evidence article shows [when each feature changed](wsj-styleguide-evidence.html#change-over-time).
 
-```{r period-table, echo = FALSE}
-tab <- do.call(rbind, lapply(split(charts, charts$period), function(d) {
-  r <- d[d$read == "True", ]
-  a <- d[d$desks == "Asia", ]
-  data.frame(
-    Period = d$period[1],
-    Dates = periods$dates[periods$period == d$period[1]],
-    Charts = nrow(d),
-    Field = paste(names(sort(table(d$field), decreasing = TRUE))[1:2], collapse = ", "),
-    `Slab-serif title` = pct(r$title_typeface == "slab_serif", nrow(r)),
-    `Bold subtitle` = pct(a$subtitle_weight == "bold", sum(a$subtitle_weight != "")),
-    Bands = pct(r$rules == "bands", nrow(r)),
-    `Credit line` = pct(r$credit == "True", nrow(r)),
-    `Gray type` = pct(d$gray_text == "True", nrow(d)),
-    check.names = FALSE
-  )
-}))
-knitr::kable(
-  tab,
-  row.names = FALSE,
-  caption = paste(
-    "Field and gray type are of all charts; title, bands and credit line of the charts read;",
-    "bold subtitle of the Asia charts."
-  )
-)
-```
-
-- **A, to September 2011.** A white or pale blue field, a sans-serif title in the semibold of the subtitle, and bright, pure colors. No credit line. `r pct(charts$period == "A" & charts$desks == "US" & charts$field == "white", charts$period == "A" & charts$desks == "US")` of the U.S. charts are on white, and they draw from [a bright set](#period-as-bright-set). Examples: `r cite(c("MK-BL067_SOUTHW_NS_20110404181215.jpg", "P1-BB372A_TRADE_NS_20110628174503.jpg", "AI-BG392_QE2REA_NS_20101104140201.jpg", "AI-BH794_BOK_NS_20110112225403.jpg"))`.
+- **A, to September 2011.** A white or pale blue field, a sans-serif title in the semibold of the subtitle, and bright, pure colors. No credit line. The U.S. charts are mostly on white, and they draw from [a bright set](#period-as-bright-set). Examples: `r cite(c("MK-BL067_SOUTHW_NS_20110404181215.jpg", "P1-BB372A_TRADE_NS_20110628174503.jpg", "AI-BG392_QE2REA_NS_20101104140201.jpg", "AI-BH794_BOK_NS_20110112225403.jpg"))`.
 - **B, October 2011 to June 2012.** The redesign: an ivory field, a heavy slab-serif title, a bold subtitle, and the muted palette of the rest of this guide. Some charts replace the dotted rules with alternating bands. The credit line arrives on 16 January 2012. Examples: `r cite(c("AI-BN971_JECON_NS_20111010233303.jpg", "AI-BQ436_SKECON_NS_20120201013603.jpg", "AI-BR349_JECON_NS_20120311232103.jpg"))`.
-- **C, July 2012 to July 2013.** As B, with the subtitle in regular weight. Bands fade out after 2012. The U.S. desks start to use the gray field of period D, still with black type, on `r share(charts$period == "C" & charts$desks == "US" & charts$field == "gray", charts$period == "C" & charts$desks == "US")`, against `r pct(asia$period == "C" & asia$field == "gray", asia$period == "C")` on the Asia desks. Examples: `r cite(c("AI-BU349_SPAIN_NS_20120719113903.jpg", "AI-BW723_JECON_NS_20121030003018.jpg", "AI-BY469_CINVES_NS_20130116122703.jpg"))`; on gray, `r cite(c("NA-BS871_CHEAPD_NS_20121007170903.jpg", "MK-CD521_SELFIN_NS_20130527183303.jpg"))`.
+- **C, July 2012 to July 2013.** As B, with the subtitle in regular weight. Bands fade out after 2012. Some charts on both groups of desks, more of them on the U.S. desks, start to use the gray field of period D, still with black type. Examples: `r cite(c("AI-BU349_SPAIN_NS_20120719113903.jpg", "AI-BW723_JECON_NS_20121030003018.jpg", "AI-BY469_CINVES_NS_20130116122703.jpg"))`; on gray, `r cite(c("NA-BS871_CHEAPD_NS_20121007170903.jpg", "MK-CD521_SELFIN_NS_20130527183303.jpg"))`.
 - **D, from August 2013.** The field turns pale gray, and all the type but the title turns dark gray. Examples: `r cite(c("AI-CC842A_APURS_NS_20130813000004.jpg", "AI-CC875_ARATES_NS_20130814225706.jpg", "AI-CF534_BITCOI_NS_20131218055104.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`.
 
 To draw each period with `theme_wsj()`:
@@ -122,67 +109,7 @@ side_by_side(list(
 
 Period A follows `r cite(c("AI-BG392_QE2REA_NS_20101104140201.jpg", "AI-BH794_BOK_NS_20110112225403.jpg"))`; period B, `r cite("AI-BN971_JECON_NS_20111010233303.jpg")`, whose unit and scale this chart borrows.
 
-The features changed at these dates:
-
-```{r periods, fig.width = 5.2, fig.height = 4}
-## Shares of the charts by half-year: the fields of all charts, the bands of the charts read, and the subtitle weight
-## of the Asia charts.
-charts$half <- paste0(substr(charts$date, 1, 4), ifelse(as.integer(substr(charts$date, 6, 7)) <= 6, "-03-31", "-09-30"))
-halves <- do.call(rbind, lapply(split(charts, charts$half), function(d) {
-  r <- d[d$read == "True", ]
-  a <- r[r$desks == "Asia" & r$subtitle_weight != "", ]
-  data.frame(
-    half = as.Date(d$half[1]),
-    what = c("Ivory field", "Gray field", "Bands", "Bold subtitle"),
-    share = c(
-      mean(d$field == "ivory"),
-      mean(d$field == "gray"),
-      mean(r$rules == "bands"),
-      mean(a$subtitle_weight == "bold")
-    ),
-    n = c(nrow(d), nrow(d), nrow(r), nrow(a))
-  )
-}))
-## Leave out a half-year with too few charts for a share, such as the second half of 2014.
-halves <- halves[halves$n >= 10, ]
-ggplot(halves, aes(half, 100 * share, colour = what)) +
-  geom_hline(yintercept = 0) +
-  geom_line(linewidth = 0.8) +
-  annotate(
-    "text",
-    x = as.Date(c("2012-03-31", "2013-12-15", "2012-09-30", "2011-03-31")),
-    y = c(95, 60, 28, 92),
-    label = c("Ivory field", "Gray field", "Bands", "Bold subtitle"),
-    colour = c(wsj_col("gold"), "#000000", wsj_col("steel"), wsj_col("red")),
-    hjust = c(0.5, 0, 0, 0),
-    size = 3.2,
-    fontface = "bold"
-  ) +
-  scale_colour_manual(
-    values = c(`Ivory field` = wsj_col("gold"), `Gray field` = "#000000", Bands = wsj_col("steel"),
-               `Bold subtitle` = wsj_col("red")),
-    guide = "none"
-  ) +
-  scale_x_date(
-    breaks = as.Date(paste0(2011:2014, "-01-01")),
-    labels = wsj_year_label(),
-    minor_breaks = as.Date(paste0(2010:2014, "-07-01")),
-    ## Reach back to January 2011, so the first year is labeled.
-    limits = as.Date(c("2011-01-01", NA)),
-    guide = guide_axis(minor.ticks = TRUE)
-  ) +
-  scale_y_continuous(labels = wsj_label(suffix = "%"), breaks = seq(0, 100, 25), limits = c(0, 100)) +
-  labs(
-    title = "Changing Looks",
-    subtitle = "Share of charts in each half-year with each feature",
-    caption = paste0("Note: Bold subtitles of Asia charts only\nSource: ", format(n_all, big.mark = ","),
-                     " WSJ web graphics, measured and read for this guide")
-  ) +
-  theme_wsj(base_family = wsj_text_font, title_family = wsj_title_font) +
-  theme(axis.text.x = element_text(hjust = 0))
-```
-
-### Type
+## Type
 
 The charts set their titles in a heavy Ionic slab serif and everything else in a narrow sans.
 They look like the *Journal*'s own faces of these years, the slab [Exchange](https://eyeondesign.aiga.org/exchange-merges-historical-strategies-to-find-its-own-voice/) and the narrow sans [Retina](https://en.wikipedia.org/wiki/Retina_(typeface)), both by Tobias Frere-Jones, though no source found says which faces the graphics desk used.
@@ -203,19 +130,19 @@ p + theme_wsj(base_family = "Source Sans 3", title_family = "Bitter Heavy")
 
 The figures in this guide use these faces when they can be fetched, and the generic serif and sans when they cannot.
 
-**Ink.** Apart from some pale blue charts of period A, where all the type is a near-black gray, the type is black until mid-2013. From July 2013, and on most charts from September, everything but the title turns dark gray: of all the charts from September 2013 on, `r by_desk(charts[charts$date >= "2013-09-01", ], gray_text == "True")` have gray type. Compare the black type of `r cite("AI-CB568_AUSJOB_NS_20130613041804.jpg")` with `r cite(c("AI-CC875_ARATES_NS_20130814225706.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`.
+**Ink.** Apart from some pale blue charts of period A, where all the type is a near-black gray, the type is black until mid-2013. From July 2013, and on most charts from September, everything but the title turns dark gray. Compare the black type of `r cite("AI-CB568_AUSJOB_NS_20130613041804.jpg")` with `r cite(c("AI-CC875_ARATES_NS_20130814225706.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`.
 
-`theme_wsj(paper = "gray")` sets the gray type with the gray field, as `#444444`, an estimate. On another field, set it with `ink = "gray"`, and keep black type on gray with `ink = "black"`, as the U.S. desks did in period C.
+`theme_wsj(paper = "gray")` sets the gray type with the gray field, as `#444444`, an [estimate](wsj-styleguide-evidence.html#type). On another field, set it with `ink = "gray"`, and keep black type on gray with `ink = "black"`, as the U.S. desks did in period C.
 
 ## The parts of a chart
 
 Every chart has the same parts, top to bottom.
 
-1. **A title.** A short headline in a heavy slab serif, in title case: `r pct(lengths(strsplit(read$title, " +")) == 2, n_read)` of titles are two words and `r pct(lengths(strsplit(read$title, " +")) <= 3, n_read)` three or fewer. Some name the subject plainly (*South Korea's GDP*, *Japan's Trade Balance*), others make a point (*Slowing Down*, *Danger Zone*, *Hot Property*). The longer ones are mostly on the U.S. desks: `r cite(c("P1-BC563_VITALS_NS_20110919123602.jpg", "P1-BI200_VITALS_NS_20120920162703.jpg"))`.
+1. **A title.** A short headline in a heavy slab serif, in title case, mostly two words and seldom more than three. Some name the subject plainly (*South Korea's GDP*, *Japan's Trade Balance*), others make a point (*Slowing Down*, *Danger Zone*, *Hot Property*). The longer ones are mostly on the U.S. desks: `r cite(c("P1-BC563_VITALS_NS_20110919123602.jpg", "P1-BI200_VITALS_NS_20120920162703.jpg"))`.
 2. **A subtitle.** It says what is measured and in what unit, in plain words: "Change from previous quarter, seasonally adjusted"; "Japan's trade balance, in trillions of yen". Some, mostly on the U.S. desks, add a sentence of news before the measure: `r cite(c("AM-BB585_CHINAH_NS_20131223060011.jpg", "AI-CF534_BITCOI_NS_20131218055104.jpg", "MK-CD521_SELFIN_NS_20130527183303.jpg"))`.
 3. **The chart.** No axis titles: the subtitle has already given the unit, and the topmost y label repeats its symbol.
 4. **Notes and sources**, small, at the bottom left: "Note:" first, then "Source:" or "Sources:". Footnotes are marked with an asterisk in the chart and explained in the note.
-5. **A credit line**, "The Wall Street Journal", on its own line under the source. It first appears on `r format(as.Date(credit_from[[1]]), "%e %B %Y")`, on both groups of desks, three months after the redesign, `r cite("AI-BQ125_CECON_NS_20120116223902.jpg")`, and from then on it is on `r by_desk(after_credit, credit == "True", TRUE, "charts read")`. Without it: `r cite(c("AI-BO366_SKECON_NS_20111027030302.jpg", "AI-BQ033_JECON_NS_20120111230006.jpg", "MK-BR882A_NETFL_NS_20120125183903.jpg", "MK-BU217_CISCO_NS_20120509181212.jpg"))`.
+5. **A credit line**, "The Wall Street Journal", on its own line under the source. It first appears on `r format(as.Date(credit_from[[1]]), "%e %B %Y")`, on both groups of desks, three months after the redesign, `r cite("AI-BQ125_CECON_NS_20120116223902.jpg")`, and from then on it is on nearly every Asia chart and most U.S. ones. Without it: `r cite(c("AI-BO366_SKECON_NS_20111027030302.jpg", "AI-BQ033_JECON_NS_20120111230006.jpg", "MK-BR882A_NETFL_NS_20120125183903.jpg", "MK-BU217_CISCO_NS_20120509181212.jpg"))`.
 
 ```{r anatomy}
 ## Each chart of made-up data sets its own seed, so that adding a chart does not change the others.
@@ -250,18 +177,18 @@ The chart above follows `r cite("AI-BW723_JECON_NS_20121030003018.jpg")`.
 
 **The field** is a flat color behind the whole graphic, title and source included. Each color below is a `paper` of `theme_wsj()`.
 
-- `"ivory"`, `#f8f2e4`, on `r share(charts$field == "ivory" & charts$period %in% c("B", "C"), sum(charts$period %in% c("B", "C")))` in periods B and C.
-- `"gray"`, `#efefef`, on `r share(charts$field == "gray" & charts$period == "D", sum(charts$period == "D"))` in period D.
+- `"ivory"`, `#f8f2e4`, the usual field of periods B and C.
+- `"gray"`, `#efefef`, the usual field of period D.
 - `"pale_blue"`, `#eff4f9`, and `"white"` in period A. The U.S. desks kept both for some charts after the redesign. On pale blue: `r cite(c("MK-BX810_SODA_NS_20121008174503.jpg", "MK-CB777B_TIFFA_NS_20130320203604.jpg"))`. On white, among them the page-one "Vitals" charts: `r cite(c("P1-BM308_VITALS_NS_20130715170308.jpg", "MK-BQ740_TIME_NS_20111130180903.jpg"))`.
 - `"pale_green"`, `#f2f9f2`, kept on the Asia desks for the HSBC purchasing managers' index (PMI) for China: `r cite(c("AI-BP465_CHINAP_NS_20111215010903.jpg", "AI-BV767_CECON_NS_20120919230902.jpg"))`. The U.S. desks used it now and then for any chart: `r cite(c("NA-BT565_CASINO_NS_20121109182411.jpg", "P1-BK111_ECONOM_NS_20130130175403.jpg"))`.
 
 **The scale** is marked by thin horizontal rules, and there are no vertical rules.
 
-- **Dotted rules** are the usual form, on `r share(read$rules == "dotted", n_read, "charts read")`, and the `theme_wsj()` default: `r cite(c("AI-BQ436_SKECON_NS_20120201013603.jpg", "AI-BT650_JECON_NS_20120620002102.jpg", "AI-CC875_ARATES_NS_20130814225706.jpg"))`.
+- **Dotted rules** are the usual form, and the `theme_wsj()` default: `r cite(c("AI-BQ436_SKECON_NS_20120201013603.jpg", "AI-BT650_JECON_NS_20120620002102.jpg", "AI-CC875_ARATES_NS_20130814225706.jpg"))`.
 - **Alternating bands** of a darker tint of the field replace them, mostly in 2011 and 2012: `r cite(c("AI-BN971_JECON_NS_20111010233303.jpg", "AI-BR349_JECON_NS_20120311232103.jpg", "AI-BS569_INDIIR_NS_20120502083603.jpg"))`. Use `rules = "none"` with `geom_wsj_bands()`, which takes the field: `#efe4c9` on ivory, `#dddddd` on gray, `#d7e4ee` on pale blue. Shading starts with the interval above the lowest break and alternates up.
 - **Solid rules**, a darker gray `#6d6d6d`, appear on some U.S. charts, among them the "Vitals" charts: `r cite(c("P1-BC563_VITALS_NS_20110919123602.jpg", "P1-BI200_VITALS_NS_20120920162703.jpg"))`. Use `rules = "solid"`.
 
-**A solid black line** runs along zero or along the bottom of the plot on `r share(axis_charts$baseline == "black_solid", nrow(axis_charts), "charts read with a value axis")`. It belongs to the data, so `theme_wsj()` leaves it to `geom_hline(yintercept = 0)`.
+**A solid black line** runs along zero or along the bottom of the plot on most charts with a value axis. It belongs to the data, so `theme_wsj()` leaves it to `geom_hline(yintercept = 0)`.
 
 ```{r field-bands}
 set.seed(3)
@@ -298,7 +225,7 @@ p +
 
   A right-hand axis is rare: the second axis of a two-scale chart, `r cite(c("AI-BS851_CECON_NS_20120515142403.jpg", "AM-BA672_CHINAH_NS_20131014054803.jpg"))`; the right-hand panel of a pair, `r cite("AI-BW445A_SPAIN_NS_20121017130604.jpg")`; or, on a few U.S. charts, the only axis, `r cite(c("MK-BS563A_APPLE_NS_20120228180904.jpg", "MK-BY239_4PROFI_NS_20121024181510.jpg"))`.
 - **The unit on the top label only.** "8%", then 6, 4, 2; "$250 billion", then 225, 200, the worded unit hanging like a symbol. Use `wsj_label()`. Examples: `r cite(c("AI-BU349_SPAIN_NS_20120719113903.jpg", "AI-BU867_Econom_NS_20120809135703.jpg", "AM-BB585_CHINAH_NS_20131223060011.jpg"))`.
-- **Ticks under the x axis**, hanging down from the baseline: `r cite(c("AI-BQ436_SKECON_NS_20120201013603.jpg", "MK-BT730_MSOFT_NS_20120419183018.jpg"))`. Smaller ticks between them mark months or quarters, on `r by_desk(read, minor_ticks == "True", TRUE, "charts read")`: `r cite(c("AI-BW723_JECON_NS_20121030003018.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`.
+- **Ticks under the x axis**, hanging down from the baseline: `r cite(c("AI-BQ436_SKECON_NS_20120201013603.jpg", "MK-BT730_MSOFT_NS_20120419183018.jpg"))`. Smaller ticks between them mark months or quarters on some charts: `r cite(c("AI-BW723_JECON_NS_20121030003018.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`.
 - **Years abbreviated.** The first year in full and the rest with an apostrophe, "2011 '12 '13": `r cite(c("AI-BR349_JECON_NS_20120311232103.jpg", "MK-BW709_LIQUOR_NS_20120823175703.jpg"))`. Fiscal years start "FY2011": `r cite("MK-CH389_APPLE_NS_20131028180311.jpg")`. Use `wsj_year_label()`.
 - **Labels after the tick, or on the point.** The label after the tick is commoner on the Asia desks, the centered label on the U.S. desks. Where the data are monthly or daily, the tick marks the start of the year and the label sits just to its right: `r cite(c("AI-BQ436_SKECON_NS_20120201013603.jpg", "AI-BR349_JECON_NS_20120311232103.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`. Use `theme(axis.text.x = element_text(hjust = 0))`. Where there is one value a year, the label is centered under a tick on the value: `r cite(c("MK-BT552_EBOOKS_NS_20120412173602.jpg", "MK-BW709_LIQUOR_NS_20120823175703.jpg", "MK-BU489A_AMC_NS_20120521183610.jpg"))`. Bars of categories, such as quarters, are labeled centered under each bar.
 - **Inverted scales** are allowed and flagged. A currency chart may turn its axis over so that down means weaker, with a footnote saying so: `r cite("AM-AZ574_AMONEY_NS_20130724132404.jpg")`.
@@ -329,14 +256,14 @@ ggplot(d, aes(date, value)) +
 
 ### The palette
 
-The same color values recur exactly from chart to chart, which suggests a fixed set of swatches. Each hue comes in up to three shades.
+The charts draw from a fixed set of swatches: the same color values recur exactly from chart to chart. Each hue comes in up to three shades.
 
 ```{r palette, fig.width = 6, fig.height = 4.6}
 ## The house colors from the redesign on; period A's bright set is drawn in its own section.
 bright_inks <- c("bright red", "pale bright red", "royal blue", "pale royal blue", "bright green", "pale bright green",
                  "bright yellow")
 pal <- inks[!inks$ink %in% c("blue", bright_inks), ]
-## The lightest orange is not measured, so it has no count.
+## The lightest orange is not measured, so it is not in `inks`.
 pale_orange <- data.frame(ink = "pale orange", hex = wsj_pal("oranges")(3)[3], A = NA, B = NA, C = NA, D = NA,
                            Asia = NA, US = NA, charts = NA)
 pal <- rbind(pal[pal$ink != "gold" & pal$ink != "tan" & pal$ink != "pale gold" & pal$ink != "yellow" &
@@ -345,7 +272,7 @@ pal <- rbind(pal[pal$ink != "gold" & pal$ink != "tan" & pal$ink != "pale gold" &
 pal$family <- c(rep("Red", 3), rep("Blue", 3), rep("Green", 3), rep("Orange", 3), rep("Gold", 3), "Yellow", "Black")
 pal$step <- c(1:3, 1:3, 1:3, 1:3, 1:3, 1, 1)
 pal$family <- factor(pal$family, levels = rev(unique(pal$family)))
-pal$label <- paste0(pal$ink, "\n", pal$hex, ifelse(is.na(pal$charts), "", paste0("\n", pal$charts, " charts")))
+pal$label <- paste0(pal$ink, "\n", pal$hex)
 ggplot(pal, aes(step, family)) +
   geom_tile(aes(fill = hex), width = 0.92, height = 0.85) +
   geom_text(
@@ -358,15 +285,15 @@ ggplot(pal, aes(step, family)) +
   labs(
     title = "House Colors",
     subtitle = "Colors measured on the charts, Oct. 2011 to July 2014",
-    caption = paste0("Source: ", format(n_all, big.mark = ","), " WSJ web graphics")
+    caption = "Source: WSJ web graphics"
   ) +
   theme_wsj(base_family = wsj_text_font, title_family = wsj_title_font) +
   theme(panel.grid.major.y = element_blank(), axis.ticks = element_blank())
 ```
 
 Both groups of desks used these swatches, but not equally. The Asia desks lean on red, steel blue, and green; the U.S. desks on red, navy, and dark green: `r cite(c("MK-BT730_MSOFT_NS_20120419183018.jpg", "MK-BV957_UPS_NS_20120724173912.jpg", "MK-BX952_PITTMA_NS_20121014184805.jpg"))`.
-`wsj_pal()` holds the colors in the palettes described below; `ggthemes_data$wsj$palettes` has the hex values, and the [methodology](#pixel-measurements) counts the charts using each color.
-The charts used orange in only two shades, so the lightest orange, `#fdd1ab`, is not measured: it is a 55% tint of the mid orange, the tint behind the light shade of every other family.
+`wsj_pal()` holds the colors in the palettes described below, and `ggthemes_data$wsj$palettes` has the hex values; the evidence article [counts the charts using each color](wsj-styleguide-evidence.html#color).
+The lightest orange, `#fdd1ab`, is a 55% tint of the mid orange, as the light shade of every other family is of its mid shade; the charts themselves used orange in only two shades.
 
 ### Period A's bright set
 
@@ -408,7 +335,7 @@ The shades are tints: each lighter color is a darker one mixed toward white in R
 - The fields and bands are tints too, and the band is about twice the field: the ivory field is a 13% tint of the gold and its bands 26%; the gray field is 6% black and its bands 13%.
 - The pale partner of black in `wsj_pal("categorical_light")` is `#bdbdbd`, about 26% black, a neutral tint like the charts' other grays.
 
-The [methodology](#shades) gives the fit of each tint.
+The evidence article gives [the fit of each tint](wsj-styleguide-evidence.html#shades).
 
 `wsj_pal()` extends the five families by the same rule, up to seven shades, when a chart needs more than the charts measured. The measured shades stay as they are. The next shade is a 55% tint of the lightest, and the rest are RGB midpoints in the widest gaps, so `wsj_pal("blues")(5)` holds the three measured blues, a lighter tint, and one midpoint. These further shades appear in no chart. The ramps stop at the dark end, because the charts have no rule for going darker.
 
@@ -479,9 +406,9 @@ side_by_side(lapply(names(fields), chart))
 
 ### One series, two series, more
 
-- **One series is red, or a blue or green.** From the redesign on, `r by_desk(single, series_colors == "red", TRUE, "single-series charts read")` draw it in red. The second choice is steel blue on the Asia desks and navy or dark green on the U.S. desks. Red: `r cite(c("AI-BU349_SPAIN_NS_20120719113903.jpg", "AM-AU378_CHINAH_NS_20120820083604.jpg"))`; steel blue: `r cite("AI-BN971_JECON_NS_20111010233303.jpg")`; navy and dark green: `r cite(c("MK-BT730_MSOFT_NS_20120419183018.jpg", "MK-BV957_UPS_NS_20120724173912.jpg"))`.
+- **One series is red, or a blue or green.** From the redesign on, red is the commonest color for a single series on both groups of desks. The second choice is steel blue on the Asia desks and navy or dark green on the U.S. desks. Red: `r cite(c("AI-BU349_SPAIN_NS_20120719113903.jpg", "AM-AU378_CHINAH_NS_20120820083604.jpg"))`; steel blue: `r cite("AI-BN971_JECON_NS_20111010233303.jpg")`; navy and dark green: `r cite(c("MK-BT730_MSOFT_NS_20120419183018.jpg", "MK-BV957_UPS_NS_20120724173912.jpg"))`.
 - **Two series are red and a blue or green.** On the Asia desks red and steel blue is the most common pair: `r cite(c("AI-BU867_Econom_NS_20120809135703.jpg", "AI-BO486_CPROPc_NS_20111102132703.jpg"))`. The U.S. desks pair red with dark green, navy, or steel blue about equally often: `r cite(c("MK-BW709_LIQUOR_NS_20120823175703.jpg", "NA-BO063_CAPJOU_NS_20111107182113.jpg"))`. Both also pair two shades of one hue, dark and pale.
-- **Three or more lines take distinct hues**, and rarely more than five. On the Asia desks they are red, steel blue, and green, then black and gold, the order of `wsj_pal()`, though [few charts](#type-and-labels) go past three: `r cite(c("AI-CC875_ARATES_NS_20130814225706.jpg", "AM-BC480_INDIAH_NS_20140227104505.jpg", "AI-BZ169_CINTER_NS_20130219061204.jpg"))`. On the U.S. desks they are red, navy, and dark green, then black and orange, about equally common, in the order of `wsj_pal("categorical_us")`: `r cite(c("MK-BQ175_Yahoo_NS_20111102182103.jpg", "P1-BC783_SPRINT_NS_20111003200612.jpg", "MK-CK818_GREENB_NS_20140316183603.jpg"))`. On both, a gray line is a benchmark set behind the others: `r cite(c("AI-CA003_CRT_NS_20130329012403.jpg", "AI-CH135_JDEFLA_NS_20140306045703.jpg"))`.
+- **Three or more lines take distinct hues**, and rarely more than five. On the Asia desks they are red, steel blue, and green, then black and gold, the order of `wsj_pal()`, though [few charts](wsj-styleguide-evidence.html#series-colors) go past three: `r cite(c("AI-CC875_ARATES_NS_20130814225706.jpg", "AM-BC480_INDIAH_NS_20140227104505.jpg", "AI-BZ169_CINTER_NS_20130219061204.jpg"))`. On the U.S. desks they are red, navy, and dark green, then black and orange, about equally common, in the order of `wsj_pal("categorical_us")`: `r cite(c("MK-BQ175_Yahoo_NS_20111102182103.jpg", "P1-BC783_SPRINT_NS_20111003200612.jpg", "MK-CK818_GREENB_NS_20140316183603.jpg"))`. On both, a gray line is a benchmark set behind the others: `r cite(c("AI-CA003_CRT_NS_20130329012403.jpg", "AI-CH135_JDEFLA_NS_20140306045703.jpg"))`.
 - **Three or more bars, segments, or slices take families of hues.** Categories that belong together share a hue in its dark, mid, and pale shades, and the next group takes the next hue: `r cite(c("AI-CC605_JSMART_NS_20130731070306.jpg", "AI-CC842A_APURS_NS_20130813000004.jpg", "AM-BB223_AMONEY_NS_20131126013004.jpg", "AM-BB786_GLPHER_NS_20140108021203.jpg"))`. Use the `"blues"`, `"greens"`, `"reds"`, `"golds"`, and `"oranges"` palettes, a family to each group.
 
 Lines are about 2 pixels wide on a 225-pixel graphic: `r cite(c("AI-BU349_SPAIN_NS_20120719113903.jpg", "AI-BR349_JECON_NS_20120311232103.jpg"))`. `linewidth = 0.8` matches at the sizes used here.
@@ -553,7 +480,7 @@ The data are made up; the form follows `r cite("AM-BB223_AMONEY_NS_2013112601300
 
 ### Gains and losses
 
-Charts of change color gains green and losses red, as on `r by_desk(read, direction_colors == "True", TRUE, "charts read")`. Examples: `r cite(c("AI-BW723_JECON_NS_20121030003018.jpg", "AI-BY972_JECON_NS_20130207023903.jpg", "AI-BT650_JECON_NS_20120620002102.jpg"))`.
+Charts of change color gains green and losses red. Examples: `r cite(c("AI-BW723_JECON_NS_20121030003018.jpg", "AI-BY972_JECON_NS_20130207023903.jpg", "AI-BT650_JECON_NS_20120620002102.jpg"))`.
 The commonest pair is green `#65a479` with red `#c72e29`, `wsj_pal("direction")`; some charts use the darker green `#098154` or the salmon `#d5695d` instead, as in `r cite("MK-CI701_FORD_NS_20131218184503.jpg")`.
 
 ### Elections
@@ -705,7 +632,7 @@ ggplot(d, aes(year, value, fill = kind)) +
 
 ## Labels and callouts
 
-- **Direct labels first.** Series are named beside the data on `r by_desk(read, has(labelling, "direct_series_labels"), lengths(strsplit(series_colors, ";")) >= 2, "charts with two or more series")`: `r cite(c("AI-BG392_QE2REA_NS_20101104140201.jpg", "MK-BW709_LIQUOR_NS_20120823175703.jpg", "MK-BU489A_AMC_NS_20120521183610.jpg"))`. A legend at the top appears usually where lines cross too often to label or bars are grouped: `r cite(c("AI-BU867_Econom_NS_20120809135703.jpg", "AI-CC875_ARATES_NS_20130814225706.jpg", "P1-BB372A_TRADE_NS_20110628174503.jpg"))`.
+- **Direct labels first.** Series are named beside the data more often than in a legend: `r cite(c("AI-BG392_QE2REA_NS_20101104140201.jpg", "MK-BW709_LIQUOR_NS_20120823175703.jpg", "MK-BU489A_AMC_NS_20120521183610.jpg"))`. A legend at the top appears usually where lines cross too often to label or bars are grouped: `r cite(c("AI-BU867_Econom_NS_20120809135703.jpg", "AI-CC875_ARATES_NS_20130814225706.jpg", "P1-BB372A_TRADE_NS_20110628174503.jpg"))`.
 - **Labels take the line's own color**, usually in bold, not a lighter or darker shade of it. A black series gets a black label. Examples: `r cite(c("AI-BG392_QE2REA_NS_20101104140201.jpg", "AI-BV752_CPANET_NS_20120919115707.jpg", "AM-BA985_CMATTE_NS_20131107123008.jpg"))`. Map the label's color to the same variable as the line's, as in `geom_text(aes(colour = series))`.
 - **Callouts mark the latest value.** A callout holds the value, often after its date ("July 4.6%", "2Q: 0.7%"), in bold type inside a filled box, with a triangular tail pointing at the bar or the end of the line. It mostly sits above the point, often to its left, and below when the value is low. Draw it with `geom_wsj_callout()`.
 
@@ -789,7 +716,7 @@ ggplot(gdp[!is.na(gdp$rate), ], aes(year, rate, colour = series)) +
 
 Four more marks are rarer than the callouts, but recur. The examples come from the Asia charts. The figure below draws the marks with `annotate()` and `geom_point()`.
 
-- **Pointer labels.** After the gray field arrives, the boxed callout gives way to plain type: the date in regular weight and the value in bold, "3Q: **+3.5%**", with a small black wedge pointing at the point or bar: `r cite(annotated$pointer[c(5, 8, 4, 2)])`.
+- **Pointer labels.** After the gray field arrives, the boxed callout gives way to plain type: the date in regular weight and the value in bold, "3Q: **+3.5%**", with a small black wedge pointing at the point or bar: `r cite(annotated$pointer[c(5, 8, 4, 1)])`.
 - **Rings.** The latest point of a line can be ringed: an open black circle, filled with the field, usually beside a pointer label or plain text: `r cite(annotated$ring[c(2, 5, 6)])`. Use `geom_point(shape = 21)`. In late 2011 and early 2012 a few red lines carried a dot on every observation instead: `r cite(c("AI-BP106_JECON_NS_20111130010303.jpg", "AI-BP835_CPROP_NS_20120104011203.jpg"))`.
 - **Direction arrows.** A currency chart says which way is which with a broad pale arrow beside the line, labeled with what the direction means, "Weaker yuan" or "Stronger yen": `r cite(annotated$arrow)`. An inverted scale is flagged in a note instead (see [Axes](#axes)).
 - **Event markers.** A thin gray vertical rule marks the moment of an event, labeled beside it, or a shaded span marks the time after it: `r cite(annotated$event)`.
@@ -858,23 +785,7 @@ side_by_side(list(p1, p2, p3))
 
 ## Chart types
 
-```{r types, echo = FALSE}
-count_types <- function(d) table(factor(unlist(strsplit(d$chart_types, ";")), levels = names(types)))
-types <- sort(table(unlist(strsplit(read$chart_types, ";"))), decreasing = TRUE)
-types <- types[types >= 5]
-knitr::kable(
-  data.frame(
-    Type = gsub("_", " ", names(types)),
-    Asia = paste0(round(100 * as.integer(count_types(asia)) / nrow(asia)), "%"),
-    U.S. = paste0(round(100 * as.integer(count_types(us_read)) / nrow(us_read)), "%"),
-    Charts = as.integer(types),
-    check.names = FALSE
-  ),
-  caption = "Chart types of the charts read, as shares of each group of desks; a chart with two panels can count twice."
-)
-```
-
-- **Columns** are as common as lines, and carry monthly and quarterly data as well as annual: `r cite(c("AI-BW723_JECON_NS_20121030003018.jpg", "MK-BT730_MSOFT_NS_20120419183018.jpg"))`. Gaps are narrow, less than a third of a bar on `r share(read$bar_gap == "narrow", sum(read$bar_gap != ""), "bar charts read")`: `geom_col(width = 0.8)` or more.
+- **Columns** are as common as lines, and carry monthly and quarterly data as well as annual: `r cite(c("AI-BW723_JECON_NS_20121030003018.jpg", "MK-BT730_MSOFT_NS_20120419183018.jpg"))`. Gaps are narrow, mostly less than a third of a bar: `geom_col(width = 0.8)` or more.
 - **Lines** carry daily and monthly series: `r cite(c("AI-BR643_YUAN_NS_20120323043004.jpg", "MK-CH389_APPLE_NS_20131028180311.jpg"))`. On the Asia desks, steps carry policy rates: `r cite("AI-BH794_BOK_NS_20110112225403.jpg")`.
 - **Horizontal bars** are kept for rankings, sorted, with the values at the bar ends (see [Highlighting](#highlighting)): `r cite("MK-BX810_SODA_NS_20121008174503.jpg")`.
 - **Pies** are rare, with outside labels: `r cite("AI-BU352_SINGBE_NS_20120720041503.jpg")`.
@@ -920,121 +831,11 @@ ggplot(brakes, aes(month, value)) +
 
 The data are made up; the second panel's axis does not start at zero, as a line's need not.
 
-## With ggthemes
+## Evidence and data
 
-```{r recipe, eval = FALSE, echo = TRUE}
-ggplot(data, aes(date, value)) +
-  geom_wsj_bands() +                                   # 2011-12 only, with rules = "none"
-  geom_col(fill = wsj_pal()(1), width = 25) +
-  geom_hline(yintercept = 0) +                    # the solid zero line
-  scale_x_date(labels = wsj_year_label()) +       # 2011 '12 '13
-  scale_y_continuous(labels = wsj_label(suffix = "%")) + # the unit on the top label only
-  labs(
-    title = "Two Words",
-    subtitle = "What is measured, in what unit",
-    caption = "Source: Who\nThe Wall Street Journal"
-  ) +
-  theme_wsj(
-    paper = "ivory",                              # "gray", with gray type, from August 2013
-    subtitle_face = "plain",                      # "bold" until June 2012
-    rules = "dotted"                              # "none" with geom_wsj_bands()
-  ) +
-  theme(axis.text.x = element_text(hjust = 0))    # labels just after the tick
-```
+[The evidence for the WSJ chart style](wsj-styleguide-evidence.html) gives the counts behind these rules, shows when each feature changed, explains how the charts were collected, measured, and read, and documents the data.
+The readings, the measurements, and the scripts that made them are in [jrnold/wsj-styleguide-data](https://github.com/jrnold/wsj-styleguide-data).
 
-Number callouts are `geom_wsj_callout()`. What the package does not do: the title and text faces (see [Type](#type)), leader-line labels, and the pointer labels, rings, direction arrows, and event markers, which the figure above draws with `annotate()`.
-
-## Methodology
-
-### The charts
-
-The corpus is the set of "native size" graphics (`_NS_` in the file name) that the Internet Archive captured from the *Journal*'s image servers, `si.wsj.net` and `s.wsj.net`, dated `r format(min(as.Date(charts$date)), "%B %Y")` to `r format(max(as.Date(charts$date)), "%B %Y")`, kept if they were flat data graphics in English and checked by hand.
-The archive has none from 2015: searches for later graphics returned only re-captures of older ones.
-The `r nrow(asia)` Asia charts, `r sum(charts$desk == "AI")` from the Asia news pages and `r sum(charts$desk == "AM")` from the Asian markets pages, were found first, by a cut on color entropy that kept flat graphics.
-The `r format(sum(charts$desks == "US"), big.mark = ",")` U.S. charts are the web versions of print graphics, `r sum(charts$desk == "P1")` from page one (`P1-`), `r sum(charts$desk == "NA")` from the U.S. news pages (`NA-`), and `r sum(charts$desk == "MK")` from Marketplace (`MK-`), found later from the file names of 2011 to 2014 and each labeled by hand as a chart, a map, a table, or another kind of graphic.
-Maps and tables are left out. Most Asia charts are 225 pixels wide; the U.S. charts are often larger.
-
-```{r methods-counts, echo = FALSE}
-knitr::kable(
-  data.frame(
-    Period = periods$period,
-    `Asia charts, all read` = as.integer(table(factor(asia$period, periods$period))),
-    `U.S. charts` = as.integer(table(factor(charts$period[charts$desks == "US"], periods$period))),
-    `U.S. charts read` = as.integer(table(factor(us_read$period, periods$period))),
-    check.names = FALSE
-  ),
-  caption = "Charts by period and desk."
-)
-```
-
-### How to read the numbers
-
-Every chart was measured from its pixels; `r n_read` were also read. Shares of what the pixels show (the field, the colors, the gray type) are of all `r format(n_all, big.mark = ",")` charts, and shares of what the readings recorded are of the charts read. Most shares give their denominator, as in "62% of 226 charts", and where the two groups of desks differ, both are given.
-Each chart cited was checked by eye, and charts that did not show what was claimed were not cited.
-Most figures use made-up data; a few copy the numbers of the chart they follow.
-
-### Readings
-
-Each Asia chart was read by a Claude subagent, which recorded its text (title, subtitle, notes, source), chart type, labels, callouts, and colors, then read again at twice the size for the rules, ticks, label positions, typefaces, and weights. Where the two readings overlapped they mostly agreed, except on bands: the first reading reported bands on 52 charts that the second saw as dotted rules. A pixel measurement of the band tint decided it for the second reading, and the shares here use it. Two Asia charts that the first pass missed were added later and read once, by eye, at twice the size, with the fields of both readings: `r cite(c("AI-BW445A_SPAIN_NS_20121017130604.jpg", "AI-CI160_AUSTOU_NS_20140424054805.jpg"))`.
-
-The U.S. charts were read once, at twice the size, with the fields of both readings, by eight subagents. They read a sample of `r nrow(us_read)`: every combination of desk and half-year in proportion to its size, at least four charts from each, drawn at random. Each subagent also read three Asia charts that had been read before, 24 in all, so the two sets of readings can be compared. They agreed on the credit line, the axis side, the unit on the top label, the title face, and the line weight of all 24, and on 19 to 23 of 24 for the rules, ticks, label positions, and years. They agreed least on the subtitle weight, 17 of 24, and the new readers called regular subtitles bold: on the larger U.S. charts a regular subtitle looks heavy. A check by eye found the "bold" U.S. subtitles of period C set in the same weight as the regular Asia ones, so the subtitle weights here are the Asia charts' alone, and so, for the same reason, are the line weights (`r share(asia$line_weight == "medium", sum(asia$line_weight != ""), "Asia line charts")` read as medium).
-
-### Pixel measurements
-
-The field is the modal color of each chart's border. The measured field colors are the same on both groups of desks.
-
-The palette comes from the flat areas of each chart (pixels whose 3-by-3 neighborhood varies by no more than 12 levels, which drops anti-aliased edges and text), binned in CIE Lab and clustered across charts; a chart uses a color if at least 30 of its pixels fall within ΔE 6 of it. The values are the modal colors of each cluster across every chart that uses it. Lines are often too thin for this, so a chart's measured colors can miss its lines. A stronger blue, `#0074a5`, on `r inks$charts[inks$ink == "blue"]` charts, is not in the palettes.
-
-```{r palette-periods, echo = FALSE}
-knitr::kable(
-  inks[, c("ink", "hex", "A", "B", "C", "D", "Asia", "US", "charts")],
-  col.names = c("Color", "Hex", "A", "B", "C", "D", "Asia", "U.S.", "All"),
-  caption = "Charts using each measured color, by period and by desk."
-)
-```
-
-The bands are the share of each chart in a tint 2.5 to 12 L* darker than its field. The solid rules' `#6d6d6d` was measured on the rules that fall on a single pixel row.
-
-### Shades
-
-The fit of each tint relation is the share of the base color, `t` in 255 - t (255 - base), and the worst of the three channels' misses, in levels of 255:
-
-```{r tints, echo = FALSE}
-tints <- data.frame(
-  shade = c("pale red", "pale steel", "pale green", "pale gold", "salmon", "tan", "light orange", "steel", "green",
-            "ivory field", "ivory band", "gray field", "gray band", "pale blue field", "pale green field"),
-  color = c("#ebb3a4", "#abbdcb", "#afccae", "#e8dbaf", "#d5695d", "#d3ba68", "#fcac67", "#5d8ca8", "#65a479",
-            "#f8f2e4", "#efe4c9", "#efefef", "#dddddd", "#eff4f9", "#f2f9f2"),
-  of = c("salmon", "steel", "green", "tan", "red", "gold", "orange", "navy", "dark green", "gold", "gold", "black",
-         "black", "steel", "green"),
-  base = c("#d5695d", "#5d8ca8", "#65a479", "#d3ba68", "#c72e29", "#be9c2e", "#fb832d", "#016392", "#098154",
-           "#be9c2e", "#be9c2e", "#000000", "#000000", "#5d8ca8", "#65a479")
-)
-fit <- t(mapply(tint_of, tints$base, tints$color))
-tints$tint <- paste0(round(100 * fit[, "t"]), "%")
-tints$miss <- round(fit[, "miss"], 1)
-knitr::kable(tints[, c("shade", "color", "of", "base", "tint", "miss")],
-             col.names = c("Shade", "Color", "Tint of", "Base", "Share of base", "Worst miss"), row.names = FALSE)
+```{r end, include = FALSE}
 # nolint end: object_usage_linter
 ```
-
-The light shades are 53 to 56% tints of their mid shades. A round 55%, a value a designer would set, fits all four as well as their own best values do and much better than 50 or 60%. Navy and dark green miss by 13 and 17 levels as tints of steel and green, and dark green is a bluer hue than the green, so they are not tints.
-The tints explain why the colors do not fall on round CMYK values under a press profile: they were never ink specifications.
-
-### Type and labels
-
-The darkness of the type was measured in each chart's title, subtitle, and source lines, as the darkest 5% of their neutral pixels, on a scale where 0 is black and 255 white. A chart has gray type when its subtitle measures gray under a black title. The subtitle decides because the source line is set too small to tell: its letters read as gray on black-type charts too. Black subtitles measure close to 0, and gray ones about `r ink_median("Asia")` on the Asia charts and `r ink_median("US")` on the U.S. charts, whose type measures darker though by eye it is the same gray. Small type never reaches the full value of its ink, so these levels show that the ink changed, not what it became; `#444444` is an estimate. On `r sum(asia$period == "A" & asia$field == "blue" & !is.na(asia$title_ink) & asia$title_ink >= 15)` of the `r sum(asia$period == "A" & asia$field == "blue")` pale blue Asia charts of period A all the type measures as a near-black gray.
-
-The second reading's call of the y-label alignment was dropped: on axes whose labels are all one width it took the unit hanging off the top label for left alignment. A by-eye check of `r nrow(ylabel_check)` Asia charts replaces it: `r sum(ylabel_check$align == "right")` are aligned right, `r sum(ylabel_check$align == "undecided")` have labels all of one width and cannot tell, `r sum(ylabel_check$align == "other")` is irregular, and none is aligned left.
-
-Label colors were compared on `r nrow(label_colors)` label and line pairs in `r length(unique(label_colors$file))` charts: `r by_desk(label_colors, abs(dL) <= 4, TRUE, "pairs")` match within 4 units of lightness (L\*). On the Asia charts most of the rest are artifacts of the measurement: a pale fill or band taken for the line makes the label read darker than its line, and once a dark highlighted bar taken for the line makes it read lighter, `r cite("AI-CI160_AUSTOU_NS_20140424054805.jpg")`.
-
-The lists of pointer labels, rings, arrows, and event markers were drawn up from the Asia charts, and may be short. The order of the later line colors rests on few charts. Of the `r sum(many_lines$desks == "Asia")` Asia line charts with three or more series, `r sum(has_colour(many_lines[many_lines$desks == "Asia", ], "black"))` add black and `r sum(has_colour(many_lines[many_lines$desks == "Asia", ], "gold"))` gold; of the `r sum(many_lines$desks == "US")` such U.S. charts read, `r sum(has_colour(many_lines[many_lines$desks == "US", ], "black"))` add black, `r sum(grepl("orange", many_lines$series_colors[many_lines$desks == "US"]))` orange, and `r sum(has_colour(many_lines[many_lines$desks == "US", ], "gold"))` gold. `wsj_pal("categorical_us")` puts black before orange, though the two are about equally common.
-
-The gradient fills were screened from the pixels, for long smooth runs of color, and only the strongest candidates were looked at, so they are not counted. On the three bar charts measured, bars match to within 1 to 3 levels of 255 at the same pixel row and differ by 4 to 19 at the same fraction of their own height, which is why they read as one gradient across the plot.
-
-### Limits
-
-Readings of small images miss faint detail: shares of thin features, such as minor ticks, are likely to be low. The corpus is what the Archive happened to capture, so it is not a random sample of the *Journal*'s charts. It has the U.S. desks' web versions of their print graphics, not the printed pages, and no maps or interactive graphics. Shares of the charts read pool a fully read set from the Asia desks with a sample from the larger U.S. desks, so where the two differ this guide gives each.
-
-The scripts, the readings, and the measurements are kept in a repository of their own, outside the ggthemes source.
