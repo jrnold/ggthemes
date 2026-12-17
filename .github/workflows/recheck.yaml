@@ -1,0 +1,29 @@
+# Reverse-dependency check in a CRAN-like Linux container, from
+# https://github.com/r-devel/recheck. Run it by hand before a release
+# (Actions > Reverse dependency check > Run workflow), on the release branch.
+# Results are a diagnostic, not a pass/fail gate: read the summary and the
+# check logs in the run's artifacts.
+
+name: Reverse dependency check
+
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        type: choice
+        description: Which dependents to check (most adds Suggests, as CRAN does)
+        default: most
+        options:
+          - strong
+          - most
+
+permissions: {}
+
+jobs:
+  revdep_check:
+    name: Reverse check ${{ inputs.which }} dependents
+    permissions:
+      contents: read
+    uses: r-devel/recheck/.github/workflows/recheck.yml@1a934fef37ec1a6073b25a22fdb09a5e81f02238  # v1
+    with:
+      which: ${{ inputs.which }}
