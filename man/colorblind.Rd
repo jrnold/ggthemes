@@ -122,7 +122,7 @@ p + theme_igray() + scale_colour_colourblind()
 \references{
 Chang, W. "\href{http://www.cookbook-r.com/Graphs/Colors_(ggplot2)/#a-colorblind-friendly-palette}{Cookbook for R}"
 
-\url{https://jfly.iam.u-tokyo.ac.jp/color/}
+\url{https://jfly.uni-koeln.de/color/}
 }
 \seealso{
 The dichromat package, \code{\link[scales:dichromat_pal]{scales::dichromat_pal()}},

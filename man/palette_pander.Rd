@@ -18,7 +18,7 @@ Unlike the other \verb{*_pal()} functions, this is itself the palette function.
 }
 \description{
 The pander package ships with a default colorblind and printer-friendly
-color palette borrowed from \url{https://jfly.iam.u-tokyo.ac.jp/color/}.
+color palette borrowed from \url{https://jfly.uni-koeln.de/color/}.
 }
 \examples{
 palette_pander(8)

@@ -76,7 +76,7 @@ A ggplot2 scale object.
 }
 \description{
 The pander package ships with a default colorblind and printer-friendly color
-palette borrowed from \url{https://jfly.iam.u-tokyo.ac.jp/color/}.
+palette borrowed from \url{https://jfly.uni-koeln.de/color/}.
 }
 \examples{
 library(ggplot2)
