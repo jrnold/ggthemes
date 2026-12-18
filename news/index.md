@@ -1,5 +1,7 @@
 # Changelog
 
+## ggthemes (development version)
+
 ## ggthemes 8.0.0
 
 ### Breaking changes
@@ -1366,8 +1368,10 @@ CRAN release: 2026-08-30
 - chore: Modernize GitHub Actions workflows: bump `actions/checkout`,
   `actions/upload-artifact`, and the pkgdown deploy action to their
   current pinned versions; add explicit `permissions:` blocks; migrate
-  `test-coverage.yaml` from `covr::codecov()` to
-  `covr::package_coverage()` + the official `codecov/codecov-action`
+  `test-coverage.yaml` from
+  [`covr::codecov()`](https://covr.r-lib.org/reference/codecov.html) to
+  [`covr::package_coverage()`](https://covr.r-lib.org/reference/package_coverage.html) +
+  the official `codecov/codecov-action`
 - Fix stale `branch/master` Codecov badge in README (now points at
   `main`)
 - Add `"ao"` (Average Absolute Orientation) and `"was"` (Weighted

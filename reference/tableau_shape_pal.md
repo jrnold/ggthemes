@@ -108,7 +108,7 @@ if (rlang::is_installed(c("systemfonts", "ragg"))) {
   print(p)
   dev.off()
 }
-#> agg_record_187f505d20a6 
+#> agg_record_1873749cf1e9 
 #>                       2 
 
 # Arrows, signs and pictographs have no base pch, so those palettes need
@@ -127,6 +127,6 @@ if (rlang::is_installed(c("systemfonts", "ragg"))) {
   print(p, vp = grid::viewport(gp = grid::gpar(fontfamily = family)))
   dev.off()
 }
-#> agg_record_187f505d20a6 
+#> agg_record_1873749cf1e9 
 #>                       2 
 ```

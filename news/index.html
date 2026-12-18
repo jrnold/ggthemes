@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggthemes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">8.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">8.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,12 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/jrnold/ggthemes/blob/v8.0.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/jrnold/ggthemes/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ggthemes-development-version">ggthemes (development version)<a class="anchor" aria-label="anchor" href="#ggthemes-development-version"></a></h2>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="8.0.0" id="ggthemes-800">ggthemes 8.0.0<a class="anchor" aria-label="anchor" href="#ggthemes-800"></a></h2>
 <div class="section level3">
@@ -238,7 +241,7 @@
 <ul><li>
 <code><a href="../reference/circlefill_shape_pal.html">circlefill_shape_pal()</a></code> and <code><a href="../reference/scale_shape_circlefill.html">scale_shape_circlefill()</a></code>, soft-deprecated since ggthemes 5.0.0, now always warn on use (<code><a href="https://lifecycle.r-lib.org/reference/deprecate_soft.html" class="external-link">lifecycle::deprecate_warn()</a></code>) instead of only when called directly by the user</li>
 <li>BREAKING CHANGE: Bump minimum supported R version to 4.1.0, and use the base pipe (<code>|&gt;</code>) instead of the magrittr pipe (<code>%&gt;%</code>) in <code>data-raw/</code> and examples, to match the current Tidyverse Style Guide (lintr’s <code>pipe_consistency_linter</code> is now a default linter requiring <code>|&gt;</code>, which was failing CI)</li>
-<li>chore: Modernize GitHub Actions workflows: bump <code>actions/checkout</code>, <code>actions/upload-artifact</code>, and the pkgdown deploy action to their current pinned versions; add explicit <code>permissions:</code> blocks; migrate <code>test-coverage.yaml</code> from <code>covr::codecov()</code> to <code>covr::package_coverage()</code> + the official <code>codecov/codecov-action</code>
+<li>chore: Modernize GitHub Actions workflows: bump <code>actions/checkout</code>, <code>actions/upload-artifact</code>, and the pkgdown deploy action to their current pinned versions; add explicit <code>permissions:</code> blocks; migrate <code>test-coverage.yaml</code> from <code><a href="https://covr.r-lib.org/reference/codecov.html" class="external-link">covr::codecov()</a></code> to <code><a href="https://covr.r-lib.org/reference/package_coverage.html" class="external-link">covr::package_coverage()</a></code> + the official <code>codecov/codecov-action</code>
 </li>
 <li>Fix stale <code>branch/master</code> Codecov badge in README (now points at <code>main</code>)</li>
 <li>Add <code>"ao"</code> (Average Absolute Orientation) and <code>"was"</code> (Weighted Average Absolute Slope) methods to <code><a href="../reference/bank_slopes.html">bank_slopes()</a></code>, following Heer and Agrawala (2006). Also declare <code>stats</code> as an explicit <code>Imports</code> dependency, since <code><a href="../reference/bank_slopes.html">bank_slopes()</a></code> calls <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">stats::median()</a></code>/<code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">stats::uniroot()</a></code>/ <code><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">stats::weighted.mean()</a></code>, and fix the <code><a href="../reference/bank_slopes.html">bank_slopes()</a></code> example so each method’s ratio is actually applied via <code><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed()</a></code> instead of just computed and discarded</li>
