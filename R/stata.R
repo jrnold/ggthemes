@@ -423,6 +423,22 @@ theme_stata_colors <- function(scheme = "stcolor") {
 #' @references <https://www.stata.com/help.cgi?schemes>
 #'
 #' @example inst/examples/ex-theme_stata.R
+#' @examplesIf identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' # The remaining schemes, drawn on the package website
+#' # stmono1
+#' p + theme_stata(scheme = "stmono1") + scale_colour_stata("mono")
+#' # stmono2
+#' p + theme_stata(scheme = "stmono2") + scale_colour_stata("mono")
+#' # stsj, the Stata Journal scheme
+#' p + theme_stata(scheme = "stsj") + scale_colour_stata("mono")
+#' # s2mono
+#' p + theme_stata(scheme = "s2mono") + scale_colour_stata("mono")
+#' # s1color
+#' p + theme_stata(scheme = "s1color") + scale_colour_stata("s1color")
+#' # s1rcolor
+#' p + theme_stata(scheme = "s1rcolor") + scale_colour_stata("s1rcolor")
+#' # s1mono
+#' p + theme_stata(scheme = "s1mono") + scale_colour_stata("mono")
 theme_stata <- function(base_size = 11, base_family = "sans", scheme = "stcolor") {
   # NULL was the documented default before 8.0.0; keep accepting it.
   scheme <- scheme %||% "stcolor"
