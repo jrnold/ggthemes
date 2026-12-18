@@ -149,6 +149,6 @@ if (rlang::is_installed(c("systemfonts", "ragg"))) {
   print(p, vp = grid::viewport(gp = grid::gpar(fontfamily = family)))
   dev.off()
 }
-#> agg_record_18736872b8ba 
+#> agg_record_188251c06b0e 
 #>                       2 
 ```

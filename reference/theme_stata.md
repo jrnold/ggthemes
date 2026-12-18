@@ -100,6 +100,12 @@ p + theme_stata(scheme = "stcolor") + scale_colour_stata("stcolor")
 # stcolor_alt, which puts the legend below the plot
 p + theme_stata(scheme = "stcolor_alt") + scale_colour_stata("stcolor")
 
+
+# The s1/s2 families, Stata's defaults through Stata 17
+# s2color
+p + theme_stata(scheme = "s2color") + scale_colour_stata("s2color")
+
+# The remaining schemes, drawn on the package website
 # stmono1
 p + theme_stata(scheme = "stmono1") + scale_colour_stata("mono")
 
@@ -108,11 +114,6 @@ p + theme_stata(scheme = "stmono2") + scale_colour_stata("mono")
 
 # stsj, the Stata Journal scheme
 p + theme_stata(scheme = "stsj") + scale_colour_stata("mono")
-
-
-# The s1/s2 families, Stata's defaults through Stata 17
-# s2color
-p + theme_stata(scheme = "s2color") + scale_colour_stata("s2color")
 
 # s2mono
 p + theme_stata(scheme = "s2mono") + scale_colour_stata("mono")
