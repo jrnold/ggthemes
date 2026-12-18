@@ -1,7 +1,7 @@
 # Color palette from the pander package
 
 The pander package ships with a default colorblind and printer-friendly
-color palette borrowed from <https://jfly.iam.u-tokyo.ac.jp/color/>.
+color palette borrowed from <https://jfly.uni-koeln.de/color/>.
 
 ## Usage
 

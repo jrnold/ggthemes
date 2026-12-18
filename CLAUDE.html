@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggthemes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">7.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">8.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,14 +62,16 @@
 <p>The <code>Makefile</code> is the entry point; prefer these over bare <code>Rscript</code> calls, since several targets chain steps (<code>build</code> regenerates docs, site, and data).</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">make</span> build   <span class="co"># Full build: docs, site, and data</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">make</span> test    <span class="co"># devtools::check()</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">make</span> docs    <span class="co"># devtools::document()</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">make</span> setup   <span class="co"># prek install: git hooks for .pre-commit-config.yaml</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">make</span> lint    <span class="co"># every prek hook (lint baseline), lintr included</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">make</span> fix     <span class="co"># formatters and typos fixes</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">make</span> hook HOOK=lintr  <span class="co"># one hook on every file</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">make</span> style   <span class="co"># ./scripts/format (air)</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="fu">make</span> data    <span class="co"># Rebuild package data (see below)</span></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">make</span> site    <span class="co"># pkgdown::build_site()</span></span></code></pre></div>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">make</span> release-check  <span class="co"># devtools::check(remote = TRUE, manual = TRUE) on HEAD</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">make</span> recheck        <span class="co"># revdep check on GitHub Actions for the pushed branch</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">make</span> docs    <span class="co"># devtools::document()</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">make</span> setup   <span class="co"># prek install: git hooks for .pre-commit-config.yaml</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">make</span> lint    <span class="co"># every prek hook (lint baseline), lintr included</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">make</span> fix     <span class="co"># formatters and typos fixes</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="fu">make</span> hook HOOK=lintr  <span class="co"># one hook on every file</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">make</span> style   <span class="co"># ./scripts/format (air)</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">make</span> data    <span class="co"># Rebuild package data (see below)</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="fu">make</span> site    <span class="co"># pkgdown::build_site()</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="building-package-data">Building Package Data<a class="anchor" aria-label="anchor" href="#building-package-data"></a></h3>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Rebuild package data from YAML/XML theme definitions</span></span>
@@ -126,6 +128,17 @@ test: add visual regression tests for tufte theme
 chore: update pkgdown configuration</code></pre>
 </div>
 </div>
+<div class="section level2">
+<h2 id="releasing">Releasing<a class="anchor" aria-label="anchor" href="#releasing"></a></h2>
+<p>Work through the checklist from <code>usethis::use_release_issue()</code>. On top of it:</p>
+<ul><li>Start with CRAN’s results for the released version (<code><a href="https://rdrr.io/r/tools/CRANtools.html" class="external-link">tools::CRAN_check_results()</a></code>, <code><a href="https://rdrr.io/r/tools/CRANtools.html" class="external-link">tools::CRAN_check_issues()</a></code>, and a <code>Deadline</code> in <code><a href="https://rdrr.io/r/tools/CRANtools.html" class="external-link">tools::CRAN_package_db()</a></code>), and fix anything open first.</li>
+<li>Update ggplot2, S7, systemfonts and ragg to current CRAN before checking. ggplot2 ships S7 hotfixes between releases, and CRAN checks against the latest versions.</li>
+<li>
+<code>make release-check</code> must pass before submission: it fails on any NOTE. It adds the PDF manual (needs LaTeX) and CRAN’s incoming checks, which <code>make test</code> and <code>--as-cran</code> alone skip. It checks committed code only, from an export of <code>HEAD</code>, so commit first. A warning about the repository <code>NULL/src/contrib</code> in the incoming check comes from Bioconductor repositories R doesn’t resolve locally; it doesn’t affect a package whose dependencies are all on CRAN.</li>
+<li>Run <code>make recheck</code> for a reverse-dependency check on GitHub Actions (r-devel/recheck, a CRAN-like Linux container). It checks the packages a local macOS run can’t build (Fortran, Java, X11) and takes the load off this machine. Results are in the run’s summary and artifacts.</li>
+<li>Run <code>revdepcheck::revdep_check()</code> on the final code; run <code>revdepcheck::revdep_reset()</code> first if the code changed since the last run. <code>revdep/</code> is git- and build-ignored, but while a run is writing to it any in-place <code>R CMD build</code> (<code>make test</code>, <code>devtools::check_win_devel()</code>) can fail with “copying to build directory failed”. Build from an export of <code>HEAD</code> meanwhile, as <code>make release-check</code> does.</li>
+<li>Record every result (local, GitHub Actions, win-builder, revdeps) in <code>cran-comments.md</code> before submitting.</li>
+</ul></div>
 <div class="section level2">
 <h2 id="deprecation">Deprecation<a class="anchor" aria-label="anchor" href="#deprecation"></a></h2>
 <p>Use <code>lifecycle</code>; never delete an exported function or argument outright, since that breaks reverse dependencies at <code>R CMD check</code>. Deprecate and forward instead (see <code><a href="reference/circlefill_shape_pal.html">circlefill_shape_pal()</a></code> in <code>R/shapes.R</code>).</p>
