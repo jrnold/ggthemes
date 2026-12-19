@@ -1,0 +1,321 @@
+## Bars and columns
+
+```{r cg-charts-setup, include = FALSE}
+## Category labels set in bold, as plotmath, for a summary row or a highlighted bar.
+cgc_bold <- function(bold) {
+  function(x) parse(text = ifelse(x %in% bold, sprintf("bold(%s)", vapply(x, deparse, "")), vapply(x, deparse, "")))
+}
+## The theme of horizontal bars: value axis on top, vertical gridlines, no ticks, no axis rule.
+cgc_bars_theme <- function() {
+  list(theme_economist(base_size = classic_size, horizontal = FALSE), classic_no_ticks(), classic_no_axis_line())
+}
+```
+
+### Side by side
+
+Side-by-side bars and columns account for `r share("type.bar_column_side_by_side")`.
+Most are horizontal bars (`r share("bar_column_side_by_side.orientation.horizontal")`), with the value axis on top (`r share("bar_column_side_by_side.value_axis_side.top")`) and vertical gridlines (`r share("bar_column_side_by_side.gridlines.vertical")`).
+Columns put the axis on the right (`r share("bar_column_side_by_side.value_axis_side.right")`), over horizontal gridlines.
+The cited charts have no ticks, range category labels left, and start horizontal bars from a black rule at zero: `r cite_codes(c("20140301_WWC435", "20131102_FNC687", "20140614_CNC156"))`.
+
+- **Series.** Most have one series (`r share("bar_column_side_by_side.series_key.single_series")`), in dark blue. Several series are keyed by a legend under the subtitle (`r share("bar_column_side_by_side.legend.under_subtitle")`); in the cited charts the bars of a group touch, the first series on top: `r cite_codes(c("20120317_LDC770", "20140405_CNC682"))`.
+- **Values** are rarely printed on the bars.
+- **A highlight** is a bold category label, with the bar left in the series color, as China is in `r cite_codes("20140405_CNC682")`, and a summary row such as "Global" is bold too: `r cite_codes("20140222_INC395")`.
+- **Negative values** get the +/- axis and a red zero line (see [The +/- axis](#plus-minus-axis)).
+
+```{r cg-bars-dotcom, econ_height = 195}
+capex <- data.frame(
+  sector = c(
+    "Internet", "Software", "Tech hardware", "IT services", "Health care", "Total", "Leisure", "Chemicals",
+    "Oil, gas and fuels", "Metals and mining", "Property", "Energy equipment"
+  ),
+  change = c(52, 36, 26, 22, 9, -17, -19, -23, -32, -34, -35, -53)
+)
+capex$sector <- factor(capex$sector, levels = rev(capex$sector))
+p <- ggplot(capex, aes(sector, change)) +
+  classic_zero_line() +
+  geom_col(fill = economist_pal()(1), width = 0.6) +
+  coord_flip() +
+  scale_y_continuous(position = "right", limits = c(-60, 60), breaks = seq(-60, 60, 20), expand = expansion(0),
+                     labels = economist_plus_minus_format("horizontal")) +
+  scale_x_discrete(labels = cgc_bold("Total")) +
+  labs(
+    title = "Another dotcom boom",
+    subtitle = "Change in worldwide capital spending*, %\n2014-17 forecast",
+    caption = "*In dollar terms\nSource: Goldman Sachs",
+    x = NULL, y = NULL
+  ) +
+  cgc_bars_theme()
+economist_chart(p)
+```
+
+Columns of one series are dark blue too, standing on a black baseline, with the years truncated (see [Time axes](#time-axes)):
+
+```{r cg-bars-lion, econ_height = 165}
+lion <- data.frame(year = 2004:2015, growth = c(11.7, 12.7, 11.5, 11.8, 11.2, 10.0, 10.6, 11.4, 8.7, 9.8, 10.3, 8.7))
+p <- ggplot(lion, aes(year, growth)) +
+  geom_col(fill = economist_pal()(1), width = 0.6) +
+  scale_y_continuous(position = "right", limits = c(0, 14), breaks = seq(0, 14, 2), expand = expansion(0)) +
+  ## 2014 goes unlabeled so that "15*" has room.
+  scale_x_continuous(breaks = c(seq(2004, 2012, 2), 2015), labels = c("2004", "06", "08", "10", "12", "15*"),
+                     expand = expansion(add = 0.5)) +
+  labs(title = "African lion", subtitle = "Ethiopia's GDP, % change on a year earlier",
+       caption = "*Estimate\nSource: IMF", x = NULL, y = NULL) +
+  theme_economist(base_size = classic_size) +
+  classic_no_ticks()
+economist_chart(p)
+```
+
+### Stacked
+
+Stacked bars and columns account for `r share("type.bar_column_stacked")`, columns slightly more often than bars (`r share("bar_column_stacked.orientation.vertical")`).
+The value axis is on the right (`r share("bar_column_stacked.value_axis_side.right")`) or, for bars, on top (`r share("bar_column_stacked.value_axis_side.top")`).
+A legend under the subtitle keys the segments (`r share("bar_column_stacked.legend.under_subtitle")`): `r cite("bar_column_stacked.legend.under_subtitle", k = 2)`.
+It was the commonest key every year, though less so after 2012 (share with a legend: `r by_year("bar_column_stacked.legend")`).
+Segments too narrow to name are labeled on leader lines (`r share("bar_column_stacked.leader_lines")`): `r cite("bar_column_stacked.leader_lines", k = 2)`.
+In the cited charts, segments meet with no white rule between them: `r cite_codes(c("20151003_LDC072", "20130629_INC873"))`.
+Two-series stacks are most often blue and dark blue, in either order (blue first: `r share("colour.n2.stack.blue>dark blue")`; dark blue first: `r share("colour.n2.stack.dark blue>blue")`); for longer stacks, see [Order](#order) and [Gray and "other"](#gray-and-other).
+
+```{r cg-bars-sociable, econ_height = 178}
+adspend <- data.frame(
+  year = rep(2008:2014, each = 4),
+  format = rep(c("Paid search", "Display", "Classified", "Online video"), 7),
+  bn = c(24, 15, 9, 4, 27, 16, 9, 4, 32, 19, 9, 6, 37, 19, 10, 10, 43, 21, 11, 15, 48, 25, 11, 20, 56, 27, 13, 27)
+)
+adspend$format <- factor(adspend$format, levels = unique(adspend$format))
+p <- ggplot(adspend, aes(year, bn, fill = format)) +
+  geom_col(width = 0.6, position = position_stack(reverse = TRUE)) +
+  scale_y_continuous(position = "right", limits = c(0, 125), breaks = seq(0, 125, 25), expand = expansion(0)) +
+  scale_x_continuous(breaks = 2008:2014, labels = classic_years, expand = expansion(add = 0.5)) +
+  scale_fill_economist() +
+  labs(title = "Getting sociable", subtitle = "Global internet-advertising spending, $bn",
+       caption = "Source: ZenithOptimedia", x = NULL, y = NULL, fill = NULL) +
+  theme_economist(base_size = classic_size) +
+  classic_no_ticks() +
+  guides(fill = guide_legend(nrow = 2, byrow = TRUE))
+economist_chart(p)
+```
+
+## Lines
+
+### Line charts
+
+Line charts are the commonest type (`r share("type.lines")`), and their layout barely varies: the value axis on the right (`r share("lines.value_axis_side.right")`), white horizontal gridlines (`r share("lines.gridlines.horizontal")`), and a black baseline whose ticks point up into the panel.
+[*No more yo-yo*](#the-frame) above is one.
+
+- **Keys.** Series are named by labels beside the lines (`r share("lines.series_key.labels_next_to_data")`), plain black type in clear space, or by a legend under the subtitle (`r share("lines.series_key.legend")`), flush left with a short thick line for each series: `r cite("lines.legend.under_subtitle", k = 2)`. The rest have one line and no key (`r share("lines.series_key.single_series")`). Labels were the commonest key every year: `r by_year("lines.labels_next_to_data")`.
+- **Values** are almost never printed on the lines, and leader lines are rare.
+- **Colors** follow [Colors by number of series](#colors-by-number-of-series); the line width is about 1.6pt on a one-column chart (`linewidth = 0.8`).
+
+Step lines, drawn with `geom_step()`, follow the same rules, with square corners. They are rare; most of the cited ones are central-bank rates, which hold still between decisions: `r cite_codes(c("20140823_FNC565", "20151031_FNC318", "20140329_FNC628"))`.
+
+### Stacked areas
+
+Stacked areas are uncommon (`r share("type.lines_stacked_area")`), and follow the line charts: the value axis on the right (`r share("lines_stacked_area.value_axis_side.right")`) and truncated years.
+Bands are named inside or beside the stack (`r share("lines_stacked_area.series_key.labels_next_to_data")`), white on dark bands and black on light ones, or keyed by a legend under the subtitle (`r share("lines_stacked_area.series_key.legend")`).
+Nearly half have a gray "other" band (`r share("lines_stacked_area.grey_other")`).
+In the cited charts thin white rules part the bands and a thin black line runs along the top: `r cite("lines_stacked_area.series_key.labels_next_to_data", k = 2)`.
+
+```{r cg-lines-hoards, econ_height = 154}
+reserves <- data.frame(
+  year = rep(2002:2011, 2),
+  trn = c(0.26, 0.36, 0.56, 0.77, 1.02, 1.49, 1.91, 2.3, 2.64, 2.96, 0.77, 0.98, 1.23, 1.51, 2.03, 2.86, 3.02, 3.19,
+          3.54, 3.77),
+  region = factor(rep(c("China", "Other developing countries"), each = 10),
+                  levels = c("China", "Other developing countries"))
+)
+p <- ggplot(reserves, aes(year, trn, fill = region)) +
+  geom_area(position = position_stack(reverse = TRUE), colour = "white", linewidth = 0.2, outline.type = "upper") +
+  classic_stack_top("year", "trn") +
+  annotate("text", x = c(2009.6, 2009), y = c(1.1, 4.1), label = c("China", "Other\ndeveloping\ncountries"),
+           colour = "white", size = classic_size / .pt, fontface = "bold", lineheight = 0.95) +
+  scale_y_continuous(position = "right", limits = c(0, 7), breaks = 0:7, expand = c(0, 0)) +
+  scale_x_continuous(limits = c(2002, 2011), expand = c(0, 0), breaks = 2002:2011,
+                     labels = c("2002", "03", "04", "05", "06", "07", "08", "09", "10*", "11*")) +
+  scale_fill_manual(values = unname(fg[c("dark blue", "blue")]), guide = "none") +
+  labs(title = "Foreign hoards", subtitle = "Developing-country currency reserves\n$trn",
+       caption = "*Forecast\nSource: IMF", x = NULL, y = NULL) +
+  theme_economist(base_size = classic_size)
+economist_chart(p)
+```
+
+## Dots
+
+### Scatter plots
+
+Scatter plots are rare (`r share("type.scatter")`), so these shares rest on few panels.
+Gridlines are horizontal only (`r share("scatter.gridlines.horizontal")`), and the value axis has a title (`r share("scatter.value_axis_title")`), italic in the cited charts.
+The value axis is on the left (`r share("scatter.value_axis_side.left")`) more often than on the right.
+Named points are often on leader lines (`r share("scatter.leader_lines")`).
+In the cited charts a dot is a filled circle with a darker outline: white or light blue in dark blue, with a highlighted point in light blue among white ones and its name in bold. Dense clouds drop the outline.
+`r cite("scatter.leader_lines", k = 2)`.
+
+The figure shows these looks on made-up data.
+
+```{r cg-dots-scatter, econ_height = 166}
+## Made-up data: a cloud of white dots, and five named points picked out in light blue. The cloud stops below the
+## top names so they stay clear of it.
+set.seed(11)
+cloud <- data.frame(x = runif(70, 5, 95))
+cloud$y <- pmin(88, pmax(5, 0.7 * cloud$x + 10 + rnorm(70, 0, 12)))
+named <- data.frame(
+  name = c("Country A", "Country B", "Country C", "Country D", "Country E"),
+  x = c(20, 35, 60, 80, 90), y = c(70, 15, 85, 30, 92),
+  lx = c(22, 37, 58, 83, 88), ly = c(78, 8, 93, 42, 99), hjust = c(0, 0, 1, 0.5, 1)
+)
+p <- ggplot(cloud, aes(x, y)) +
+  ## Short leader lines from each name to its dot.
+  geom_segment(data = named, aes(x = x, xend = lx, y = y, yend = ly), linewidth = lw(0.4)) +
+  classic_dot(fill = "white", colour = fg[["dark blue"]], size = classic_dot_size * 0.8) +
+  classic_dot(data = named, fill = fg[["light blue"]], colour = fg[["dark blue"]], size = classic_dot_size * 0.8) +
+  geom_text(data = named, aes(x = lx, y = ly, label = name, hjust = hjust), fontface = "bold", size = classic_size * 0.95 / .pt) +
+  scale_y_continuous(limits = c(0, 105), breaks = seq(0, 100, 20), expand = c(0, 0)) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 20), expand = c(0, 0)) +
+  labs(title = "Made-up scatter", subtitle = "Two made-up scores", caption = "Source: made-up data",
+       x = "First score, 100=highest", y = "Second score,\n100=highest") +
+  theme_economist(base_size = classic_size) +
+  theme(axis.title = element_text(face = "italic"), axis.title.x = element_text(margin = margin(t = 3)))
+economist_chart(p)
+```
+
+### Thermometers
+
+Thermometers are rare (`r claim("type.thermometer")$n` panels in the sample), so they are shown by example.
+In the checked examples up to 2014, each category is a hollow track, white inside a thin dark outline, across the whole scale, with a dark-outlined dot for each of two or three series; the value axis is on top, with a black rule at zero and a legend of dots under the subtitle: `r cite_codes(c("20120728_IRC970", "20140301_FNC432", "20130504_IRC523"))`.
+From 2015 a thin pale line replaces the track, and short rules often replace the dots: `r cite_codes(c("20150815_USC415", "20160723_MAC816"))`.
+
+The figure shows the earlier form on made-up data.
+
+```{r cg-dots-thermometer, econ_height = 150}
+## Made-up data: two series for six categories.
+groups <- paste("Group", LETTERS[1:6])
+thermo <- data.frame(
+  group = factor(rep(groups, 2), levels = rev(groups)),
+  series = factor(rep(c("First", "Second"), each = 6), levels = c("First", "Second")),
+  value = c(20, 35, 15, 50, 30, 25, 80, 70, 65, 60, 55, 40)
+)
+track <- data.frame(group = factor(groups, levels = rev(groups)), x = 0, xend = 100)
+p <- ggplot(thermo, aes(value, group)) +
+  ## The track: a dark outline drawn wide, with a narrower white line inside it.
+  geom_segment(aes(x = x, xend = xend, yend = group), data = track, colour = fg[["dark blue"]], linewidth = lw(2.4),
+               lineend = "round") +
+  geom_segment(aes(x = x, xend = xend, yend = group), data = track, colour = "white", linewidth = lw(1.4),
+               lineend = "round") +
+  geom_vline(xintercept = 0, linewidth = lw(0.4)) +
+  classic_dot(aes(fill = series, colour = series)) +
+  scale_fill_manual(values = classic_dot_looks$fill[1:2]) +
+  scale_colour_manual(values = classic_dot_looks$outline[1:2]) +
+  scale_x_continuous(position = "top", limits = c(0, 104), breaks = seq(0, 100, 25), expand = c(0, 0)) +
+  labs(title = "Made-up thermometer", subtitle = "A made-up score, by group", caption = "Source: made-up data",
+       x = NULL, y = NULL, fill = NULL, colour = NULL) +
+  theme_economist(base_size = classic_size, horizontal = FALSE) +
+  classic_no_ticks() +
+  classic_no_axis_line()
+economist_chart(p)
+```
+
+## Axes
+
+### The +/- axis {#plus-minus-axis}
+
+Negative values are labeled without minus signs: the axis reads "+" above the zero and "–" below it.
+This is a rule: side-by-side bars and columns with negatives, `r share("bar_column_side_by_side.negative_labels.plus_minus_at_zero")`; line charts with negatives, `r share("lines.negative_labels.plus_minus_at_zero")`; `r cite("lines.negative_labels.plus_minus_at_zero", k = 2)`.
+It held every year (share of panels with negatives: `r by_year("negative_labels.plus_minus_at_zero")`).
+Columns put "+" above zero and "–" below and keep one color on both sides: `r cite_codes(c("20130223_ASC106", "20151031_WWC338"))`.
+`economist_plus_minus_format()` labels the axis, as in [*Another dotcom boom*](#side-by-side) and [*Trader woes*](#ground-panels-and-periods).
+
+A thin red rule marks zero, over the gridlines and under the data (line charts: `r share("lines.red_zero_line")`, counting rules at an index value; by year, `r by_year("lines.red_zero_line")`): `r cite("lines.red_zero_line", k = 2)`.
+
+### Broken scales
+
+A value axis may start away from zero, but the chart says so.
+Line charts mark the break with a thin black "N" outside the panel, under the axis labels at the level of the baseline (`r share("lines.scale_break.baseline_not_zero")`), index charts included: `r cite("lines.scale_break.baseline_not_zero", k = 3)`.
+`economist_chart(p, scale_break = "right")` draws it; cut the axis itself with the scale's `limits`.
+
+```{r cg-axes-broken, econ_height = 165}
+modes <- c("Bus", "Tube", "Car", "Population")
+london <- data.frame(
+  year = rep(2001:2015, 4),
+  mode = factor(rep(modes, each = 15), levels = modes),
+  index = c(
+    100, 106.9, 117.8, 127.5, 127.1, 132.6, 150.1, 158.1, 162.5, 161.3, 165.3, 166.4, 168.7, 168.7, 168,
+    100, 99.6, 98.2, 103, 101.6, 104.8, 111, 114, 112.9, 115.6, 121, 127.9, 132.7, 133.4, 142.1,
+    100, 99.3, 96.7, 96.6, 95.5, 94.5, 92.8, 90.8, 91.1, 89.9, 88, 87.1, 86.5, 87.3, NA,
+    100, 101.1, 101, 101.1, 103.1, 103.3, 105.2, 106.7, 109.5, 110.2, 112, 113.5, 114.9, 116.3, 116.9
+  )
+)
+london <- london[!is.na(london$index), ]
+p <- ggplot(london, aes(year, index, colour = mode)) +
+  geom_line(linewidth = 0.8, show.legend = FALSE) +
+  annotate("text", x = c(2008, 2010.6, 2006, 2011.5), y = c(170, 132, 89, 106.5), label = modes,
+           size = classic_size / .pt) +
+  ## No label at the cut baseline: the break mark takes its place.
+  scale_y_continuous(position = "right", limits = c(80, 180), breaks = seq(100, 180, 20), expand = c(0, 0)) +
+  scale_x_continuous(limits = c(2000.6, 2015.4), expand = c(0, 0), breaks = seq(2001, 2015, 2),
+                     minor_breaks = 2001:2015, labels = classic_years, guide = guide_axis(minor.ticks = TRUE)) +
+  scale_colour_economist() +
+  labs(title = "Transports of delight", subtitle = "London\u2019s population and journeys\n2001=100",
+       caption = "Sources: Transport for London; ONS;\nThe Economist", x = NULL, y = NULL) +
+  theme_economist(base_size = classic_size) +
+  ## A tick for every year, as long as the labeled ones.
+  theme(axis.minor.ticks.length.x.bottom = rel(1))
+economist_chart(p, scale_break = "right")
+```
+
+### Double scales
+
+Double-scale charts, columns and a line or two lines, account for `r share("type.double_scale")`, with a value axis on each side (`r share("double_scale.value_axis_side.both")`).
+Each scale is named by a title above its axis, in italics and in its series' color (`r share("double_scale.series_key.axis_titles")`; by year, `r by_year("double_scale.axis_titles")`): `r cite("double_scale.series_key.axis_titles", k = 2)`.
+ggthemes does not draw those titles.
+
+### Time axes
+
+```{r cg-time-axes-counts, include = FALSE}
+cgt_sample <- time_axes[time_axes$sample == "sample", ]
+cgt_on <- cgt_sample[cgt_sample$unit_shown == "year" & startsWith(cgt_sample$label_position, "on"), ]
+cgt_between <- cgt_sample[cgt_sample$unit_shown == "year" & startsWith(cgt_sample$label_position, "between"), ]
+cgt_end <- function(gap, neighbour) sum(time_axes_ends$n[time_axes_ends$gap == gap & time_axes_ends$neighbour == neighbour])
+```
+
+**Years shorten after the first.** Write the first year in full and the rest in two digits, with the first year of a new century in full: "1987 90 95 2000 05 10 14" (line charts: `r share("lines.truncated_years")`; stacked areas: `r share("lines_stacked_area.truncated_years")`). The habit grew: in line charts, `r by_year("lines.truncated_years")`. `economist_2017_year_format()` does it on a numeric axis.
+
+How a time axis is labeled depends on its span. These rules come from the time axes of `r nrow(cgt_sample)` sampled charts and `r sum(time_axes$sample == "daily")` charts of daily data, and `scale_x_date_economist()` follows them:
+
+- **Within one month**, number the days, the first and last included, with the month and year on one line below: `r cite_codes("20130831_WWC302")`.
+- **Up to about 18 months**, tick each month, with a longer tick at each new year; center a month name under each month and the year on a second line: `r cite_codes("20161126_INC318")`.
+- **From 18 months to about ten years**, center each year under its span, between long ticks at 1 January: `r cite_codes(c("20151017_FNC182", "20161126_MAC315"))`.
+- **Longer spans, and annual data of any span**, put the years on the ticks: `r nrow(cgt_on)` of the `r nrow(cgt_sample)` sampled axes, against `r nrow(cgt_between)` with years between the ticks.
+
+Every month on an axis takes the same form, the longest that fits: "November", "Nov" or "N" (`r cite_codes(c("20141213_LDC495", "20120630_WWC504", "20120317_WWC771"))`).
+Years on the ticks are thinned to a step of one, two, five, ten or twenty years, and the first and last years are labeled (`r sum(cgt_on$first_last_labeled == "yes")` of `r nrow(cgt_on)` axes).
+When the first or last year is off the step, the step year beside it is dropped if it is one or two years away (`r cgt_end("1-2", "dropped")` of `r cgt_end("1-2", "dropped") + cgt_end("1-2", "kept")` such ends) and kept if it is three or more (`r cgt_end("3+", "kept")` of `r cgt_end("3+", "kept") + cgt_end("3+", "dropped")`): "1973 80 85 90 95 2002" drops 1975 and 2000 (`r cite_codes("20160723_USC144")`).
+
+This redraws the axis of `r cite_codes("20161126_FNC301")` with made-up data.
+
+```{r cg-time-axis, econ_height = 165}
+days <- seq(as.Date("2016-01-01"), as.Date("2016-11-25"), by = "day")
+shock <- data.frame(date = days, value = 1.5 + 0.4 * cos(seq_along(days) / 60) - seq_along(days) / 900)
+p <- ggplot(shock, aes(date, value)) +
+  geom_line(colour = fg[["dark blue"]], linewidth = 0.8) +
+  scale_x_date_economist(NULL) +
+  scale_y_continuous(position = "right") +
+  labs(title = "A year of shocks", subtitle = "Ten-year government-bond yield, %", caption = "Source: made-up data",
+       y = NULL) +
+  theme_economist(base_size = classic_size)
+economist_chart(p)
+```
+
+## Rare marks, by example
+
+Each of these was on fewer than 15% of the panels where it could apply, or on only a handful of panels, so the guide gives examples rather than rules.
+
+- **Event lines**: a dashed red rule at a date, labeled in red italic capitals at the top of the panel: `r cite("lines.event_lines.labelled", k = 2)`.
+- **Value lines**: the same dashed red rule at a reference level, labeled beside it: `r cite("lines.value_lines.labelled", k = 2)`.
+- **Forecast bands**: the ground darkened behind the forecast years, labeled "FORECAST" in italic capitals at the top: `r cite("lines.highlight_regions.labelled neutral", k = 2)`.
+- **Colored bands**: a pale pink band for a period central to the story, labeled in red italic capitals: `r cite("lines.highlight_regions.labelled coloured", k = 2)`.
+- **Index lines**: a red rule at the index value, often with a black dot at the base point: `r cite("lines.index_line", k = 2)`.
+- **Cut bars**: one bar too long for the scale, cut by a zigzag gap and labeled with its value: `r cite("bar_column_side_by_side.scale_break.discontinuous", k = 2)`.
+- **Torn bars**: bars whose scale starts above zero, their bases cut into a saw edge: `r cite_codes(c("20140222_MAC376", "20130323_FNC299"))`.
+- **Inverted scales**: one scale of a double-scale chart turned over so the series move together, said in its axis title: `r cite("double_scale.inverted_scale", k = 2)`.
+- **Log scales**: said in the subtitle or the axis title, with gridlines at powers of ten. A few scatters used one (`r cite("scatter.log_scale", k = 2)`); line charts very seldom: `r cite_codes("20140104_STC094")`.
+- **Slope charts, connected scatters, bubble charts and timelines**, a handful of panels each: `r cite_codes(c("20150801_USC213", "20150606_MAC501", "20150725_WBC167", "20130119_USC776"))`.

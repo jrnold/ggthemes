@@ -1,0 +1,200 @@
+## Dots and scatters
+
+### Dot ranges
+
+Seen on `20240706_AMC263`: to compare a few dates across categories, a dot for each date sits on a dark gray rule that runs from the lowest dot to the highest, with the scale along the top, a black rule at zero, and a key of dots above the plot; dates run gray, salmon, red, oldest to newest.
+
+```{r g24-dots-weak-trade, econ_height = 180}
+## Read in pixels off `20240706_AMC263`: 0% at x=150 and 30% at x=568.
+g24d_share <- function(px) 30 * (px - 150) / (568 - 150)
+g24d_px <- rbind(
+  Venezuela = c(175, 350, 538), Peru = c(181, 333, 501), Chile = c(215, 377, 489), Brazil = c(181, 341, 475),
+  Ecuador = c(181, 302, 464), Colombia = c(172, 316, 457), Uruguay = c(227, 382, 426), Argentina = c(189, 324, 398),
+  Paraguay = c(195, 320, 377)
+)
+g24d_imports <- data.frame(
+  country = factor(rep(rownames(g24d_px), 3), levels = rev(rownames(g24d_px))),
+  year = factor(rep(c("2000", "2011", "2022"), each = nrow(g24d_px))),
+  share = g24d_share(c(g24d_px))
+)
+g24d_rules <- data.frame(country = factor(rownames(g24d_px), levels = levels(g24d_imports$country)),
+                         lo = g24d_share(apply(g24d_px, 1, min)), hi = g24d_share(apply(g24d_px, 1, max)))
+## The oldest dot is a warm gray, sampled on the chart.
+g24d_year_cols <- c(`2000` = "#A4A495", `2011` = p24[["salmon"]], `2022` = p24[["red"]])
+
+g24d_weak_trade <- ggplot(g24d_imports, aes(share, country)) +
+  geom_segment(aes(x = lo, xend = hi, yend = country), data = g24d_rules, colour = p24[["dark gray"]],
+               linewidth = g24_lw(1.5)) +
+  geom_vline(xintercept = 0, colour = g24_ink, linewidth = g24_rule) +
+  geom_point(aes(colour = year), size = g24_lw(4.5), stroke = 0) +
+  scale_colour_manual(values = g24d_year_cols) +
+  scale_x_continuous(position = "top", limits = c(0, 31), breaks = seq(0, 30, 5), expand = c(0, 0)) +
+  scale_y_discrete(labels = g24_bold_label("Paraguay")) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "Weak trade, no relations", subtitle = "Imports from China, % of total",
+    ## The subtitle's second line, in regular weight, is set as the key's title, which stands just under it.
+    x = NULL, y = NULL, colour = "Selected countries", caption = "Source: IMF"
+  ) +
+  g24_theme(horizontal = FALSE) +
+  theme(
+    axis.ticks.y = element_blank(), axis.line.y = element_blank(), axis.text.y.right = element_blank(),
+    panel.grid.major.y = element_blank(),
+    plot.subtitle = element_text(margin = margin(b = 0.15 * g24_size)),
+    legend.title = element_text(size = rel(17 / 15), margin = margin(b = 0.8 * g24_size)),
+    legend.title.position = "top"
+  )
+
+g24_chart(g24d_weak_trade)
+```
+
+### Lollipops and log scales
+
+Seen on `20240608_WBC240`: a lollipop of single-series red dots on dark gray stems, each row named above its stem; on its log scale the subtitle ends "Log scale", the 1-2-5 values are labeled, and lighter gridlines mark the values between.
+
+```{r g24-dots-brakes, econ_height = 265}
+## Read in pixels off `20240608_WBC240` (608px wide): 100x at x=46, and 502px per factor of 20.
+g24d_brakes <- data.frame(
+  ceo = c("Hock Tan, Broadcom", "William Lansing, Fair Isaac", "Tim Cook, Apple", "Hamid Moghadam, Prologis",
+          "Ted Sarandos, Netflix", "David Zaslav, Warner Bros. Discovery", "Glenn Fogel, Booking Holdings",
+          "Shantanu Narayen, Adobe", "Neil Hunn, Roper Technologies", "Bill McDermott, ServiceNow"),
+  px = c(222, 370, 379, 416, 419, 420, 429, 436, 451, 466)
+)
+g24d_brakes$multiple <- 100 * 20^((g24d_brakes$px - 46) / 502)
+g24d_brakes$row <- rev(seq_len(nrow(g24d_brakes)))
+## The minor lines start at the second row's stem.
+g24d_minor <- c(300, 400, 600, 700, 800, 900)
+
+g24d_brakes_plot <- ggplot(g24d_brakes, aes(multiple, row)) +
+  annotate("segment", x = g24d_minor, xend = g24d_minor, y = 0.83, yend = 9, colour = g24_grid,
+           linewidth = g24_lw(0.5)) +
+  geom_segment(aes(x = 100, xend = multiple, yend = row), colour = p24[["dark gray"]], linewidth = g24_lw(1.5)) +
+  geom_point(colour = single24, size = 1.75) +
+  geom_text(aes(x = 106, y = row + 0.38, label = ceo), hjust = 0, size = g24_text) +
+  scale_x_log10(
+    position = "top", limits = c(100, 2000), expand = c(0, 0),
+    breaks = c(100, 200, 500, 1000, 2000), labels = c("100x", "200x", "500x", "1,000x", "2,000x")
+  ) +
+  scale_y_continuous(limits = c(0.83, 10.85), breaks = 1:10, expand = c(0, 0)) +
+  g24_subtitle_note("2023, Log scale", lift = 2.6, xmin = 100, xmax = 2000) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "No brakes",
+    subtitle = "United States, Elon Musk’s pay package as a\nmultiple of the ten best-compensated CEOs*\n ",
+    x = NULL, y = NULL,
+    caption = paste0(
+      "*S&P 500 companies that have filed proxy\nstatements and have had their CEO in position\n",
+      "for at least two years\nSources: Equilar; AP; company reports;\nThe Economist"
+    )
+  ) +
+  g24_theme(horizontal = FALSE) +
+  theme(
+    axis.text.y = element_blank(), axis.ticks.y = element_blank(), axis.line.y = element_blank(),
+    panel.grid.major.y = element_line(colour = g24_grid)
+  )
+
+g24_chart(g24d_brakes_plot)
+```
+
+### Scatters
+
+On the two scatters cited, gridlines run both ways and no baseline; the value-axis title is ranged right above the axis and the x-axis title centered under it (`20240706_ASC302`, `20260829_BRC066`).
+The ordinary dots are the single-series red, translucent and unoutlined; the named dots are the emphasis red, opaque and ringed in black, and are named in black, on leaders where they sit away from their names; the subject's name is bold.
+On `20240706_ASC302` the log axis is labeled in powers of ten, with "log scale" ending the axis title; on `20260829_BRC066` a trend line is a dashed red line.
+
+```{r g24-dots-health-data}
+## Read in pixels off `20240706_ASC302` (608px wide): log10 of GDP at 159.3px a decade from 1 at x=194, life
+## expectancy at 9.94px a year from 90 at y=187.
+g24d_asc_x <- function(px) 10^((px - 194) / 159.3)
+g24d_asc_y <- function(py) 90 - (py - 187) / 9.94
+
+g24d_countries <- data.frame(
+  country = c("Thailand", "France", "Germany", "US", "China", "Poland", "Vietnam", "Malaysia", "India", "Indonesia",
+              "Afghanistan", "Nigeria"),
+  dot_x = c(333, 460, 470, 503, 370, 409, 301, 371, 259, 306, 135, 231),
+  dot_y = c(288, 254, 265, 289, 299, 301, 339, 322, 367, 376, 444, 547),
+  ## Where each name is set (its anchor, in pixels) and how it is ranged to that anchor.
+  lab_x = c(283, 457, 461, 520, 388, 453, 276, 363, 224, 306, 84, 243),
+  lab_y = c(265, 208, 318, 267, 277, 348, 306, 373, 350, 402, 465, 566),
+  hjust = c(0.5, 0.5, 0, 0.5, 0.5, 0, 1, 0, 0.5, 0, 0.5, 0)
+)
+g24d_countries$gdp <- g24d_asc_x(g24d_countries$dot_x)
+g24d_countries$life <- g24d_asc_y(g24d_countries$dot_y)
+g24d_countries$name_x <- g24d_asc_x(g24d_countries$lab_x)
+g24d_countries$name_y <- g24d_asc_y(g24d_countries$lab_y)
+g24d_countries$subject <- g24d_countries$country == "Thailand"
+
+## The other countries of over 20m people, approximate: where dots merge on the chart, two or three are scattered
+## round the spot.
+set.seed(302)
+g24d_blobs <- data.frame(
+  x = c(441, 482, 440, 436, 379, 334, 311, 279, 359, 288, 396, 377, 262, 314, 288, 214, 216, 156, 253, 204, 217, 321,
+        232, 168, 186, 260, 440),
+  y = c(243, 251, 272, 306, 308, 314, 315, 319, 325, 334, 335, 341, 347, 361, 368, 379, 414, 443, 449, 448, 457, 457,
+        467, 479, 483, 485, 245),
+  k = c(2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 2, 2, 1, 3, 4, 3, 1, 1, 1, 1, 1, 1, 1, 1)
+)
+g24d_others <- do.call(rbind, lapply(seq_len(nrow(g24d_blobs)), function(i) {
+  b <- g24d_blobs[i, ]
+  data.frame(px = b$x + c(0, rnorm(b$k - 1, 0, 6))[seq_len(b$k)], py = b$y + c(0, rnorm(b$k - 1, 0, 7))[seq_len(b$k)])
+}))
+g24d_others$gdp <- g24d_asc_x(g24d_others$px)
+g24d_others$life <- g24d_asc_y(g24d_others$py)
+
+## Leaders, as pixel pairs from the name to the dot.
+g24d_leader_px <- function(x, xend, y, yend) {
+  data.frame(x = g24d_asc_x(x), xend = g24d_asc_x(xend), y = g24d_asc_y(y), yend = g24d_asc_y(yend))
+}
+g24d_straight <- g24d_leader_px(c(460, 470, 371), c(460, 470, 371), c(222, 273, 330), c(247, 303, 358))
+g24d_curved <- g24d_leader_px(c(277, 411), c(298, 452), c(306, 311), c(332, 348))
+```
+
+```{r g24-dots-health, econ_height = 250}
+g24d_leader <- function(data, curvature) {
+  geom_curve(
+    aes(x = x, xend = xend, y = y, yend = yend), data = data, colour = g24_ink, linewidth = g24_lw(0.5),
+    curvature = curvature, ncp = 8, inherit.aes = FALSE
+  )
+}
+
+g24d_health <- ggplot(g24d_others, aes(gdp, life)) +
+  geom_point(colour = single24, size = 1.55, alpha = 0.6, stroke = 0) +
+  geom_segment(
+    aes(x = x, xend = xend, y = y, yend = yend), data = g24d_straight, colour = g24_ink, linewidth = g24_lw(0.5),
+    inherit.aes = FALSE
+  ) +
+  g24d_leader(g24d_curved[1, ], -0.5) +
+  g24d_leader(g24d_curved[2, ], 0.5) +
+  geom_point(data = g24d_countries, shape = 21, fill = accent24, colour = g24_ink, size = 1.7, stroke = 0.35) +
+  geom_text(
+    data = g24d_countries,
+    aes(name_x, name_y, label = country, hjust = hjust, fontface = ifelse(subject, "bold", "plain")),
+    size = g24_text
+  ) +
+  ## The value-axis title, ranged right above the axis.
+  annotation_custom(textGrob(
+    "Life expectancy\nat birth, years", x = unit(1, "npc"), y = unit(1, "npc") + unit(1.5 * g24_size, "pt"),
+    hjust = 1, vjust = 0,
+    gp = gpar(fontsize = g24_size, fontfamily = economist_2017_font(), col = g24_ink, lineheight = 0.95)
+  ), xmin = 0.1, xmax = 300) +
+  g24_value_axis(breaks = seq(50, 90, 10)) +
+  scale_x_log10(breaks = c(0.1, 1, 10, 100), labels = c("0.1", "1", "10", "100"), expand = c(0, 0)) +
+  coord_cartesian(xlim = c(0.1, 300), ylim = c(46.5, 90), expand = FALSE, clip = "off") +
+  labs(
+    title = "Health over wealth", subtitle = "Selected countries*, 2023†",
+    x = "GDP per person, $’000, log scale", y = NULL,
+    caption = "*Population greater than 20m\n†Or latest available, estimate\nSources: IMF; United Nations"
+  ) +
+  g24_theme() +
+  theme(
+    panel.grid.major.x = element_line(colour = g24_grid),
+    axis.line.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    axis.title.x = element_text(hjust = 0.5),
+    plot.subtitle = element_text(margin = margin(b = g24_size * 4.3))
+  )
+
+g24_chart(g24d_health)
+```
+
+Seen on one scatter over time: a line chart's year axis, with opaque dots in a darker ring of their own color, a key of dots above the plot, and the forecast years under a gray block (`20250906_WBC303`).

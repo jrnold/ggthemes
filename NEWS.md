@@ -207,6 +207,12 @@
   axis as *The Economist* does, with years shortened to two digits except the
   first label and each century (`1948 52 56 ... 96 2000 04`) (#277).
 
+- New articles on the package website describe *The Economist*'s chart styles:
+  "The Economist's charts, 2001 to 2024" draws the same charts in the classic,
+  2017 and 2024 styles, and a guide to each style ("The classic Economist chart
+  style", "The 2017 Economist chart style" and "The Economist chart style guide:
+  2024 onward") shows how to draw its conventions with ggthemes (#297).
+
 - `ggthemes_data` gains `economist_2017`, the colors of the 2017 styleguide for
   print and web, with its chart sizes, typefaces and footnote symbols, and every
   swatch of the print palette on p.11 with the CMYK it specifies and its sRGB

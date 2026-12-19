@@ -1,0 +1,372 @@
+---
+title: "The classic Economist chart style"
+---
+
+```{r, include = FALSE}
+## ragg writes plain sRGB PNGs; the macOS default device embeds a profile that darkens colors.
+knitr::opts_chunk$set(comment = "#>", dpi = 192, dev = "ragg_png")
+## Fold each chunk's code behind a "Code" toggle; output stays visible.
+local({
+  source_hook <- knitr::knit_hooks$get("source")
+  knitr::knit_hooks$set(source = function(x, options) {
+    paste0("\n\n<details><summary>Code</summary>\n\n", source_hook(x, options), "\n\n</details>\n\n")
+  })
+})
+```
+
+This article is a reference for drawing classic *Economist* print charts with ggthemes, and for the evidence behind each convention.
+The paper had no written chart guide until 2017, so every convention here was measured on the paper's own charts, and each cites charts that show it.
+The figures are *ggplot2* drawings made with `theme_economist()`, `economist_pal()` and `economist_chart()`; no Economist images are reproduced.
+[The Economist's charts, 2001 to 2024](economist-styles.html) compares the classic style with the 2017 and 2024 styles.
+
+The classic style descends from the redesign of May 2001, the first since 1987, which brought full color to every editorial page and set the paper's navigation in Officina (["Our new design"](https://www.economist.com/leaders/2001/05/10/our-new-design), 10 May 2001).
+The charts of the 2000s seem to have stood mostly on white; the light blue-gray ground is in print from the issue of 27 June 2009, and if it was used earlier, it was used less often.
+The paper wrote its first chart guide in May 2017 and redesigned in October 2018; this guide stops at the end of 2016 and does not say when the classic style left print.
+
+```{r setup, message = FALSE}
+## The evidence, the citation helpers and the drawing helpers, shared with the child documents.
+source("economist-classic-guide.R")
+```
+
+## How to read the rules
+
+**What it covers.** The standard weekly print chart on the blue-gray ground, from January 2012 to December 2016.
+It leaves out web-only charts, the white-ground charts of the special reports, maps, diagrams, tables, composite charts and one-off designs.
+
+**Where the numbers come from.** Every print chart of 2012 to 2016 that the archive holds was measured from its pixels: its size, ground, red tab, panel fills and colors.
+Everything else (chart types, axes, keys, labels, colors by series) was read chart by chart from a sample of 800 charts, 200 a year from 2012 to 2015.
+So the shares of conventions describe 2012 to 2015; 2016 is covered by the pixel measurements and by the cited examples from that year, not by shares.
+
+**What charts cannot tell.** The corpus shows the conventions the charts followed, not why the paper followed them or when an exception was allowed.
+Where this guide gives a reason, it is an inference unless it quotes the paper.
+
+Each convention is reported as a share with its count and unit, as in "58%, 189 of 325 panels".
+The unit is what the convention applies to: charts for the frame and the ground, panels of one chart type for axes, gridlines and keys, and only the panels where the convention could apply for the rest (the +/- axis is counted among panels with negative values).
+The share sets how strongly to follow it:
+
+| Strength | Share | How to read it |
+|:--|:--|:--|
+| Rule | `r 100 * strength_cuts[["rule"]]`% or more | Do it. |
+| Default | `r 100 * strength_cuts[["default"]]`-`r 100 * strength_cuts[["rule"]]`% | Do it unless the chart is like the exceptions. |
+| Option | `r 100 * strength_cuts[["option"]]`-`r 100 * strength_cuts[["default"]]`% | One of the paper's choices; the examples show when it was made. |
+| Rare | Under `r 100 * strength_cuts[["option"]]`%, or fewer than `r strength_cuts[["cases"]]` panels | Examples only: no share and no rule. |
+
+The cut-offs are this guide's choice; [All measured conventions](#all-measured-conventions) classifies every share by them.
+Shares of chart types, sizes and colors say how common something was, and have no strength.
+Every cited chart was checked by eye, and links to its archived image ("chart") and the article it ran with.
+
+## Ground, panels and periods
+
+The ground is a pale blue-gray, inferred to be printed as 10/0/0/10 and drawn by `theme_economist()` as `r ground`; gridlines are thin white rules on it.
+It is measured as `r claim("ground.print.#D6E2EA")$value` on the commonest export (`r share("ground.print.#D6E2EA")`); the other measured shades come from other exports of the same ink (see [How this guide was made](#how-this-guide-was-made)).
+
+Most of the style held still from 2012 to 2016. Two things changed:
+
+- **Panels.** A chart of several panels could, until mid-2015, fill its panels a shade darker than the ground (at most `r round(100 * max(periods$dark_panel[1:7]))`% of charts in a half-year). In late 2015 this flipped: the ground deepened and the panels became paler than it (`r round(100 * periods$light_panel[periods$half == "2016H1"])`% of charts in early 2016). Dark panels: `r cite_codes("20130720_FNC104")`. Pale panels: `r cite_codes(c("20160827_FBC212", "20161022_FNC897"))`. Charts of several panels also became more common in 2015 (share of charts: `r by_year("layout.panels")`).
+- **Coral.** A coral red, about `r claim("palette.new.#F15A40")$value`, joined dark red and pink as a contrast color. Rare before 2015, it was in `r round(100 * periods$coral[periods$half == "2015H2"])`% of charts by late 2015: `r cite("palette.new.#F15A40", k = 2)`. `economist_pal()` does not return it; it is `ggthemes_data$economist$fg`'s `coral`.
+
+The inks of the series colors did not change, but their use did: blue-gray fell from `r round(100 * periods$blue_gray[1])`% of charts in early 2012 to `r round(100 * periods$blue_gray[nrow(periods)])`% in late 2016, as coral, pink and light green rose.
+
+```{r periods, econ_size = "two_column", econ_height = 200}
+## Shares of all print charts, by half-year: the pixel measurements of periods.csv.
+shifts <- rbind(
+  data.frame(half = periods$half, what = "dark", share = periods$dark_panel),
+  data.frame(half = periods$half, what = "light", share = periods$light_panel),
+  data.frame(half = periods$half, what = "coral", share = periods$coral),
+  data.frame(half = periods$half, what = "blue-gray", share = periods$blue_gray)
+)
+shifts$x <- match(shifts$half, periods$half)
+p <- ggplot(shifts, aes(x, 100 * share, colour = what)) +
+  geom_line(linewidth = 0.8) +
+  ## Each line is named beside it, as the classic line charts name theirs.
+  annotate("text", x = c(1.2, 9.6, 8, 2.2), y = c(13, 4.2, 13, 31),
+           label = c("Darker panels", "Paler panels", "Coral", "Blue-gray"),
+           hjust = c(0, 0.5, 0.5, 0), size = classic_size / .pt) +
+  scale_colour_manual(
+    values = c(dark = fg[["dark blue"]], light = fg[["blue"]], coral = fg[["coral"]], `blue-gray` = fg[["blue-gray"]]),
+    guide = "none"
+  ) +
+  scale_x_continuous(breaks = seq(1.5, 9.5, 2), labels = 2012:2016, expand = expansion(add = 0.3)) +
+  scale_y_continuous(position = "right", limits = c(0, 36), breaks = seq(0, 35, 5), expand = c(0, 0)) +
+  labs(
+    title = "Fewer blue-grays, paler panels",
+    subtitle = "Economist print charts, % by half-year",
+    x = NULL, y = NULL,
+    caption = "Source: chart corpus, all print charts 2012-16"
+  ) +
+  theme_economist(base_size = classic_size) +
+  ## Years label the middle of each year, so there are no ticks.
+  theme(axis.ticks.x = element_blank())
+economist_chart(p)
+```
+
+A chart of several panels has one title and source and a heading over each panel.
+`theme_economist(dkpanel = TRUE)` draws the darker panels of 2012 to mid-2015, and `theme_economist(lightpanel = TRUE)` the paler panels on a deeper ground (`r bg[["deep blue-gray"]]`, 15/0/0/15) that followed.
+This chart redraws the 2017 guide's example *Trader woes*, with values read approximately from that guide's chart; its data run to 2016, so it takes the later form.
+
+```{r panels, econ_height = 215}
+## Values read approximately from the 2017 guide's drawing of this chart, not from the sources it credits.
+trade <- data.frame(
+  year = rep(1995:2016, 4),
+  country = rep(c("China, as % of GDP", "United States, as % of GDP"), each = 44),
+  flow = rep(rep(c("Exports", "Imports"), each = 22), 2),
+  pct = c(
+    6.2, 5.9, 6.5, 6.9, 7.5, 8.2, 7.6, 8.5, 9.1, 10.0, 10.5, 10.4, 9.0, 7.3, 5.8, 6.0, 5.3, 5.0, 4.7, 4.4, 4.3, 4.1,
+    -1.5, -1.4, -1.2, -1.3, -1.2, -1.3, -1.4, -1.5, -1.7, -1.8, -1.7, -1.9, -1.8, -1.4, -1.4, -1.4, -1.3, -1.2, -1.2,
+    -1.1, -0.95, -0.95,
+    0.1, 0.1, 0.1, 0.15, 0.15, 0.2, 0.2, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.55, 0.5, 0.6, 0.7, 0.7, 0.75, 0.75, 0.7, 0.7,
+    -0.7, -0.75, -0.8, -0.9, -0.9, -1.1, -1.1, -1.2, -1.4, -1.6, -1.9, -2.1, -2.2, -2.3, -2.1, -2.5, -2.7, -2.7, -2.7,
+    -2.75, -2.8, -2.6
+  )
+)
+## Each panel keeps its own scale, wide enough for its exports and imports.
+trade_range <- data.frame(year = 1995, pct = c(-4, 12, -4, 4), country = rep(unique(trade$country), each = 2))
+p <- ggplot(trade, aes(year, pct, fill = flow)) +
+  geom_col(width = 0.68) +
+  geom_blank(data = trade_range, aes(year, pct), inherit.aes = FALSE) +
+  classic_zero_line() +
+  facet_wrap(~country, ncol = 1, scales = "free_y") +
+  scale_y_continuous(position = "right", breaks = seq(-4, 12, 4), expand = expansion(0),
+                     labels = economist_plus_minus_format()) +
+  scale_x_continuous(breaks = c(1995, 2000, 2005, 2010, 2016), labels = c("1995", "2000", "05", "10", "16*"),
+                     expand = expansion(add = 0.5)) +
+  scale_fill_manual(values = c(Exports = fg[["blue"]], Imports = fg[["dark red"]])) +
+  labs(
+    title = "Trader woes", subtitle = "China-United States trade in goods",
+    caption = "*Jan-Nov annualised\nSources: Census Bureau; IMF", x = NULL, y = NULL, fill = NULL
+  ) +
+  theme_economist(base_size = classic_size, lightpanel = TRUE) +
+  classic_no_ticks() +
+  classic_no_axis_line() +
+  ## Headings are bold and flush left, as in the cited charts.
+  theme(strip.text = element_text(face = "bold", size = rel(1)), panel.spacing.y = unit(classic_size * 2.2, "pt"))
+economist_chart(p)
+```
+
+## Sizes and anatomy
+
+### Sizes
+
+Charts were drawn to the print edition's columns.
+
+| Width | Typical height | Share of print charts |
+|:--|:--|--:|
+| One column, about 160pt | `r sub(".*height IQR ", "", claim("size.width.~160 (1 col)")$value)` | `r share("size.width.~160 (1 col)")` |
+| Two columns, about 330pt | `r sub(".*height IQR ", "", claim("size.width.~330 (2 col)")$value)` | `r share("size.width.~330 (2 col)")` |
+| Narrower than a column, about 126pt | `r sub(".*height IQR ", "", claim("size.width.<130")$value)` | `r share("size.width.<130")` |
+| Between one and two columns, about 250pt | `r sub(".*height IQR ", "", claim("size.width.200-290")$value)` | `r share("size.width.200-290")` |
+| Three columns or wider | | `r pct("size.width.~500 (3 col)")` and `r pct("size.width.>600")` |
+
+`economist_2017_size()` gives the same widths: `economist_2017_size("one_column", height = 165)` is a one-column chart 165pt tall.
+Draw it with `theme_economist(base_size = 6.5)`, the size of its axis labels; every other size in the theme is relative to `base_size`.
+One-column charts: `r cite("size.width.~160 (1 col)", k = 2)`. Two-column charts: `r cite("size.width.~330 (2 col)", k = 2)`.
+
+### The frame
+
+Every chart has the same frame:
+
+- **The red tab**, a red rectangle 5pt wide and 15pt tall, flush with the chart's top left corner (`r share("anatomy.tab.print")`). `economist_chart()` draws it in Economist red, `r econ_red`.
+- **A short bold title**, flush left, then **a subtitle** saying what is measured and, usually, the unit (see [Titles, subtitles and units](#titles-subtitles-and-units)).
+- **The value axis outside the panel**: on the right of line and column charts, on top of horizontal bars (see [Bars and columns](#bars-and-columns) and [Lines](#lines)).
+- **The source** at the bottom left, "Source:" or "Sources:", in a smaller size.
+- **Footnotes** marked \*, †, ‡ in a title, label or key, and explained above the source (`r share("anatomy.footnote_symbols")`): `r cite("anatomy.footnote_symbols", k = 2)`.
+- **A number box** at the top right of some charts, apparently those the article refers to by number ("chart 1"): the number in bold white on a blue-gray square, 9pt across. `economist_chart(p, number = 1)` draws it. Examples: `r cite("lines.number_box", k = 2)`.
+
+This redraws `r cite_codes("20140823_FNC565")` from the banks' published rate histories.
+
+```{r anatomy, econ_height = 160}
+## Each bank's rate after every change: the Fed funds target, Bank Rate, the ECB's main refinancing rate (its minimum
+## bid rate from June 2000) and the Bank of Japan's call-rate target, set to zero while it targeted reserves, 2001-06.
+## The Fed's 0-0.25% range is drawn at 0.25 and the Bank of Japan's 0-0.1% at 0.1, where the chart draws them; the
+## Bank of Japan's line stops in April 2013, as the footnote says.
+rate_changes <- list(
+  `US Federal Reserve` = c(
+    `2000-01-01` = 5.5, `2000-02-02` = 5.75, `2000-03-21` = 6, `2000-05-16` = 6.5, `2001-01-03` = 6,
+    `2001-01-31` = 5.5, `2001-03-20` = 5, `2001-04-18` = 4.5, `2001-05-15` = 4, `2001-06-27` = 3.75,
+    `2001-08-21` = 3.5, `2001-09-17` = 3, `2001-10-02` = 2.5, `2001-11-06` = 2, `2001-12-11` = 1.75,
+    `2002-11-06` = 1.25, `2003-06-25` = 1, `2004-06-30` = 1.25, `2004-08-10` = 1.5, `2004-09-21` = 1.75,
+    `2004-11-10` = 2, `2004-12-14` = 2.25, `2005-02-02` = 2.5, `2005-03-22` = 2.75, `2005-05-03` = 3,
+    `2005-06-30` = 3.25, `2005-08-09` = 3.5, `2005-09-20` = 3.75, `2005-11-01` = 4, `2005-12-13` = 4.25,
+    `2006-01-31` = 4.5, `2006-03-28` = 4.75, `2006-05-10` = 5, `2006-06-29` = 5.25, `2007-09-18` = 4.75,
+    `2007-10-31` = 4.5, `2007-12-11` = 4.25, `2008-01-22` = 3.5, `2008-01-30` = 3, `2008-03-18` = 2.25,
+    `2008-04-30` = 2, `2008-10-08` = 1.5, `2008-10-29` = 1, `2008-12-16` = 0.25, `2014-08-01` = 0.25
+  ),
+  `Bank of England` = c(
+    `2000-01-01` = 5.5, `2000-01-13` = 5.75, `2000-02-10` = 6, `2001-02-08` = 5.75, `2001-04-05` = 5.5,
+    `2001-05-10` = 5.25, `2001-08-02` = 5, `2001-09-18` = 4.75, `2001-10-04` = 4.5, `2001-11-08` = 4,
+    `2003-02-06` = 3.75, `2003-07-10` = 3.5, `2003-11-06` = 3.75, `2004-02-05` = 4, `2004-05-06` = 4.25,
+    `2004-06-10` = 4.5, `2004-08-05` = 4.75, `2005-08-04` = 4.5, `2006-08-03` = 4.75, `2006-11-09` = 5,
+    `2007-01-11` = 5.25, `2007-05-10` = 5.5, `2007-07-05` = 5.75, `2007-12-06` = 5.5, `2008-02-07` = 5.25,
+    `2008-04-10` = 5, `2008-10-08` = 4.5, `2008-11-06` = 3, `2008-12-04` = 2, `2009-01-08` = 1.5,
+    `2009-02-05` = 1, `2009-03-05` = 0.5, `2014-08-01` = 0.5
+  ),
+  `European Central Bank` = c(
+    `2000-01-01` = 3, `2000-02-04` = 3.25, `2000-03-17` = 3.5, `2000-04-28` = 3.75, `2000-06-09` = 4.25,
+    `2000-09-06` = 4.5, `2000-10-11` = 4.75, `2001-05-11` = 4.5, `2001-08-31` = 4.25, `2001-09-18` = 3.75,
+    `2001-11-09` = 3.25, `2002-12-06` = 2.75, `2003-03-07` = 2.5, `2003-06-06` = 2, `2005-12-06` = 2.25,
+    `2006-03-08` = 2.5, `2006-06-15` = 2.75, `2006-08-09` = 3, `2006-10-11` = 3.25, `2006-12-13` = 3.5,
+    `2007-03-14` = 3.75, `2007-06-13` = 4, `2008-07-09` = 4.25, `2008-10-15` = 3.75, `2008-11-12` = 3.25,
+    `2008-12-10` = 2.5, `2009-01-21` = 2, `2009-03-11` = 1.5, `2009-04-08` = 1.25, `2009-05-13` = 1,
+    `2011-04-13` = 1.25, `2011-07-13` = 1.5, `2011-11-09` = 1.25, `2011-12-14` = 1, `2012-07-11` = 0.75,
+    `2013-05-08` = 0.5, `2013-11-13` = 0.25, `2014-06-11` = 0.15, `2014-08-01` = 0.15
+  ),
+  `Bank of Japan` = c(
+    `2000-01-01` = 0, `2000-08-11` = 0.25, `2001-02-28` = 0.15, `2001-03-19` = 0, `2006-07-14` = 0.25,
+    `2007-02-21` = 0.5, `2008-10-31` = 0.3, `2008-12-19` = 0.1, `2013-04-04` = 0.1
+  )
+)
+year_frac <- function(d) {
+  d <- as.Date(d)
+  as.numeric(format(d, "%Y")) + (as.numeric(format(d, "%j")) - 1) / 365.25
+}
+## The Bank of Japan is drawn first, under the others.
+policy <- do.call(rbind, lapply(rev(names(rate_changes)), function(bank) {
+  data.frame(bank = factor(bank, levels = names(rate_changes)), year = year_frac(names(rate_changes[[bank]])),
+             rate = unname(rate_changes[[bank]]))
+}))
+
+p <- ggplot(policy, aes(year, rate, colour = bank)) +
+  geom_step(linewidth = 0.8, show.legend = FALSE) +
+  ## Lines are named by labels beside them, not by a legend.
+  annotate("text", x = c(2001.1, 2008.15, 2010.4, 2000.5), y = c(6.65, 5.95, 2.6, 0.75),
+           label = c("US Federal Reserve", "Bank of England", "European\nCentral\nBank", "Bank of Japan*"),
+           lineheight = 0.9, size = classic_size / .pt, hjust = 0) +
+  scale_y_continuous(position = "right", limits = c(0, 7), breaks = 0:7, expand = c(0, 0)) +
+  scale_x_continuous(limits = c(1999.7, 2014.7), expand = c(0, 0), breaks = seq(2000, 2014, 2),
+                     labels = classic_years) +
+  scale_colour_manual(values = unname(fg[c("dark blue", "blue", "light blue", "blue-gray")])) +
+  labs(title = "No more yo-yo", subtitle = "Policy interest rates, %", x = NULL, y = NULL) +
+  theme_economist(base_size = classic_size) +
+  classic_footnote("*Japan changed to\na monetary-base\ntarget, April 2013", "Source: Haver Analytics")
+economist_chart(p, number = 1)
+```
+
+### Type
+
+The paper's 2001 redesign set its navigation in Officina, and the chart type looks like the same humanist sans: bold for titles, regular for the rest, italic for notes under an axis and for labels inside the panel such as "FORECAST".
+The typeface was not identified or measured in the corpus.
+It is not freely available; `theme_economist()` uses the default sans, and `base_family = "Verdana"` or another humanist sans comes closer.
+
+The sizes below are `theme_economist()`'s at `base_size = 6.5`, set from the measurements described in `?theme_economist`, not from this corpus.
+
+```{r type-scale}
+classic_theme <- ggplot2::complete_theme(theme_economist(base_size = classic_size))
+size_of <- function(name) ggplot2::calc_element(name, classic_theme)$size
+elements <- c("plot.title", "plot.subtitle", "strip.text", "legend.text", "axis.text.y.right", "plot.caption")
+knitr::kable(
+  data.frame(
+    Element = c("Title (bold)", "Subtitle", "Panel heading", "Legend", "Axis labels", "Source"),
+    `Size (pt)` = round(sapply(elements, size_of), 1),
+    `Theme element` = paste0("`", sub(".y.right", "", elements, fixed = TRUE), "`"),
+    check.names = FALSE
+  ),
+  row.names = FALSE
+)
+```
+
+## Colors
+
+The classic colors were print specs, and every blue and neutral is cyan and black.
+`economist_pal()` and `theme_economist()` draw them as they render through US Web Coated SWOP, the usual export of the archived images; the CMYK below are inferred from those images (see [How this guide was made](#how-this-guide-was-made)), and those marked low-confidence there may yet prove to be other specs.
+The specs did not change from 2012 to 2016; how often each was used did (see [Ground, panels and periods](#ground-panels-and-periods)).
+
+How often each color carries a data series, as a share of the `r claim("palette.dark blue")$of` sampled charts with colored series:
+
+| Color | CMYK | ggthemes | Share of charts | Use |
+|:--|:--|:--|--:|:--|
+| dark blue | `r cmyk("dark blue")` | `r fg[["dark blue"]]` | `r share("palette.dark blue")` | The single series; one of two |
+| blue | `r cmyk("blue")` | `r fg[["blue"]]` | `r share("palette.blue")` | One of two |
+| blue-gray | `r cmyk("blue-gray")` | `r fg[["blue-gray"]]` | `r share("palette.blue-gray")` | A third series |
+| light blue | `r cmyk("light blue")` | `r fg[["light blue"]]` | `r share("palette.light blue")` | A third to fifth series |
+| dark red | `r cmyk("dark red")` | `r fg[["dark red"]]` | `r share("palette.dark red")` | The contrast to blue |
+| gray | `r cmyk("gray")` | `r fg[["gray"]]` | `r share("palette.gray")` | "Other", or a fourth or fifth series |
+| pink | `r cmyk("pink")` | `r fg[["pink"]]` | `r share("palette.pink")` | A lighter contrast |
+| light green | `r cmyk("light green")` | `r fg[["light green"]]` | `r share("palette.light green")` | Five series or more |
+| dark green | `r cmyk("dark green")` | `r fg[["dark green"]]` | `r share("palette.dark green")` | Five series or more |
+| brown | `r cmyk("brown")` | `r fg[["brown"]]` | `r share("palette.brown")` | Rare |
+| coral | `r cmyk("coral")` | `r fg[["coral"]]` | `r share("palette.new.#F15A40")` | A contrast, from 2015; not in `economist_pal()` |
+| Economist red | `r cmyk("economist red")` | `r econ_red` | | The tab and the red rules, not a series |
+| ground, panel | `r cmyk("ground")`, `r cmyk("panel")` | `r ground`, `r bg[["dark blue-gray"]]` | | The ground, and the darker panel |
+
+Bright red is not a series color: it is the red of the tab and of the thin rules at zero.
+Examples: dark blue, `r cite("palette.dark blue", k = 2)`; dark red, `r cite("palette.dark red", k = 2)`.
+
+### Colors by number of series
+
+The colors of series of equal emphasis depend on how many there are, and no set is fixed.
+`economist_pal()(n)` returns the commonest set for each number:
+
+| Series | Commonest set | Share | Next commonest |
+|:--|:--|--:|:--|
+| 1 | dark blue | `r share("colour.n1.set.dark blue")` | blue |
+| 2 | blue, dark blue | `r share("colour.n2.set.blue+dark blue")` | blue and dark red: `r share("colour.n2.set.blue+dark red")` |
+| 3 | blue-gray, dark blue, blue | `r share("colour.n3.set.blue+blue-gray+dark blue")` | blue, dark blue, light blue: `r share("colour.n3.set.blue+dark blue+light blue")` |
+| 4 | blue-gray, dark blue, blue, gray | `r share("colour.n4.set.blue+blue-gray+dark blue+gray")` | light blue for gray: `r share("colour.n4.set.blue+blue-gray+dark blue+light blue")` |
+| 5 | blue-gray, dark blue, light blue, blue, gray | `r share("colour.n5.set.blue+blue-gray+dark blue+gray+light blue")` | greens for gray |
+| 6 | the five above and light green | too few panels for a share | |
+
+Only the one-series color is a rule and the two-series pair a default; from three series on, the commonest set is an option.
+Examples: two series, `r cite("colour.n2.set.blue+dark blue", k = 2)`; three, `r cite("colour.n3.set.blue+blue-gray+dark blue", k = 2)`.
+
+```{r colours-by-n, econ_size = "two_column", econ_height = 150}
+sets <- do.call(rbind, lapply(1:6, function(n) data.frame(n = n, pos = seq_len(n), colour = economist_pal()(n))))
+p <- ggplot(sets, aes(pos, factor(n, levels = 6:1), fill = colour)) +
+  geom_tile(colour = ground, linewidth = 1.5, width = 0.95) +
+  scale_fill_identity() +
+  scale_x_continuous(breaks = NULL) +
+  labs(title = "One to six", subtitle = "economist_pal()(n), by number of series n", x = NULL, y = NULL) +
+  theme_economist(base_size = classic_size) +
+  theme(panel.grid = element_blank(), axis.ticks = element_blank(), axis.line = element_blank())
+economist_chart(p)
+```
+
+### Order
+
+There is no fixed order either: which color comes first depends on the chart type, and within a type the charts split.
+
+- Bars and columns with two series most often lead with blue (`r share("colour.bar.n2.first.blue")`), as `economist_pal()(2)` does.
+- Lines with two series lead with dark blue (`r share("colour.line.n2.first.dark blue")`) about as often as with blue (`r share("colour.line.n2.first.blue")`).
+- Double-scale charts give the first series, usually the columns or the left-hand scale, blue (`r share("colour.double_scale.n2.first.blue")`).
+- The order of a stack from the baseline is not settled: the commonest three-band order, blue-gray, dark blue, blue, the order of `economist_pal()(3)`, is in only `r claim("colour.n3.stack.blue-gray>dark blue>blue")$n` of `r claim("colour.n3.stack.blue-gray>dark blue>blue")$of` three-band stacks.
+
+Examples: `r cite("colour.line.n2.first.dark blue", k = 1)`; `r cite("colour.line.n2.first.blue", k = 1)`.
+
+### Gray and "other" {#gray-and-other}
+
+A residual such as "Other" or "Rest of world" is gray (`r share("colour.other.gray")`) and comes last in the key or the stack (`r share("colour.other.position.last")`); the other series keep the colors they would have without it.
+Gray is not reserved for "other": most gray series are ordinary categories (`r share("colour.gray.equal")`).
+A group compared on equal terms, such as "Other rich countries", is not a residual.
+Examples: `r cite("bar_column_stacked.grey_other", k = 2)`.
+
+### Contrast
+
+There was no separate high-contrast palette.
+For contrast the charts put dark red, then pink, and from 2015 coral, against the blues: blue and dark red is the second commonest pair (`r share("colour.n2.set.blue+dark red")`), and blues for one group with reds for the other make a four-series set: `r cite("colour.n4.set.blue+dark blue+dark red+pink", k = 2)`.
+
+```{r charts, child = "_classic-guide-charts.Rmd"}
+```
+
+```{r words, child = "_classic-guide-words.Rmd"}
+```
+
+## Drawing classic charts with ggthemes
+
+| To draw | Use |
+|:--|:--|
+| The ground, type, gridlines, margins | `theme_economist(base_size = 6.5)` for a one-column chart |
+| Horizontal bars (vertical gridlines) | `theme_economist(horizontal = FALSE)` |
+| Darker panels (2012 to mid-2015), paler panels (later) | `theme_economist(dkpanel = TRUE)`, `theme_economist(lightpanel = TRUE)` |
+| Series colors | `scale_colour_economist()`, `scale_fill_economist()`, `economist_pal()`; named colors in `ggthemes_data$economist$fg` |
+| The value axis | `scale_y_continuous(position = "right")`; on horizontal bars, `position = "top"` |
+| The +/- axis | `scale_y_continuous(labels = economist_plus_minus_format())` |
+| Truncated years | `scale_x_continuous(labels = economist_2017_year_format())` |
+| A date axis | `scale_x_date_economist()` |
+| The red tab | `economist_chart(p)` |
+| A number box | `economist_chart(p, number = 1)` |
+| A broken value axis | `economist_chart(p, scale_break = "right")`, with the axis cut by `limits` |
+| The red zero line | `geom_hline(yintercept = 0, colour = "#E3120B")` |
+
+ggthemes does not draw the titles over the axes of a double-scale chart, torn or cut bars, or the typeface itself.
+
+```{r method, child = "_classic-guide-method.Rmd"}
+```
